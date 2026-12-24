@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { OrderReviewDialog } from "@/components/storefront/order-review-dialog";
+import { CancelOrderButton } from "@/components/storefront/cancel-order-button";
+import { ReturnRequestDialog } from "@/components/storefront/return-request-dialog";
 
 export default async function AccountPage() {
   const supabase = await createClient();
@@ -153,6 +155,14 @@ export default async function AccountPage() {
                       Detayları Görüntüle
                     </Button>
                     
+                    {order.status === "pending" && (
+                      <CancelOrderButton orderId={order.id} />
+                    )}
+                    
+                    {order.status === "delivered" && (
+                      <ReturnRequestDialog orderId={order.id} />
+                    )}
+
                     {order.status === "delivered" && order.order_items.filter((item: any) => !reviewedProductIds.includes(item.product_id)).length > 0 && (
                       <OrderReviewDialog orderItems={order.order_items.filter((item: any) => !reviewedProductIds.includes(item.product_id))} />
                     )}

@@ -14,6 +14,7 @@ import { createBlogPost, updateBlogPost } from "@/app/actions/blog";
 import { convertToWebP } from "@/lib/utils/image";
 import { Switch } from "@/components/ui/switch";
 import { TiptapEditor } from "@/components/admin/tiptap-editor";
+import { SeoAnalyzerPanel } from "@/components/admin/seo-analyzer-panel";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
@@ -31,6 +32,9 @@ export function BlogForm({ initialData }: BlogFormProps) {
   const [isPublished, setIsPublished] = useState(initialData?.is_published ?? false);
   const [title, setTitle] = useState(initialData?.title || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
+  const [excerpt, setExcerpt] = useState(initialData?.excerpt || "");
+  const [seoTitle, setSeoTitle] = useState(initialData?.seo_title || "");
+  const [seoDescription, setSeoDescription] = useState(initialData?.seo_description || "");
   const [content, setContent] = useState(initialData?.content || "");
 
   // Otomatik slug oluşturma
@@ -190,7 +194,8 @@ export function BlogForm({ initialData }: BlogFormProps) {
               <Textarea
                 id="excerpt"
                 name="excerpt"
-                defaultValue={initialData?.excerpt}
+                value={excerpt}
+                onChange={(e) => setExcerpt(e.target.value)}
                 placeholder="Blog listesinde ve sosyal medyada görünecek kısa açıklama..."
                 rows={3}
                 className="resize-none"
@@ -305,7 +310,8 @@ export function BlogForm({ initialData }: BlogFormProps) {
                 <Input
                   id="seo_title"
                   name="seo_title"
-                  defaultValue={initialData?.seo_title}
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
                   placeholder="Başlıktan farklı olacaksa..."
                   className="text-sm h-9"
                 />
@@ -315,7 +321,8 @@ export function BlogForm({ initialData }: BlogFormProps) {
                 <Textarea
                   id="seo_description"
                   name="seo_description"
-                  defaultValue={initialData?.seo_description}
+                  value={seoDescription}
+                  onChange={(e) => setSeoDescription(e.target.value)}
                   placeholder="Arama motorları için özel özet..."
                   rows={4}
                   className="text-sm resize-none"
@@ -323,6 +330,16 @@ export function BlogForm({ initialData }: BlogFormProps) {
               </div>
             </CardContent>
           </Card>
+
+          <SeoAnalyzerPanel
+            title={seoTitle || title}
+            metaDescription={seoDescription || excerpt}
+            content={content}
+            slug={slug}
+            canonicalPath={slug ? `/blog/${slug}` : "/blog"}
+            images={imagePreview ? [{ src: imagePreview, alt: title }] : []}
+            contentType="blog"
+          />
         </div>
       </div>
     </form>

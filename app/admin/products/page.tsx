@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Edit, Trash2, Search, PackageOpen, MoreHorizontal } from "lucide-react";
+import { Edit, Trash2, Search, PackageOpen, MoreHorizontal, Download } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -64,6 +64,15 @@ export default async function AdminProducts({
               className="w-full pl-9 pr-4 py-2 bg-white dark:bg-foreground border border-border dark:border-border rounded-md text-sm outline-none focus:ring-2 focus:ring-primary"
             />
           </form>
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            className="shrink-0"
+            render={<a href="/api/admin/export?type=products" download />}
+          >
+            <Download className="w-4 h-4 mr-1.5" /> CSV İndir
+          </Button>
         </div>
       </AdminPageHeader>
 

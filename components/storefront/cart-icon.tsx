@@ -180,7 +180,7 @@ export function CartIcon({ className, iconClassName, badgeClassName, hideDrawer 
         .from("collection_products")
         .select(`
           product:products (
-            id, name, slug, price, discounted_price, images
+            id, name, slug, price, discounted_price, images, category:categories(slug)
           )
         `)
         .in("collection_id", collectionIds);
@@ -404,9 +404,18 @@ export function CartIcon({ className, iconClassName, badgeClassName, hideDrawer 
                     Bunlar da İlginizi Çekebilir
                   </h4>
                   <div className="grid grid-cols-2 gap-3">
-                    {recommendedProducts.map((rec) => (
+                    {recommendedProducts.map((rec) => {
+                      const recCatSlug = rec.category
+                        ? Array.isArray(rec.category)
+                          ? rec.category[0]?.slug
+                          : rec.category.slug
+                        : null;
+                      const recHref = recCatSlug
+                        ? `/kategori/${recCatSlug}/${rec.slug}`
+                        : `/products/${rec.slug}`;
+                      return (
                       <Link 
-                        href={`/products/${rec.slug}`} 
+                        href={recHref} 
                         key={rec.id}
                         className="group flex flex-col bg-background rounded-xl border border-border p-2 hover:border-primary/30 transition-colors"
                       >
@@ -432,7 +441,8 @@ export function CartIcon({ className, iconClassName, badgeClassName, hideDrawer 
                           ₺{(rec.discounted_price || rec.price).toLocaleString("tr-TR")}
                         </span>
                       </Link>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

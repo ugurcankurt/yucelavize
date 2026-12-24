@@ -10,6 +10,10 @@ import { ProductActionSection } from "@/components/storefront/product-action-sec
 import { ProductCard } from "@/components/storefront/product-card";
 import { ProductReviews } from "@/components/storefront/product-reviews";
 import { ProductDescription } from "@/components/storefront/product-description";
+import { ProductSpecsAndTrust } from "@/components/storefront/product-specs-and-trust";
+import { ProductQuestionBox } from "@/components/storefront/product-question-box";
+import { ProductShareButton } from "@/components/storefront/product-share-button";
+import { RecentlyViewedSection } from "@/components/storefront/recently-viewed-section";
 import { PixelViewContent } from "@/components/storefront/pixel-view-content";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 
@@ -399,18 +403,18 @@ export default async function ProductDetailPage({
                     {" "}
                     {product.name}{" "}
                   </h1>{" "}
+                  <ProductShareButton
+                    title={product.name}
+                    url={`https://www.yucelavize.com/kategori/${resolvedParams.slug}/${product.slug}`}
+                  />
                 </div>{" "}
                 <div className="flex items-baseline gap-4 mt-2">
                   <p className="text-4xl font-bold text-foreground">
                     ₺{finalPrice.toLocaleString("tr-TR")}
                   </p>
-                  {(hasDiscount || product.price > finalPrice) ? (
+                  {(hasDiscount || product.price > finalPrice) && (
                     <p className="text-lg text-muted-foreground line-through decoration-border dark:decoration-border">
                       ₺{product.price.toLocaleString("tr-TR")}
-                    </p>
-                  ) : (
-                    <p className="text-lg text-muted-foreground line-through decoration-border dark:decoration-border">
-                      ₺{Math.round(product.price * 1.2).toLocaleString("tr-TR")}
                     </p>
                   )}
                 </div>
@@ -436,6 +440,19 @@ export default async function ProductDetailPage({
                 height={product.features?.dimensions?.height}
                 depth={product.features?.dimensions?.depth}
               />{" "}
+
+              <ProductSpecsAndTrust
+                sku={product.sku}
+                categoryName={categoryName}
+                stock={product.stock}
+                features={product.features}
+              />
+
+              <ProductQuestionBox
+                productName={product.name}
+                productUrl={`https://www.yucelavize.com/kategori/${resolvedParams.slug}/${product.slug}`}
+                productSku={product.sku}
+              />
             </div>
           </div>
         </div>
@@ -483,6 +500,18 @@ export default async function ProductDetailPage({
             </div>
           </div>
         )}
+        {/* Son İncelediğiniz Ürünler */}
+        <RecentlyViewedSection
+          currentProduct={{
+            id: product.id,
+            name: product.name,
+            slug: product.slug,
+            categorySlug: categorySlug || resolvedParams.slug,
+            categoryName,
+            price: finalPrice,
+            image: images[0],
+          }}
+        />
       </div>
     </>
   );

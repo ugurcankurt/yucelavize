@@ -2,6 +2,7 @@ import { publicSupabase } from "@/lib/services/public-data";
 import Image from "next/image";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ProductsFilter } from "@/components/storefront/products-filter";
+import { StorefrontPagination } from "@/components/storefront/storefront-pagination";
 import { PageHero } from "@/components/storefront/page-hero";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 
@@ -61,10 +62,16 @@ export default async function ProductsPage({
   const resolvedSearchParams = await searchParams;
   const supabase = publicSupabase;
   let categoryData = null;
+  const PAGE_SIZE = 24;
+  const currentPage = Math.max(1, Number(resolvedSearchParams.page) || 1);
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   let query = supabase
     .from("products")
     .select(
       "id, name, slug, price, discounted_price, images, stock, category:categories!inner(name, slug), reviews(rating, status)",
+      { count: "exact" }
     );
   if (
     resolvedSearchParams.search &&
@@ -108,6 +115,9 @@ export default async function ProductsPage({
   if (resolvedSearchParams.in_stock === "true") {
     query = query.gt("stock", 0);
   }
+  if (resolvedSearchParams.discounted === "true") {
+    query = query.not("discounted_price", "is", null);
+  }
   // Sorting
   const sort = resolvedSearchParams.sort as string;
   if (sort === "price-asc") {
@@ -117,6 +127,8 @@ export default async function ProductsPage({
   } else {
     query = query.order("created_at", { ascending: false });
   }
+
+  query = query.range(from, to);
   
   const [productsData, activeCampaignData] = await Promise.all([
     query,
@@ -124,6 +136,8 @@ export default async function ProductsPage({
   ]);
   
   const products = productsData.data;
+  const totalCount = productsData.count || products?.length || 0;
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
   const activeCampaign = activeCampaignData.data;
   const pageTitle = categoryData
     ? categoryData.name
@@ -145,11 +159,18 @@ export default async function ProductsPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    "itemListElement": (products || []).map((product, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "url": `https://www.yucelavize.com/products/${product.slug}`
-    }))
+    "itemListElement": (products || []).map((product, index) => {
+      const catSlug = product.category
+        ? Array.isArray(product.category)
+          ? (product.category as any)[0]?.slug
+          : (product.category as any).slug
+        : "kategorisiz";
+      return {
+        "@type": "ListItem",
+        "position": from + index + 1,
+        "url": `https://www.yucelavize.com/kategori/${catSlug}/${product.slug}`
+      };
+    })
   };
 
   return (
@@ -172,24 +193,32 @@ export default async function ProductsPage({
         breadcrumbs={breadcrumbs}
       />
       <div className="container mx-auto px-4 py-12">
-        <ProductsFilter count={products?.length || 0} />
+        <ProductsFilter count={totalCount} />
         {!products || products.length === 0 ? (
           <div className="text-center py-32 bg-muted rounded-[32px] border border-border">
             <p className="text-lg font-medium text-muted-foreground">
-              Şu an mağazada ürün bulunmuyor.
+              Seçili kriterlere uygun ürün bulunamadı.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10">
-            {products.map((product, index) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                priority={index < 8}
-                activeCampaign={activeCampaign}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10">
+              {products.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  priority={index < 8}
+                  activeCampaign={activeCampaign}
+                />
+              ))}
+            </div>
+            <StorefrontPagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              basePath="/products"
+              searchParams={resolvedSearchParams}
+            />
+          </>
         )}{" "}
       </div>{" "}
     </div>

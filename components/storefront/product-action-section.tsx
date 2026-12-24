@@ -7,6 +7,7 @@ import { ProductType } from "@/hooks/use-cart";
 import { toast } from "@/components/ui/toast";
 import { useProductStore } from "@/hooks/use-product-store";
 import { WhatsAppOrderButton } from "./whatsapp-order-button";
+import { StockAlertForm } from "./stock-alert-form";
 
 interface ProductActionSectionProps {
   product: ProductType;
@@ -84,6 +85,11 @@ export function ProductActionSection({
         productName={product.name} 
         disabled={(hasVariations && !selectedVariation) || product.stock <= 0}
       />
+
+      {/* Stok Gelince Haber Ver */}
+      {product.stock <= 0 && (
+        <StockAlertForm productName={product.name} productSlug={product.slug} />
+      )}
     </div>
   );
 }

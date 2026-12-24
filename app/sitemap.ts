@@ -137,6 +137,18 @@ export default async function sitemap(props: {
         priority: 0.7,
       },
       {
+        url: `${BASE_URL}/faq`,
+        lastModified: new Date(),
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      },
+      {
+        url: `${BASE_URL}/siparis-takip`,
+        lastModified: new Date(),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      },
+      {
         url: `${BASE_URL}/privacy-policy`,
         lastModified: new Date(),
         changeFrequency: "yearly" as const,

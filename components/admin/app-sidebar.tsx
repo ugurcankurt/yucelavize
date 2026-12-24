@@ -1,5 +1,5 @@
 "use client";
-import { Home, Package, ShoppingCart, Users, Settings, ImageIcon, FileText } from "lucide-react";
+import { Home, Package, ShoppingCart, Users, Settings, ImageIcon, FileText, MessageSquare, SearchCheck } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -19,12 +19,14 @@ const items = [
   { title: "Koleksiyonlar", url: "/admin/collections", icon: Package },
   { title: "Ürünler", url: "/admin/products", icon: Package },
   { title: "Müşteriler", url: "/admin/customers", icon: Users },
+  { title: "Yorumlar", url: "/admin/reviews", icon: MessageSquare },
   { title: "Slider Yönetimi", url: "/admin/slides", icon: ImageIcon },
   { title: "Banner Yönetimi", url: "/admin/banners", icon: ImageIcon },
   { title: "Kampanyalar", url: "/admin/campaigns", icon: Package },
   { title: "Kuponlar", url: "/admin/coupons", icon: Package },
   { title: "Markalar", url: "/admin/brands", icon: ImageIcon },
   { title: "Blog Yönetimi", url: "/admin/blog", icon: FileText },
+  { title: "SEO Merkezi", url: "/admin/seo", icon: SearchCheck },
   { title: "Ayarlar", url: "/admin/settings", icon: Settings },
 ];
 export function AppSidebar() {

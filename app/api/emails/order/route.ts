@@ -13,10 +13,22 @@ export async function POST(request: Request) {
     }
 
     const supabase = await createClient();
-    
-    // Fetch order to verify and get details
-    // using maybeSingle because if the user just registered, RLS might take a second or the session might not be fully propagated to cookies yet
-    // To be safe, if we had a service role key we'd use it, but standard client is fine for now
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    const isAdmin = profile?.role === "admin";
+
     const { data: order, error } = await supabase
       .from("orders")
       .select(`
@@ -32,6 +44,10 @@ export async function POST(request: Request) {
     if (error || !order) {
       console.error("Order fetch error for email:", error);
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+
+    if (!isAdmin && order.user_id !== user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Fetch bank info

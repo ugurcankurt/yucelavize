@@ -1,24 +1,28 @@
 import { NextResponse } from "next/server";
 import { resend } from "@/lib/resend";
 import { WelcomeEmail } from "@/components/emails/welcome-email";
+import { createClient } from "@/lib/supabase/server";
 import * as React from "react";
 
 export async function POST(request: Request) {
   try {
-    const { email, name } = await request.json();
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    if (!email) {
-      return NextResponse.json(
-        { error: "Email is required" },
-        { status: 400 }
-      );
+    if (!user || !user.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const { name } = await request.json().catch(() => ({}));
+    const targetEmail = user.email;
 
     const { data, error } = await resend.emails.send({
       from: "Yücel Avize <siparis@yucelavize.com>",
-      to: [email],
+      to: [targetEmail],
       subject: "Yücel Avize'ye Hoş Geldiniz!",
-      react: WelcomeEmail({ customerName: name || email.split('@')[0] }) as React.ReactElement,
+      react: WelcomeEmail({ customerName: name || targetEmail.split('@')[0] }) as React.ReactElement,
     });
 
     if (error) {

@@ -1,9 +1,6 @@
 import { MapPin, Phone, Mail } from "lucide-react";
 import { PageHero } from "@/components/storefront/page-hero";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { ContactForm } from "@/components/storefront/contact-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
@@ -32,38 +29,7 @@ export default function ContactPage() {
                 <CardDescription>Soru, görüş ve önerileriniz için aşağıdaki formu doldurabilirsiniz.</CardDescription>
               </CardHeader>
               <CardContent>
-                <form className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">İsim Soyisim</Label>
-                      <Input type="text" id="name" placeholder="İsim Soyisim" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">E-posta *</Label>
-                      <Input type="email" id="email" placeholder="E-posta" required />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Telefon Numarası *</Label>
-                      <Input type="tel" id="phone" placeholder="Telefon Numarası" required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="orderNo">Sipariş Numarası (Varsa)</Label>
-                      <Input type="text" id="orderNo" placeholder="Sipariş Numarası (Varsa)" />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="message">Mesajınız</Label>
-                    <Textarea id="message" placeholder="Mesajınız" rows={6} className="resize-y" />
-                  </div>
-
-                  <Button type="submit" className="w-full md:w-auto">
-                    Gönder
-                  </Button>
-                </form>
+                <ContactForm />
               </CardContent>
             </Card>
           </div>

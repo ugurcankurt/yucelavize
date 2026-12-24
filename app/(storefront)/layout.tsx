@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { ScrollToTop } from "@/components/storefront/scroll-to-top";
 import { getCachedCategories, getCachedCollections } from "@/lib/services/public-data";
 import { FavoritesInitializer } from "@/components/storefront/favorites-initializer";
+import Link from "next/link";
+import { Truck } from "lucide-react";
 
 export default async function StorefrontLayout({
   children,
@@ -20,6 +22,25 @@ export default async function StorefrontLayout({
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollToTop />
       <FavoritesInitializer />
+
+      {/* Top Announcement Bar */}
+      <div className="w-full bg-foreground text-background text-[11px] sm:text-xs py-2 px-4">
+        <div className="container mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 mx-auto sm:mx-0">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Truck className="w-3.5 h-3.5" /> Tüm Türkiye&apos;ye Ücretsiz Kargo
+            </span>
+          </div>
+          <div className="hidden sm:flex items-center gap-4 font-semibold">
+            <Link href="/siparis-takip" className="hover:underline underline-offset-4">
+              Sipariş Takibi
+            </Link>
+            <Link href="/faq" className="hover:underline underline-offset-4">
+              SSS
+            </Link>
+          </div>
+        </div>
+      </div>
       
       <Suspense fallback={<div className="h-20 w-full border-b border-border bg-background" />}>
         <Navbar categories={categories || []} collections={collections || []} />

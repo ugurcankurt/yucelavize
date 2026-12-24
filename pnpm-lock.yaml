@@ -14,6 +14,9 @@ importers:
       '@google/generative-ai':
         specifier: ^0.24.1
         version: 0.24.1
+      '@power-seo/content-analysis':
+        specifier: ^1.0.19
+        version: 1.0.19(react@19.2.4)
       '@shadcn/helpers':
         specifier: ^0.1.0
         version: 0.1.0
@@ -816,6 +819,19 @@ packages:
   '@nolyfill/is-core-module@1.0.39':
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
+
+  '@power-seo/content-analysis@1.0.19':
+    resolution: {integrity: sha512-qnLjEuRnTnPLmou4pGQz+wj0zTVqU2o/l/mceWGaba3zveIwCYvzD+E8B0G0EMh5nllf+b9EUNhYVSen69neuQ==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+
+  '@power-seo/core@1.0.19':
+    resolution: {integrity: sha512-VkBKWL+0iB2gz94MdxUSTmV0VcbkopM2x0bjVDm6bH821mPtQIfZHU/ie6huiiULpyq3asIfFCjNKM6JNHyIMw==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
 
   '@react-email/render@2.1.0':
     resolution: {integrity: sha512-F+zE3O6d6sW6Aj2UjvZAA17R7tJKM7kcq2mgV6k4HCT8jeLLFaVP2txMtH1lgqYFRMZ0Gxsd37q2PRyiXLXXxA==}
@@ -4493,6 +4509,14 @@ snapshots:
       fastq: 1.20.1
 
   '@nolyfill/is-core-module@1.0.39': {}
+
+  '@power-seo/content-analysis@1.0.19(react@19.2.4)':
+    dependencies:
+      '@power-seo/core': 1.0.19
+    optionalDependencies:
+      react: 19.2.4
+
+  '@power-seo/core@1.0.19': {}
 
   '@react-email/render@2.1.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:

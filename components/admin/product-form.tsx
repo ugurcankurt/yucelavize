@@ -10,6 +10,7 @@ import { UploadCloud, X, Sparkles, Check } from "lucide-react";
 import Image from "next/image";
 import { Loader2, Plus, GripVertical } from "lucide-react";
 import { convertToWebP } from "@/lib/utils/image";
+import { SeoAnalyzerPanel } from "@/components/admin/seo-analyzer-panel";
 
 export function ProductForm({ initialData = null }: { initialData?: any }) {
   const router = useRouter();
@@ -24,6 +25,8 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
     [],
   );
   const [generatingDesc, setGeneratingDesc] = useState(false);
+  const [liveName, setLiveName] = useState<string>(initialData?.name || "");
+  const [liveDesc, setLiveDesc] = useState<string>(initialData?.description || "");
   const [selectedVariations, setSelectedVariations] = useState<string[]>(
     initialData?.features?.variations || initialData?.features?.colors || [],
   );
@@ -110,6 +113,7 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       if (descRef.current) descRef.current.value = data.description;
+      setLiveDesc(data.description || "");
     } catch (err: any) {
       alert("Açıklama üretilirken hata oluştu:" + err.message);
     } finally {
@@ -318,6 +322,7 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
               name="name"
               ref={nameRef}
               defaultValue={initialData?.name}
+              onChange={(e) => setLiveName(e.target.value)}
               required
               placeholder="Örn: Kristal Modern Avize"
             />{" "}
@@ -459,6 +464,7 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
             name="description"
             ref={descRef}
             defaultValue={initialData?.description}
+            onChange={(e) => setLiveDesc(e.target.value)}
             required
             placeholder="Ürün özelliklerini detaylıca yazın veya AI ile oluşturun..."
             className="min-h-[160px] font-mono text-sm"
@@ -565,6 +571,22 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
             gösterilecektir.{" "}
           </p>{" "}
         </div>{" "}
+
+        {/* Canlı SEO Analizi */}
+        <div className="pt-6 border-t border-border">
+          <SeoAnalyzerPanel
+            title={liveName}
+            metaDescription={liveDesc}
+            content={liveDesc}
+            slug={initialData?.slug}
+            canonicalPath={initialData?.slug ? `/products/${initialData.slug}` : undefined}
+            images={[
+              ...existingImages.map((src) => ({ src, alt: liveName })),
+              ...images.map((img) => ({ src: img.preview, alt: liveName })),
+            ]}
+            contentType="product"
+          />
+        </div>
       </div>{" "}
       <div className="pt-6">
         {" "}

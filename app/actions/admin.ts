@@ -6,12 +6,34 @@ import { resend } from "@/lib/resend";
 import OrderStatusUpdateEmail from "@/components/emails/order-status-update";
 import * as React from "react";
 
-export async function updateOrderStatus(orderId: string, status: string) {
+async function requireAdmin() {
   const supabase = await createClient();
-  
-  // Optional: Check if user is admin here
-  // const { data: { user } } = await supabase.auth.getUser();
-  // if (!user || user.role !== 'admin') return { error: "Unauthorized" };
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { supabase, error: "Yetkisiz işlem: Giriş yapmalısınız." };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile || profile.role !== "admin") {
+    return { supabase, error: "Yetkisiz işlem: Yönetici yetkisi gereklidir." };
+  }
+
+  return { supabase, error: null };
+}
+
+export async function updateOrderStatus(orderId: string, status: string) {
+  const { supabase, error: authError } = await requireAdmin();
+  if (authError) {
+    return { error: authError };
+  }
 
   // Fetch current order to check previous status
   const { data: currentOrder } = await supabase
@@ -127,7 +149,10 @@ export async function updateOrderCargo(
   orderId: string, 
   cargoData: { shipping_company?: string, tracking_number?: string, tracking_url?: string }
 ) {
-  const supabase = await createClient();
+  const { supabase, error: authError } = await requireAdmin();
+  if (authError) {
+    return { error: authError };
+  }
   
   const { data: order, error } = await supabase
     .from("orders")

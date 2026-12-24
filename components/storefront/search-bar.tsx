@@ -27,12 +27,21 @@ export function SearchBar({ variant = "desktop", onMobileClose, isMobileOpen = f
 
   const popularSearches = ["avize", "aplik", "sarkıt"];
 
+  const getProductUrl = (product: any) => {
+    const catSlug = product.category
+      ? Array.isArray(product.category)
+        ? product.category[0]?.slug
+        : product.category.slug
+      : null;
+    return catSlug ? `/kategori/${catSlug}/${product.slug}` : `/products/${product.slug}`;
+  };
+
   useEffect(() => {
     async function fetchPopular() {
       const { data } = await supabase
         .from("products")
-        .select("id, name, slug, price, images")
-        .eq("is_active", true)
+        .select("id, name, slug, price, images, category:categories(slug)")
+        .gt("stock", 0)
         .order("created_at", { ascending: false })
         .limit(3);
       if (data) setPopularProducts(data);
@@ -54,14 +63,14 @@ export function SearchBar({ variant = "desktop", onMobileClose, isMobileOpen = f
           .ilike("name", `%${term}%`);
           
         const categoryIds = matchedCategories?.map(c => c.id) || [];
-        let orQuery = `name.ilike.%${term}%,description.ilike.%${term}%`;
+        let orQuery = `name.ilike.%${term}%,description.ilike.%${term}%,sku.ilike.%${term}%`;
         if (categoryIds.length > 0) {
           orQuery += `,category_id.in.(${categoryIds.join(",")})`;
         }
 
         const { data, error } = await supabase
           .from("products")
-          .select("id, name, slug, price, images")
+          .select("id, name, slug, price, images, category:categories(slug)")
           .or(orQuery)
           .limit(5);
           
@@ -143,7 +152,7 @@ export function SearchBar({ variant = "desktop", onMobileClose, isMobileOpen = f
                       {searchResults.map((product) => (
                         <Link
                           key={product.id}
-                          href={`/products/${product.slug}`}
+                          href={getProductUrl(product)}
                           onClick={() => {
                             setShowResults(false);
                             setSearchQuery("");
@@ -221,7 +230,7 @@ export function SearchBar({ variant = "desktop", onMobileClose, isMobileOpen = f
                             {popularProducts.map((product) => (
                               <Link
                                 key={product.id}
-                                href={`/products/${product.slug}`}
+                                href={getProductUrl(product)}
                                 onClick={() => {
                                   setShowResults(false);
                                   if (onMobileClose) onMobileClose();
@@ -307,7 +316,7 @@ export function SearchBar({ variant = "desktop", onMobileClose, isMobileOpen = f
                     {searchResults.map((product) => (
                       <Link
                         key={product.id}
-                        href={`/products/${product.slug}`}
+                        href={getProductUrl(product)}
                         onClick={() => {
                           setShowResults(false);
                           setSearchQuery("");
@@ -381,7 +390,7 @@ export function SearchBar({ variant = "desktop", onMobileClose, isMobileOpen = f
                           {popularProducts.map((product) => (
                             <Link
                               key={product.id}
-                              href={`/products/${product.slug}`}
+                              href={getProductUrl(product)}
                               onClick={() => setShowResults(false)}
                               className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-muted transition-colors border border-transparent text-foreground"
                             >

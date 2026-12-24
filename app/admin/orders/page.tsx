@@ -14,7 +14,7 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, FileText } from "lucide-react";
+import { MoreHorizontal, FileText, Download } from "lucide-react";
 
 export default async function AdminOrders() {
   const supabase = await createClient();
@@ -25,7 +25,16 @@ export default async function AdminOrders() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Siparişler" />
+      <AdminPageHeader title="Siparişler">
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          render={<a href="/api/admin/export?type=orders" download />}
+        >
+          <Download className="w-4 h-4 mr-1.5" /> CSV İndir
+        </Button>
+      </AdminPageHeader>
       <Card className="overflow-hidden border-border/60 shadow-sm">
         <CardContent className="p-0">
         <Table>

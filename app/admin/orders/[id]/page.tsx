@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { OrderStatusSelect } from "@/components/admin/order-status-select";
 import { OrderCargoUpdate } from "@/components/admin/order-cargo-update";
+import { PrintOrderSlip } from "@/components/admin/print-order-slip";
 import { ArrowLeft, Package, User, MapPin, Receipt, CreditCard, Truck } from "lucide-react";
 import Image from "next/image";
 
@@ -43,15 +44,18 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="flex items-center gap-4">
-        <Link href="/admin/orders">
-          <Button variant="outline" size="icon" className="h-9 w-9">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-        </Link>
-        <h2 className="text-2xl font-bold tracking-tight">
-          Sipariş Detayı <span className="text-muted-foreground text-lg ml-2">#{order.id.split("-")[0]}</span>
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Link href="/admin/orders">
+            <Button variant="outline" size="icon" className="h-9 w-9">
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          </Link>
+          <h2 className="text-2xl font-bold tracking-tight">
+            Sipariş Detayı <span className="text-muted-foreground text-lg ml-2">#{order.id.split("-")[0]}</span>
+          </h2>
+        </div>
+        <PrintOrderSlip order={order} items={orderItems || []} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

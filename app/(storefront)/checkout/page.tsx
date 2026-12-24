@@ -8,9 +8,10 @@ import { toast } from "@/components/ui/toast";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, Building, Info, MapPin, Plus, Check, ChevronDown } from "lucide-react";
+import { CheckCircle2, Building, Info, MapPin, Plus, Check, ChevronDown, Copy, Tag, X, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { incrementCouponUsage } from "@/app/actions/coupon";
+import { validateCoupon } from "@/app/actions/coupon";
+import { createOrder } from "@/app/actions/order";
 import { PageHero } from "@/components/storefront/page-hero";
 import { getCities, getDistricts } from "@/lib/data/turkey";
 import { trackMetaEvent } from "@/lib/meta-pixel";
@@ -35,6 +36,27 @@ export default function CheckoutPage() {
   const [isAddingBillingAddress, setIsAddingBillingAddress] = useState(false);
 
   const [accountCreated, setAccountCreated] = useState(false);
+  const [completedOrder, setCompletedOrder] = useState<{
+    shortOrderId: string;
+    totalAmount: number;
+  } | null>(null);
+  const [copiedIban, setCopiedIban] = useState<string | null>(null);
+
+  // Invoice Type (Bireysel / Kurumsal)
+  const [invoiceType, setInvoiceType] = useState<"individual" | "corporate">("individual");
+  const [invoiceDetails, setInvoiceDetails] = useState({
+    tcNo: "",
+    companyName: "",
+    taxOffice: "",
+    taxNumber: "",
+  });
+
+  // Legal Consent
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
+
+  // Checkout Coupon Input
+  const [couponCodeInput, setCouponCodeInput] = useState("");
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -147,46 +169,59 @@ export default function CheckoutPage() {
     return `${addrObj.title} - ${addrObj.full_name} - ${addrObj.address_line}, ${addrObj.city} ${addrObj.zip_code} - Tel: ${addrObj.phone}`;
   };
 
+  const handleCopyIban = (iban: string) => {
+    navigator.clipboard.writeText(iban);
+    setCopiedIban(iban);
+    toast.add({
+      title: "Kopyalandı",
+      description: "IBAN numarası panoya kopyalandı.",
+      type: "success",
+    } as any);
+    setTimeout(() => setCopiedIban(null), 2000);
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!couponCodeInput.trim()) return;
+    setIsApplyingCoupon(true);
+    const result = await validateCoupon(couponCodeInput.trim(), cart.getTotal());
+    setIsApplyingCoupon(false);
+
+    if (result.error) {
+      toast.add({
+        title: "Hata",
+        description: result.error,
+        type: "error",
+      } as any);
+    } else if (result.coupon) {
+      cart.applyCoupon(result.coupon);
+      setCouponCodeInput("");
+      toast.add({
+        title: "Başarılı",
+        description: "Kupon başarıyla uygulandı!",
+        type: "success",
+      } as any);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
-    // 0. Live Stock Validation
-    if (cart.items.length > 0) {
-      const productIds = cart.items.map(item => item.product.id);
-      const { data: currentProducts, error: productsError } = await supabase
-        .from("products")
-        .select("id, name, stock")
-        .in("id", productIds);
-
-      if (productsError) {
-        console.error("Stock validation error:", productsError);
-        toast.add({
-          title: "Sistem Hatası",
-          description: "Ürün stokları kontrol edilirken bir hata oluştu.",
-          type: "error",
-        } as any);
-        setIsSubmitting(false);
-        return;
-      }
-
-      for (const item of cart.items) {
-        const dbProduct = currentProducts?.find(p => p.id === item.product.id);
-        if (!dbProduct || dbProduct.stock < item.quantity) {
-          toast.add({
-            title: "Stok Yetersiz",
-            description: `"${item.product.name}" ürünü stokta kalmamıştır veya yeterli stok yoktur.`,
-            type: "error",
-          } as any);
-          setIsSubmitting(false);
-          return;
-        }
-      }
+    if (!acceptedLegal) {
+      toast.add({
+        title: "Sözleşme Onayı Gerekli",
+        description:
+          "Lütfen Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi'ni onaylayın.",
+        type: "error",
+      } as any);
+      return;
     }
 
-    let finalUserId = user?.id;
+    setIsSubmitting(true);
 
-    // 1. Auto-registration
+    let finalUserId = user?.id;
+    let newlyCreatedAccount = false;
+
+    // 1. Auto-registration for guest customers
     if (!user) {
       const randomPassword = Math.random().toString(36).slice(-8) + "Yc!1";
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
@@ -194,9 +229,9 @@ export default function CheckoutPage() {
         password: randomPassword,
         options: {
           data: {
-            full_name: `${formData.firstName} ${formData.lastName}`
-          }
-        }
+            full_name: `${formData.firstName} ${formData.lastName}`,
+          },
+        },
       });
 
       if (signUpError && signUpError.status !== 400) {
@@ -205,6 +240,7 @@ export default function CheckoutPage() {
 
       if (signUpData?.user) {
         finalUserId = signUpData.user.id;
+        newlyCreatedAccount = true;
 
         // Şifre belirleme maili gönder
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(formData.email, {
@@ -215,16 +251,6 @@ export default function CheckoutPage() {
           console.error("Şifre belirleme maili gönderilemedi:", resetError);
         }
 
-        // Hoş geldiniz mailini asenkron olarak gönder
-        fetch("/api/emails/welcome", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ 
-            email: formData.email,
-            name: `${formData.firstName} ${formData.lastName}`.trim()
-          }),
-        }).catch(err => console.error("Welcome email API call failed:", err));
-
         setAccountCreated(true);
       }
     }
@@ -232,15 +258,19 @@ export default function CheckoutPage() {
     // 2. Insert new shipping address if needed
     if (isAddingNewAddress && finalUserId) {
       try {
-        const { data: newAddr, error: addrError } = await supabase.from("addresses").insert({
-          user_id: finalUserId,
-          title: formData.title || "Teslimat Adresi",
-          full_name: `${formData.firstName} ${formData.lastName}`,
-          address_line: formData.address,
-          city: `${formData.city} / ${formData.district}`,
-          zip_code: formData.zip,
-          phone: formData.phone || "000"
-        }).select().single();
+        const { data: newAddr, error: addrError } = await supabase
+          .from("addresses")
+          .insert({
+            user_id: finalUserId,
+            title: formData.title || "Teslimat Adresi",
+            full_name: `${formData.firstName} ${formData.lastName}`,
+            address_line: formData.address,
+            city: `${formData.city} / ${formData.district}`,
+            zip_code: formData.zip,
+            phone: formData.phone || "000",
+          })
+          .select()
+          .single();
 
         if (!addrError && newAddr) {
           setSelectedAddressId(newAddr.id);
@@ -253,15 +283,19 @@ export default function CheckoutPage() {
     // 3. Insert new billing address if needed and different
     if (!useSameAddressForBilling && isAddingBillingAddress && finalUserId) {
       try {
-        const { data: newBillAddr, error: billAddrError } = await supabase.from("addresses").insert({
-          user_id: finalUserId,
-          title: billingFormData.title || "Fatura Adresi",
-          full_name: `${billingFormData.firstName} ${billingFormData.lastName}`,
-          address_line: billingFormData.address,
-          city: `${billingFormData.city} / ${billingFormData.district}`,
-          zip_code: billingFormData.zip,
-          phone: billingFormData.phone || "000"
-        }).select().single();
+        const { data: newBillAddr, error: billAddrError } = await supabase
+          .from("addresses")
+          .insert({
+            user_id: finalUserId,
+            title: billingFormData.title || "Fatura Adresi",
+            full_name: `${billingFormData.firstName} ${billingFormData.lastName}`,
+            address_line: billingFormData.address,
+            city: `${billingFormData.city} / ${billingFormData.district}`,
+            zip_code: billingFormData.zip,
+            phone: billingFormData.phone || "000",
+          })
+          .select()
+          .single();
 
         if (!billAddrError && newBillAddr) {
           setSelectedBillingAddressId(newBillAddr.id);
@@ -271,20 +305,21 @@ export default function CheckoutPage() {
       }
     }
 
-    // 4. Create Order Records
-    const selectedAddress = addresses.find(a => a.id === selectedAddressId);
-    const shippingString = user && !isAddingNewAddress
-      ? formatAddressString(selectedAddress)
-      : `${formData.title} - ${formData.firstName} ${formData.lastName} - ${formData.address}, ${formData.city} / ${formData.district} ${formData.zip} - Tel: ${formData.phone}`;
+    // 4. Prepare address and customer strings
+    const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
+    const shippingString =
+      user && !isAddingNewAddress
+        ? formatAddressString(selectedAddress)
+        : `${formData.title} - ${formData.firstName} ${formData.lastName} - ${formData.address}, ${formData.city} / ${formData.district} ${formData.zip} - Tel: ${formData.phone}`;
 
     let billingString = shippingString;
     if (!useSameAddressForBilling) {
-      billingString = user && !isAddingBillingAddress
-        ? formatAddressString(addresses.find(a => a.id === selectedBillingAddressId))
-        : `${billingFormData.title} - ${billingFormData.firstName} ${billingFormData.lastName} - ${billingFormData.address}, ${billingFormData.city} / ${billingFormData.district} ${billingFormData.zip} - Tel: ${billingFormData.phone}`;
+      billingString =
+        user && !isAddingBillingAddress
+          ? formatAddressString(addresses.find((a) => a.id === selectedBillingAddressId))
+          : `${billingFormData.title} - ${billingFormData.firstName} ${billingFormData.lastName} - ${billingFormData.address}, ${billingFormData.city} / ${billingFormData.district} ${billingFormData.zip} - Tel: ${billingFormData.phone}`;
     }
 
-    // Determine correct customer details
     let finalCustomerName = `${formData.firstName} ${formData.lastName}`.trim();
     let finalCustomerPhone = formData.phone;
 
@@ -293,136 +328,174 @@ export default function CheckoutPage() {
       finalCustomerPhone = selectedAddress.phone;
     }
 
-    // Fallback if name is still empty
     if (!finalCustomerName) {
       finalCustomerName = user?.user_metadata?.full_name || user?.email || "Müşteri";
     }
 
-    // Generate Order ID locally to avoid .select() which can trigger RLS on anonymous sessions
-    const orderId = crypto.randomUUID();
-
-    const couponCode = cart.appliedCoupon?.code || null;
-    const discountTotal = cart.getDiscountAmount() || 0;
-
-    const { error: orderError } = await supabase.from("orders").insert({
-      id: orderId,
-      user_id: finalUserId || null,
-      customer_name: finalCustomerName,
-      customer_email: formData.email || user?.email,
-      customer_phone: finalCustomerPhone || "0",
-      shipping_address: shippingString,
-      billing_address: billingString,
-      total_amount: cart.getFinalTotal(),
-      coupon_code: couponCode,
-      discount_total: discountTotal,
-      status: 'pending'
+    // 5. Create Order securely on the server (authoritative pricing, stock & coupon validation)
+    const result = await createOrder({
+      items: cart.items.map((item) => ({
+        productId: item.product.id,
+        quantity: item.quantity,
+        color: item.color,
+      })),
+      couponCode: cart.appliedCoupon?.code || null,
+      customerName: finalCustomerName,
+      customerEmail: formData.email || user?.email || "",
+      customerPhone: finalCustomerPhone || "0",
+      shippingAddress: shippingString,
+      billingAddress: billingString,
+      invoiceInfo: {
+        type: invoiceType,
+        tcNo: invoiceType === "individual" ? invoiceDetails.tcNo : undefined,
+        companyName: invoiceType === "corporate" ? invoiceDetails.companyName : undefined,
+        taxOffice: invoiceType === "corporate" ? invoiceDetails.taxOffice : undefined,
+        taxNumber: invoiceType === "corporate" ? invoiceDetails.taxNumber : undefined,
+      },
+      acceptedLegal,
+      sendWelcomeEmail: newlyCreatedAccount,
     });
 
-    if (!orderError) {
-      const orderItems = cart.items.map(item => ({
-        order_id: orderId,
-        product_id: item.product.id,
-        quantity: item.quantity,
-        unit_price: item.product.price
-      }));
-      const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
-
-      if (itemsError) {
-        console.error("Order items creation failed:", itemsError);
-        // ROLLBACK: Delete the order if items failed (e.g. stock constraint violation)
-        await supabase.from("orders").delete().eq("id", orderId);
-        setIsSubmitting(false);
-        toast.add({
-          title: "Sipariş Tamamlanamadı",
-          description: "Bir veya birden fazla ürünün stoğu tükendiği için siparişiniz iptal edildi.",
-          type: "error",
-        } as any);
-        return;
-      }
-
-
-      // Trigger email sending asynchronously (don't await so it doesn't block UI)
-      fetch("/api/emails/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId }),
-      }).catch(err => console.error("Email API call failed:", err));
-
-      // Increment coupon usage
-      if (couponCode) {
-        incrementCouponUsage(couponCode).catch(console.error);
-      }
-
-      // Track purchase for GA4 / Google Ads
-      trackMetaEvent("Purchase", {
-        value: cart.getFinalTotal(),
-        currency: "TRY"
-      });
-      trackGAEvent("purchase", {
-        transaction_id: orderId,
-        value: cart.getFinalTotal(),
-        currency: "TRY",
-        coupon: couponCode || undefined,
-        items: cart.items.map(item => ({
-          item_id: item.product.id,
-          item_name: item.product.name,
-          price: item.product.price,
-          quantity: item.quantity
-        }))
-      });
-
-      // 5. Success
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      cart.clearCart();
-    } else {
-      console.error("Order creation failed:", orderError);
+    if (result.error || !result.success) {
       setIsSubmitting(false);
       toast.add({
-        title: "Sistem Hatası",
-        description: "Sipariş oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.",
+        title: "Sipariş Tamamlanamadı",
+        description: result.error || "Sipariş oluşturulurken bir hata oluştu.",
         type: "error",
       } as any);
+      return;
     }
+
+    // 6. Track purchase with server-verified values
+    trackMetaEvent("Purchase", {
+      value: result.totalAmount,
+      currency: "TRY",
+    });
+    trackGAEvent("purchase", {
+      transaction_id: result.orderId,
+      value: result.totalAmount,
+      currency: "TRY",
+      coupon: result.couponCode || undefined,
+      items: result.items,
+    });
+
+    setCompletedOrder({
+      shortOrderId: result.shortOrderId!,
+      totalAmount: result.totalAmount!,
+    });
+    setIsSubmitting(false);
+    setIsSuccess(true);
+    cart.clearCart();
   };
 
   if (isSuccess) {
     return (
-      <div className="w-full bg-background font-sans min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-background border border-border rounded-[32px] p-10 text-center shadow-xl shadow-gray-100">
+      <div className="w-full bg-background font-sans min-h-screen flex items-center justify-center p-4 py-12">
+        <div className="max-w-xl w-full bg-background border border-border rounded-[32px] p-8 sm:p-10 text-center shadow-xl shadow-gray-100 dark:shadow-none">
           <div className="w-20 h-20 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle2 className="w-10 h-10 text-success" />
           </div>
-          <h2 className="text-3xl font-black text-foreground mb-4">
+          <h2 className="text-3xl font-black text-foreground mb-2">
             Sipariş Alındı!
           </h2>
-          <p className="text-muted-foreground font-medium mb-6">
-            Siparişiniz başarıyla alındı. Ödemenizi lütfen aşağıdaki Havale/EFT bilgileri ile gerçekleştirin. Ödeme onaylandıktan sonra siparişiniz hazırlanmaya başlanacaktır.
+          {completedOrder && (
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-muted border border-border text-sm font-bold text-foreground mb-4">
+              <span>Sipariş No: #{completedOrder.shortOrderId}</span>
+              <span className="text-border">|</span>
+              <span className="text-primary">
+                ₺{completedOrder.totalAmount.toLocaleString("tr-TR")}
+              </span>
+            </div>
+          )}
+          <p className="text-muted-foreground font-medium mb-6 text-sm leading-relaxed">
+            Siparişiniz başarıyla alındı. Ödemenizi aşağıdaki Havale/EFT hesap bilgilerimize{" "}
+            <strong className="text-foreground">
+              açıklama kısmına sipariş numaranızı (#{completedOrder?.shortOrderId}) yazarak
+            </strong>{" "}
+            gerçekleştirebilirsiniz. Ödemeniz onaylandıktan sonra siparişiniz hazırlanacaktır.
           </p>
 
+          {banks.length > 0 && (
+            <div className="mb-6 space-y-3 text-left">
+              {banks.map((bank, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 rounded-2xl bg-muted/40 border border-border space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-bold text-foreground text-sm">
+                      <Building className="w-4 h-4 text-primary shrink-0" />
+                      <span>{bank.bankName || "Banka"}</span>
+                    </div>
+                    {bank.iban && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-8 rounded-lg text-xs font-semibold"
+                        onClick={() => handleCopyIban(bank.iban)}
+                      >
+                        {copiedIban === bank.iban ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 mr-1 text-success" /> Kopyalandı
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 mr-1" /> IBAN Kopyala
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                  {bank.accountHolder && (
+                    <p className="text-xs text-muted-foreground">
+                      Alıcı: <span className="font-semibold text-foreground">{bank.accountHolder}</span>
+                    </p>
+                  )}
+                  {bank.iban && (
+                    <p className="text-xs font-mono font-semibold text-foreground tracking-wide break-all">
+                      {bank.iban}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
           {accountCreated && (
-            <div className="mb-8 p-4 bg-primary/10 rounded-xl border border-primary/20 text-left">
+            <div className="mb-6 p-4 bg-primary/10 rounded-xl border border-primary/20 text-left">
               <h3 className="font-bold text-primary mb-2 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5" />
                 Hesabınız Oluşturuldu!
               </h3>
-              <p className="text-sm text-muted-foreground mb-3">
+              <p className="text-sm text-muted-foreground mb-2">
                 Sipariş takibini yapabilmeniz için <span className="font-semibold text-foreground">{formData.email}</span> adresi ile otomatik olarak bir hesap oluşturuldu.
               </p>
               <p className="text-sm text-muted-foreground">
-                Kendi şifrenizi belirleyip giriş yapabilmeniz için e-posta adresinize bir şifre belirleme bağlantısı gönderdik. Lütfen e-postanızı kontrol edin (Gerekiyorsa Spam/Gereksiz kutusuna da bakmayı unutmayın).
+                Kendi şifrenizi belirleyip giriş yapabilmeniz için e-posta adresinize bir şifre belirleme bağlantısı gönderdik.
               </p>
             </div>
           )}
 
-          <Button
-            nativeButton={false}
-            size="lg"
-            className="w-full rounded-full font-bold h-12 bg-primary hover:bg-primary/90 text-primary-foreground"
-            render={<Link href="/products" />}
-          >
-            Alışverişe Devam Et
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              nativeButton={false}
+              variant="outline"
+              size="lg"
+              className="flex-1 rounded-full font-bold h-12"
+              render={<Link href="/account" />}
+            >
+              Siparişlerim
+            </Button>
+            <Button
+              nativeButton={false}
+              size="lg"
+              className="flex-1 rounded-full font-bold h-12 bg-primary hover:bg-primary/90 text-primary-foreground"
+              render={<Link href="/products" />}
+            >
+              Alışverişe Devam Et
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -755,6 +828,112 @@ export default function CheckoutPage() {
                 </div>
               )}
 
+              {/* Fatura Tipi (Bireysel / Kurumsal) */}
+              <div className="space-y-4 pt-4 border-t border-border">
+                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-primary" /> Fatura Bilgileri
+                </h2>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setInvoiceType("individual")}
+                    className={`p-3.5 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+                      invoiceType === "individual"
+                        ? "border-primary bg-primary/5 text-primary ring-1 ring-primary"
+                        : "border-border bg-background text-muted-foreground hover:border-primary/40"
+                    }`}
+                  >
+                    Bireysel Fatura
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInvoiceType("corporate")}
+                    className={`p-3.5 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+                      invoiceType === "corporate"
+                        ? "border-primary bg-primary/5 text-primary ring-1 ring-primary"
+                        : "border-border bg-background text-muted-foreground hover:border-primary/40"
+                    }`}
+                  >
+                    Kurumsal Fatura
+                  </button>
+                </div>
+
+                {invoiceType === "individual" ? (
+                  <div className="space-y-2">
+                    <Label className="text-muted-foreground font-semibold text-sm">
+                      T.C. Kimlik Numarası (İsteğe Bağlı)
+                    </Label>
+                    <Input
+                      value={invoiceDetails.tcNo}
+                      onChange={(e) =>
+                        setInvoiceDetails({
+                          ...invoiceDetails,
+                          tcNo: e.target.value.replace(/\D/g, "").slice(0, 11),
+                        })
+                      }
+                      placeholder="11 haneli T.C. Kimlik No"
+                      className="h-12 rounded-xl bg-muted border-border"
+                    />
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-muted-foreground font-semibold text-sm">
+                        Firma Ünvanı *
+                      </Label>
+                      <Input
+                        value={invoiceDetails.companyName}
+                        onChange={(e) =>
+                          setInvoiceDetails({
+                            ...invoiceDetails,
+                            companyName: e.target.value,
+                          })
+                        }
+                        required={invoiceType === "corporate"}
+                        placeholder="Örn: Yücel Aydınlatma Ltd. Şti."
+                        className="h-12 rounded-xl bg-muted border-border"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-muted-foreground font-semibold text-sm">
+                          Vergi Dairesi *
+                        </Label>
+                        <Input
+                          value={invoiceDetails.taxOffice}
+                          onChange={(e) =>
+                            setInvoiceDetails({
+                              ...invoiceDetails,
+                              taxOffice: e.target.value,
+                            })
+                          }
+                          required={invoiceType === "corporate"}
+                          placeholder="Vergi Dairesi"
+                          className="h-12 rounded-xl bg-muted border-border"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-muted-foreground font-semibold text-sm">
+                          Vergi Numarası *
+                        </Label>
+                        <Input
+                          value={invoiceDetails.taxNumber}
+                          onChange={(e) =>
+                            setInvoiceDetails({
+                              ...invoiceDetails,
+                              taxNumber: e.target.value.replace(/\D/g, "").slice(0, 11),
+                            })
+                          }
+                          required={invoiceType === "corporate"}
+                          placeholder="10 veya 11 haneli Vergi No"
+                          className="h-12 rounded-xl bg-muted border-border"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Ödeme */}
               <div className="space-y-4 pt-4 border-t border-border">
                 <h2 className="text-lg font-bold text-foreground">
@@ -765,7 +944,7 @@ export default function CheckoutPage() {
                   <div className="flex items-start gap-3">
                     <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Siparişinizi tamamladıktan sonra banka hesap bilgilerimiz (IBAN) kayıtlı e-posta adresinize gönderilecektir. Ödemeniz onaylandıktan sonra siparişiniz hazırlanacaktır.
+                      Siparişinizi tamamladıktan sonra banka hesap bilgilerimiz (IBAN) ekranda gösterilecek ve kayıtlı e-posta adresinize gönderilecektir. Ödemeniz onaylandıktan sonra siparişiniz hazırlanacaktır.
                     </p>
                   </div>
                 </div>
@@ -785,10 +964,52 @@ export default function CheckoutPage() {
                 )}
               </div>
 
+              {/* Yasal Sözleşme Onayı (Zorunlu) */}
+              <div className="pt-2">
+                <label className="flex items-start space-x-3 cursor-pointer p-4 bg-muted/30 rounded-xl border border-border hover:border-primary/40 transition-colors">
+                  <div className="relative flex items-center justify-center mt-0.5">
+                    <input
+                      type="checkbox"
+                      checked={acceptedLegal}
+                      onChange={(e) => setAcceptedLegal(e.target.checked)}
+                      required
+                      className="peer appearance-none w-5 h-5 border-2 border-muted-foreground rounded checked:border-primary checked:bg-primary transition-all cursor-pointer"
+                    />
+                    <Check className="w-3 h-3 text-white absolute pointer-events-none opacity-0 peer-checked:opacity-100" />
+                  </div>
+                  <span className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    <Link
+                      href="/terms-of-service"
+                      target="_blank"
+                      className="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+                    >
+                      Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi
+                    </Link>
+                    &apos;ni,{" "}
+                    <Link
+                      href="/refund-policy"
+                      target="_blank"
+                      className="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+                    >
+                      İptal &amp; İade Koşulları
+                    </Link>
+                    &apos;nı ve{" "}
+                    <Link
+                      href="/legal-notice"
+                      target="_blank"
+                      className="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+                    >
+                      KVKK Aydınlatma Metni
+                    </Link>
+                    &apos;ni okudum, onaylıyorum.
+                  </span>
+                </label>
+              </div>
+
               <Button
                 type="submit"
-                disabled={isSubmitting || cart.items.length === 0}
-                className="w-full h-14 rounded-full font-bold text-base bg-foreground hover:bg-background text-background shadow-lg transition-all hover:scale-[1.01] disabled:opacity-50 mt-4"
+                disabled={isSubmitting || cart.items.length === 0 || !acceptedLegal}
+                className="w-full h-14 rounded-full font-bold text-base bg-foreground hover:bg-foreground/90 text-background shadow-lg transition-all hover:scale-[1.01] disabled:opacity-50 mt-4"
               >
                 {isSubmitting
                   ? "İşleniyor..."
@@ -847,6 +1068,46 @@ export default function CheckoutPage() {
                 ))}
               </div>
               <div className="border-t border-border pt-6 space-y-4">
+                {/* Kupon Kodu Alanı */}
+                <div className="pb-4 border-b border-border/60">
+                  {!cart.appliedCoupon ? (
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input
+                          placeholder="İndirim / Kupon Kodu"
+                          className="pl-9 h-10 bg-muted/50 uppercase text-sm rounded-xl"
+                          value={couponCodeInput}
+                          onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="h-10 px-4 font-bold text-sm rounded-xl"
+                        disabled={!couponCodeInput.trim() || isApplyingCoupon}
+                        onClick={handleApplyCoupon}
+                      >
+                        {isApplyingCoupon ? "..." : "Uygula"}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between p-2.5 bg-success/10 border border-success/20 rounded-xl">
+                      <div className="flex items-center gap-2 text-success font-semibold text-sm">
+                        <Tag className="w-4 h-4" />
+                        <span>{cart.appliedCoupon.code} Uygulandı</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => cart.removeCoupon()}
+                        className="p-1 hover:bg-success/20 rounded-md text-success transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex justify-between items-center text-muted-foreground">
                   <span className="font-medium text-sm">Ara Toplam</span>
                   <span className="font-bold text-foreground">

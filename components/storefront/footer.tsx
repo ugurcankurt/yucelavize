@@ -1,9 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Mail, Phone, MessageCircle, MapPin, Lock, Truck, Building2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { NewsletterForm } from "@/components/storefront/newsletter-form";
 
 export function Footer() {
   return (
@@ -92,8 +91,9 @@ export function Footer() {
             <ul className="flex flex-col gap-4 text-[13px] text-muted-foreground">
               <li><Link href="/about" className="hover:text-foreground transition">Hakkımızda</Link></li>
               <li><Link href="/contact" className="hover:text-foreground transition">İletişim</Link></li>
+              <li><Link href="/siparis-takip" className="hover:text-foreground transition">Sipariş Takibi</Link></li>
               <li><Link href="/refund-policy" className="hover:text-foreground transition">Koşulsuz İade ve Değişim</Link></li>
-              <li><Link href="#" className="hover:text-foreground transition">Sıkça Sorulan Sorular</Link></li>
+              <li><Link href="/faq" className="hover:text-foreground transition">Sıkça Sorulan Sorular</Link></li>
             </ul>
           </div>
 
@@ -119,20 +119,7 @@ export function Footer() {
             <p className="text-[13px] text-muted-foreground mb-6">
               Yeniliklerden ve indirimlerden haberdar olmak için:
             </p>
-            <form className="flex w-full items-center gap-2 mb-4">
-              <Input
-                type="email"
-                placeholder="eposta@adresiniz.com"
-                className="flex-1 rounded-full bg-background/50 px-5 shadow-none focus-visible:ring-1 border-border/60"
-                required
-              />
-              <Button
-                type="submit"
-                className="rounded-full px-8 text-[13px]"
-              >
-                Abone Ol
-              </Button>
-            </form>
+            <NewsletterForm />
             <p className="text-[11px] text-muted-foreground leading-relaxed mt-2">
               Abone olarak <Link href="/terms-of-service" className="hover:text-foreground transition underline underline-offset-2">Hizmet Şartları</Link> ve <Link href="/privacy-policy" className="hover:text-foreground transition underline underline-offset-2">Gizlilik Politikası</Link>'nı kabul etmiş olursunuz.
             </p>
@@ -142,18 +129,32 @@ export function Footer() {
 
         <Separator className="my-6 bg-border/40" />
 
-        {/* Bottom Social & Copyright spacing */}
-        <div className="container mx-auto px-4 pb-6 flex flex-col-reverse md:flex-row items-center justify-between gap-6">
-          <p className="text-sm text-muted-foreground">
-            © 2026 Yücel Avize - Tüm Hakları Saklıdır
-          </p>
-          <div className="flex gap-4 items-center">
-            <a href="https://instagram.com/yucelavizecom" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full border border-border/80 flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-all duration-300 bg-background" aria-label="Instagram">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-            </a>
-            <a href="https://facebook.com/yucelavize" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full border border-border/80 flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-all duration-300 bg-background" aria-label="Facebook">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>
-            </a>
+        {/* Bottom Social, Trust Badges & Copyright */}
+        <div className="container mx-auto px-4 pb-6 flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background border border-border/80 text-xs font-semibold text-foreground">
+              <Lock className="w-3.5 h-3.5 text-primary" /> 256-Bit SSL Güvenli Alışveriş
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background border border-border/80 text-xs font-semibold text-foreground">
+              <Building2 className="w-3.5 h-3.5 text-primary" /> Havale / EFT ile Ödeme
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background border border-border/80 text-xs font-semibold text-foreground">
+              <Truck className="w-3.5 h-3.5 text-primary" /> Tüm Türkiye&apos;ye Ücretsiz Kargo
+            </span>
+          </div>
+
+          <div className="flex flex-col-reverse md:flex-row items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">
+              © 2026 Yücel Avize - Tüm Hakları Saklıdır
+            </p>
+            <div className="flex gap-4 items-center">
+              <a href="https://instagram.com/yucelavizecom" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full border border-border/80 flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-all duration-300 bg-background" aria-label="Instagram">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+              </a>
+              <a href="https://facebook.com/yucelavize" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full border border-border/80 flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-all duration-300 bg-background" aria-label="Facebook">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>
+              </a>
+            </div>
           </div>
         </div>
       </div>
