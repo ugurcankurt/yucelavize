@@ -284,6 +284,21 @@ export function Navbar({ categories = [], collections = [] }: NavbarProps) {
                     </div>
                   </NavigationMenuContent>
                 </NavigationMenuItem>
+
+                {/* Blog */}
+                <NavigationMenuItem>
+                  <Link
+                    href="/blog"
+                    className={cn(
+                      "inline-flex items-center justify-center text-sm font-medium px-4 py-2 transition-colors",
+                      pathname?.startsWith("/blog")
+                        ? "text-primary font-semibold"
+                        : "text-muted-foreground hover:text-primary"
+                    )}
+                  >
+                    Blog
+                  </Link>
+                </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
           </div>

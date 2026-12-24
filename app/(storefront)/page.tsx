@@ -369,9 +369,17 @@ export default async function Home() {
       {latestBlogs && latestBlogs.length > 0 && (
         <section className="w-full py-12 py-20">
           <div className="container mx-auto px-4">
-            <h2 className="text-[26px] font-bold text-foreground tracking-tight mb-8">
-              Son Yazılar
-            </h2>
+            <div className="flex items-center justify-between gap-4 mb-8">
+              <h2 className="text-[26px] font-bold text-foreground tracking-tight">
+                Son Yazılar
+              </h2>
+              <Link
+                href="/blog"
+                className="text-primary font-semibold text-sm hover:text-primary/80 transition-colors inline-flex items-center gap-1"
+              >
+                Tüm Yazıları Gör <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {latestBlogs[0] && (
                 <Link

@@ -90,6 +90,7 @@ export function Footer() {
             </h4>
             <ul className="flex flex-col gap-4 text-[13px] text-muted-foreground">
               <li><Link href="/about" className="hover:text-foreground transition">Hakkımızda</Link></li>
+              <li><Link href="/blog" className="hover:text-foreground transition">Blog &amp; Rehber</Link></li>
               <li><Link href="/contact" className="hover:text-foreground transition">İletişim</Link></li>
               <li><Link href="/siparis-takip" className="hover:text-foreground transition">Sipariş Takibi</Link></li>
               <li><Link href="/refund-policy" className="hover:text-foreground transition">Koşulsuz İade ve Değişim</Link></li>
