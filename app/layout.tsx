@@ -155,16 +155,21 @@ export default function RootLayout({
             }).replace(/</g, '\\u003c')
           }}
         />
-        {/* Google Consent Mode V2 Default State */}
+        {/* Google Consent Mode V2 Default State (syncs prior granted consent before gtag config) */}
         <Script id="consent-mode-default" strategy="beforeInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
+            function gtag(){window.dataLayer.push(arguments);}
+            window.gtag = gtag;
+            var savedConsent = null;
+            try { savedConsent = localStorage.getItem('yucelavize-cookie-consent'); } catch (e) {}
+            var defaultState = savedConsent === 'granted' ? 'granted' : 'denied';
             gtag('consent', 'default', {
-              'ad_storage': 'denied',
-              'ad_user_data': 'denied',
-              'ad_personalization': 'denied',
-              'analytics_storage': 'denied'
+              'ad_storage': defaultState,
+              'ad_user_data': defaultState,
+              'ad_personalization': defaultState,
+              'analytics_storage': defaultState,
+              'wait_for_update': 500
             });
           `}
         </Script>
@@ -177,12 +182,12 @@ export default function RootLayout({
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
-            function gtag(){window.dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-BWR4LR7D1T', {
-              page_path: window.location.pathname,
-            });
-            gtag('config', 'AW-18395561367');
+            if (!window.gtag) {
+              window.gtag = function(){window.dataLayer.push(arguments);};
+            }
+            window.gtag('js', new Date());
+            window.gtag('config', 'G-BWR4LR7D1T');
+            window.gtag('config', 'AW-18395561367');
           `}
         </Script>
 

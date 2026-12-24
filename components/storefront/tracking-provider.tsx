@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import Script from "next/script";
 
 export function TrackingProvider() {
+  const pathname = usePathname();
   const [consentGranted, setConsentGranted] = useState(false);
+  const initialPageTrackedRef = useRef(false);
 
   useEffect(() => {
     const checkConsent = () => {
@@ -33,6 +36,17 @@ export function TrackingProvider() {
         .catch(console.error);
     }
   }, [consentGranted]);
+
+  useEffect(() => {
+    if (!consentGranted) return;
+    if (!initialPageTrackedRef.current) {
+      initialPageTrackedRef.current = true;
+      return;
+    }
+    if (typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "PageView");
+    }
+  }, [pathname, consentGranted]);
 
   if (!consentGranted) {
     return null; // Do not render tracking scripts if consent is not granted

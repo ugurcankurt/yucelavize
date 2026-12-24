@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { HelpCircle, CheckCircle2, ChevronDown } from "lucide-react";
+import { trackGAEvent } from "@/lib/google-analytics";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const initialState: ProductQuestionState = {};
 
@@ -31,8 +33,16 @@ export function ProductQuestionBox({
   useEffect(() => {
     if (state.success) {
       formRef.current?.reset();
+      trackGAEvent("generate_lead", {
+        lead_source: "product_question",
+        item_name: productName,
+      });
+      trackMetaEvent("Lead", {
+        content_name: productName,
+        content_category: "Product Question",
+      });
     }
-  }, [state.success]);
+  }, [state.success, productName]);
 
   return (
     <div className="mt-6 rounded-2xl border border-border/70 bg-card overflow-hidden">

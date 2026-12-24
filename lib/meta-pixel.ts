@@ -3,6 +3,14 @@ import { trackCapiEvent } from "@/app/actions/capi";
 export const trackMetaEvent = (eventName: string, data: any = {}) => {
   if (typeof window === "undefined") return;
 
+  try {
+    if (localStorage.getItem("yucelavize-cookie-consent") !== "granted") {
+      return;
+    }
+  } catch {
+    return;
+  }
+
   const eventId = crypto.randomUUID();
 
   if ((window as any).fbq) {

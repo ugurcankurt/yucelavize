@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 import { useFavorites } from "@/hooks/use-favorites";
 import { trackMetaEvent } from "@/lib/meta-pixel";
+import { trackGAEvent } from "@/lib/google-analytics";
 
 interface FavoriteButtonProps {
   productId: string;
@@ -63,6 +64,9 @@ export function FavoriteButton({
         trackMetaEvent("AddToWishlist", {
           content_ids: [productId],
           content_type: "product",
+        });
+        trackGAEvent("add_to_wishlist", {
+          items: [{ item_id: productId }],
         });
         toast.add({
           title: "Favorilere Eklendi",

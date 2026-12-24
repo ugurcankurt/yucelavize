@@ -20,9 +20,8 @@ export function WhatsAppOrderButton({ productName, productUrl, disabled }: Whats
     });
     trackGAEvent("generate_lead", {
       currency: "TRY",
-      value: 0,
-      event_category: "engagement",
-      event_label: "WhatsApp Order"
+      lead_source: "whatsapp",
+      item_name: productName,
     });
 
     const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "905431543457";

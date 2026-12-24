@@ -113,7 +113,7 @@ export async function trackCapiEvent({
       ],
     };
 
-    const response = await fetch(`https://graph.facebook.com/v19.0/${PIXEL_ID}/events?access_token=${TOKEN}`, {
+    const response = await fetch(`https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${TOKEN}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

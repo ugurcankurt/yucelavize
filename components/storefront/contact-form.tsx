@@ -7,6 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { CheckCircle2, AlertCircle } from "lucide-react";
+import { trackGAEvent } from "@/lib/google-analytics";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const initialState: ContactFormState = {};
 
@@ -17,6 +19,8 @@ export function ContactForm() {
   useEffect(() => {
     if (state.success) {
       formRef.current?.reset();
+      trackGAEvent("generate_lead", { lead_source: "contact_form" });
+      trackMetaEvent("Lead", { content_category: "Contact Form" });
     }
   }, [state.success]);
 
