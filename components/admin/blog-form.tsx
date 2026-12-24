@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,9 +8,9 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, ImagePlus } from "lucide-react";
+import { Loader2, ImagePlus, Plus } from "lucide-react";
 import Image from "next/image";
-import { createBlogPost, updateBlogPost } from "@/app/actions/blog";
+import { createBlogPost, updateBlogPost, createBlogCategory } from "@/app/actions/blog";
 import { convertToWebP } from "@/lib/utils/image";
 import { Switch } from "@/components/ui/switch";
 import { TiptapEditor } from "@/components/admin/tiptap-editor";
@@ -36,6 +36,34 @@ export function BlogForm({ initialData }: BlogFormProps) {
   const [seoTitle, setSeoTitle] = useState(initialData?.seo_title || "");
   const [seoDescription, setSeoDescription] = useState(initialData?.seo_description || "");
   const [content, setContent] = useState(initialData?.content || "");
+  const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [categoryId, setCategoryId] = useState<string>(initialData?.category_id || "");
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
+
+  useEffect(() => {
+    supabase
+      .from("blog_categories")
+      .select("id, name, slug")
+      .order("name", { ascending: true })
+      .then(({ data }) => {
+        if (data) setCategories(data);
+      });
+  }, [supabase]);
+
+  const handleAddCategory = async () => {
+    if (!newCategoryName.trim()) return;
+    setAddingCategory(true);
+    const res = await createBlogCategory(newCategoryName.trim());
+    setAddingCategory(false);
+    if (res.error) {
+      setError(res.error);
+    } else if (res.category) {
+      setCategories((prev) => [...prev, res.category!]);
+      setCategoryId(res.category.id);
+      setNewCategoryName("");
+    }
+  };
 
   // Otomatik slug oluşturma
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -229,6 +257,43 @@ export function BlogForm({ initialData }: BlogFormProps) {
               <CardDescription>Yazınızı kaydedin veya hemen yayınlayın.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="category_id" className="text-xs font-semibold">Blog Kategorisi</Label>
+                <select
+                  id="category_id"
+                  name="category_id"
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">Kategorisiz</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex gap-1.5 pt-1">
+                  <Input
+                    type="text"
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    placeholder="Yeni kategori..."
+                    className="h-8 text-xs"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={addingCategory || !newCategoryName.trim()}
+                    onClick={handleAddCategory}
+                    className="h-8 px-2.5 text-xs shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5 mr-1" /> Ekle
+                  </Button>
+                </div>
+              </div>
+
               <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/20">
                 <div className="space-y-0.5">
                   <Label htmlFor="is_published" className="font-semibold text-base">Yayın Durumu</Label>
