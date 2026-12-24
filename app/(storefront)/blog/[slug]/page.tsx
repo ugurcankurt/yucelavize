@@ -6,12 +6,14 @@ import {
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, Clock, List, ArrowRight } from "lucide-react";
+import { ChevronLeft, Clock, List, ArrowRight, Calendar } from "lucide-react";
 import { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
+import { PageHero } from "@/components/storefront/page-hero";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ProductShareButton } from "@/components/storefront/product-share-button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export const revalidate = 3600;
 
@@ -193,7 +195,7 @@ export default async function BlogPostPage({ params }: Props) {
   };
 
   return (
-    <div className="bg-background min-h-screen pb-16">
+    <div className="w-full bg-background font-sans min-h-screen pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -208,175 +210,220 @@ export default async function BlogPostPage({ params }: Props) {
         ]}
       />
 
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="flex items-center justify-between gap-4 mb-8">
-          <Link
-            href="/blog"
-            className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Tüm Yazılara Dön
-          </Link>
-          <ProductShareButton title={post.title} url={canonicalUrl} />
+      {/* Unified PageHero matching the rest of storefront */}
+      <PageHero
+        title={post.title}
+        description={post.excerpt || undefined}
+        imageUrl={post.cover_image_url}
+        breadcrumbs={[
+          { label: "Blog", href: "/blog" },
+          ...(category?.name
+            ? [{ label: category.name, href: `/blog?category=${category.slug}` }]
+            : []),
+          { label: post.title },
+        ]}
+      >
+        <div
+          className={`flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium mt-1 ${
+            post.cover_image_url ? "text-white/90" : "text-muted-foreground"
+          }`}
+        >
+          {category?.name && (
+            <Link href={`/blog?category=${category.slug}`}>
+              <Badge
+                variant="secondary"
+                className="rounded-full font-semibold px-3 py-1"
+              >
+                {category.name}
+              </Badge>
+            </Link>
+          )}
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5" />
+            <time dateTime={post.published_at}>
+              {new Date(post.published_at).toLocaleDateString("tr-TR", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </time>
+          </span>
+          <span>·</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5" /> {readMinutes} dk okuma
+          </span>
         </div>
+      </PageHero>
 
-        <article>
-          <header className="mb-10 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground mb-4">
-              {category?.name && (
-                <Link href={`/blog?category=${category.slug}`}>
-                  <Badge variant="secondary" className="font-semibold">
-                    {category.name}
-                  </Badge>
-                </Link>
-              )}
-              <time dateTime={post.published_at}>
-                {new Date(post.published_at).toLocaleDateString("tr-TR", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </time>
-              <span>·</span>
-              <span className="inline-flex items-center gap-1">
-                <Clock className="w-4 h-4" /> {readMinutes} dk okuma
-              </span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground mb-6 leading-tight">
-              {post.title}
-            </h1>
-            {post.excerpt && (
-              <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                {post.excerpt}
-              </p>
-            )}
-          </header>
+      {/* Main Article + Sticky Sidebar */}
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Article Body */}
+          <article className="lg:col-span-8 bg-card border border-border rounded-3xl p-6 sm:p-10 shadow-sm">
+            <div
+              className="prose prose-base sm:prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:font-semibold prose-a:no-underline hover:prose-a:underline prose-img:rounded-2xl prose-img:shadow-sm prose-blockquote:border-primary prose-blockquote:bg-muted/40 prose-blockquote:py-1 prose-blockquote:px-5 prose-blockquote:rounded-r-2xl"
+              dangerouslySetInnerHTML={{ __html: processedHtml }}
+            />
+          </article>
 
-          {post.cover_image_url && (
-            <div className="relative aspect-[21/9] w-full rounded-2xl overflow-hidden mb-10 shadow-md">
-              <Image
-                src={post.cover_image_url}
-                alt={post.title}
-                fill
-                priority
-                sizes="(max-width: 1200px) 100vw, 1200px"
-                className="object-cover"
-              />
-            </div>
-          )}
-
-          {/* Auto-generated Table of Contents */}
-          {toc.length >= 2 && (
-            <nav
-              aria-label="İçindekiler"
-              className="mb-10 p-5 sm:p-6 rounded-2xl bg-muted/40 border border-border"
-            >
-              <p className="text-sm font-bold text-foreground flex items-center gap-2 mb-3">
-                <List className="w-4 h-4 text-primary" /> İçindekiler
-              </p>
-              <ul className="space-y-2 text-sm">
-                {toc.map((item) => (
-                  <li
-                    key={item.id}
-                    className={item.level === 3 ? "pl-4" : ""}
-                  >
-                    <a
-                      href={`#${item.id}`}
-                      className="text-muted-foreground hover:text-primary transition-colors"
+          {/* Sticky Sidebar */}
+          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+            {toc.length >= 2 && (
+              <nav
+                aria-label="İçindekiler"
+                className="rounded-3xl border border-border bg-muted/30 p-6"
+              >
+                <p className="text-sm font-bold text-foreground flex items-center gap-2 mb-4 pb-3 border-b border-border/60">
+                  <List className="w-4 h-4 text-primary" /> İçindekiler
+                </p>
+                <ul className="space-y-2.5 text-sm">
+                  {toc.map((item) => (
+                    <li
+                      key={item.id}
+                      className={item.level === 3 ? "pl-4" : ""}
                     >
-                      {item.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+                      <a
+                        href={`#${item.id}`}
+                        className="text-muted-foreground hover:text-primary transition-colors leading-snug block"
+                      >
+                        {item.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
 
-          <div
-            className="prose prose-lg sm:prose-xl dark:prose-invert max-w-none prose-headings:font-bold prose-a:text-primary prose-img:rounded-xl prose-img:shadow-md mx-auto"
-            dangerouslySetInnerHTML={{ __html: processedHtml }}
-          />
-        </article>
+            {/* Share & Store CTA Card */}
+            <div className="rounded-3xl border border-border bg-card p-6 space-y-5 shadow-sm">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-border/60">
+                <div>
+                  <p className="text-sm font-bold text-foreground">Yazıyı Paylaş</p>
+                  <p className="text-xs text-muted-foreground">
+                    Beğendiyseniz sevdiklerinizle paylaşın
+                  </p>
+                </div>
+                <ProductShareButton title={post.title} url={canonicalUrl} />
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-sm font-bold text-foreground">
+                  2027 Avize Koleksiyonunu Keşfedin
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Tüm Türkiye&apos;ye ücretsiz kargo avantajıyla modern ve lüks avize modellerimizi inceleyin.
+                </p>
+                <Button
+                  nativeButton={false}
+                  className="w-full rounded-full font-bold h-11"
+                  render={<Link href="/products" />}
+                >
+                  Tüm Ürünleri Gör <ArrowRight className="w-4 h-4 ml-1.5" />
+                </Button>
+                <Button
+                  nativeButton={false}
+                  variant="outline"
+                  className="w-full rounded-full font-semibold h-10"
+                  render={<Link href="/blog" />}
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" /> Tüm Blog Yazıları
+                </Button>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
 
       {/* Storefront Product CTA */}
       {featuredProducts && featuredProducts.length > 0 && (
-        <div className="container mx-auto px-4 mt-16 pt-12 border-t border-border max-w-7xl">
-          <div className="flex items-center justify-between gap-4 mb-8">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-                Öne Çıkan Aydınlatma Modelleri
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Eviniz için en yeni Yücel Avize tasarımlarını keşfedin.
-              </p>
+        <section className="w-full py-12 md:py-16 bg-muted/40 border-y border-border">
+          <div className="container mx-auto px-4">
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <div>
+                <h2 className="text-[26px] font-bold text-foreground tracking-tight">
+                  Öne Çıkan Aydınlatma Modelleri
+                </h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Eviniz için en yeni Yücel Avize tasarımlarını keşfedin.
+                </p>
+              </div>
+              <Link
+                href="/products"
+                className="text-primary font-semibold text-sm hover:text-primary/80 transition-colors inline-flex items-center gap-1 shrink-0"
+              >
+                Tümünü Gör <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-            <Link
-              href="/products"
-              className="text-sm font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
-            >
-              Tüm Ürünler <ArrowRight className="w-4 h-4" />
-            </Link>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10">
+              {featuredProducts.map((product: any) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  activeCampaign={activeCampaign}
+                />
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {featuredProducts.map((product: any) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                activeCampaign={activeCampaign}
-              />
-            ))}
-          </div>
-        </div>
+        </section>
       )}
 
       {/* Related Blog Posts */}
       {relatedPosts && relatedPosts.length > 0 && (
-        <div className="container mx-auto px-4 mt-16 pt-12 border-t border-border max-w-7xl">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8">
-            Diğer Blog Yazılarımız
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {relatedPosts.map((rel) => (
+        <section className="w-full py-12 md:py-16">
+          <div className="container mx-auto px-4">
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <h2 className="text-[26px] font-bold text-foreground tracking-tight">
+                Diğer Blog Yazılarımız
+              </h2>
               <Link
-                key={rel.id}
-                href={`/blog/${rel.slug}`}
-                className="group flex flex-col bg-card rounded-2xl overflow-hidden border hover:shadow-md transition-all"
+                href="/blog"
+                className="text-primary font-semibold text-sm hover:text-primary/80 transition-colors inline-flex items-center gap-1 shrink-0"
               >
-                <div className="relative aspect-[16/9] bg-muted overflow-hidden">
-                  {rel.cover_image_url ? (
-                    <Image
-                      src={rel.cover_image_url}
-                      alt={rel.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
-                      Görsel Yok
-                    </div>
-                  )}
-                </div>
-                <div className="p-5 flex flex-col flex-1">
-                  <time className="text-xs text-muted-foreground mb-2">
-                    {new Date(rel.published_at).toLocaleDateString("tr-TR", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </time>
-                  <h3 className="font-bold text-base line-clamp-2 group-hover:text-primary transition-colors mb-2">
-                    {rel.title}
-                  </h3>
-                  <p className="text-xs text-muted-foreground line-clamp-2 mt-auto">
-                    {rel.excerpt}
-                  </p>
-                </div>
+                Tüm Yazılar <ArrowRight className="w-4 h-4" />
               </Link>
-            ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {relatedPosts.map((rel) => (
+                <Link
+                  key={rel.id}
+                  href={`/blog/${rel.slug}`}
+                  className="group flex flex-col bg-card rounded-[20px] overflow-hidden border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300"
+                >
+                  <div className="relative aspect-[16/10] bg-muted overflow-hidden">
+                    {rel.cover_image_url ? (
+                      <Image
+                        src={rel.cover_image_url}
+                        alt={rel.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
+                        Görsel Yok
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5 sm:p-6 flex flex-col flex-1">
+                    <time className="text-xs text-muted-foreground mb-2 font-medium">
+                      {new Date(rel.published_at).toLocaleDateString("tr-TR", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </time>
+                    <h3 className="font-bold text-lg line-clamp-2 group-hover:text-primary transition-colors mb-2 leading-snug">
+                      {rel.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground line-clamp-2 mt-auto">
+                      {rel.excerpt}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
