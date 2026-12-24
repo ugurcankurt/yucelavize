@@ -38,8 +38,8 @@ export async function POST(req: Request) {
     const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
     const prompt = `
-Sen profesyonel bir e-ticaret metin yazarı ve SEO uzmanısın. Yücel Avize adlı premium bir aydınlatma markası için çalışıyorsun.
-Aşağıda bilgileri verilen ürün için, Google'da üst sıralarda çıkacak, SEO skoru 90+ olacak ve müşterileri satın almaya ikna edecek modern bir ürün açıklaması yazmanı istiyorum.
+Sen İstanbul Sefaköy ve İstoç showroomları bulunan Yücel Avize'nin kıdemli e-ticaret metin yazarısın.
+Aşağıdaki ürün için sade, somut, müşterinin karar vermesini kolaylaştıran ve yapay zeka klişelerinden tamamen arınmış bir ürün açıklaması yaz.
 
 Ürün Bilgileri:
 - Ürün Adı: ${productName}
@@ -47,13 +47,14 @@ Aşağıda bilgileri verilen ürün için, Google'da üst sıralarda çıkacak, 
 - Ölçüler: En: ${width || "?"} cm, Boy/Yükseklik: ${height || "?"} cm, Derinlik: ${depth || "?"} cm
 
 Kurallar:
-1. Çıktı **sadece HTML formatında** olmalıdır (markdown, \`\`\`html gibi kod blokları KULLANMA, direkt HTML etiketleriyle başla).
-2. Toplam 150-220 kelime uzunluğunda olsun (kısa, akıcı ve net cümleler).
-3. İlk <p> paragrafında ürün adını (${productName}) doğal şekilde geçir.
-4. İçeriği en az 1-2 adet <h2> alt başlıkla böl (ör. <h2>${productName} Özellikleri ve Kullanım Alanları</h2>). H1 KULLANMA.
-5. Önemli özellikleri <strong> etiketiyle vurgula ve <ul><li> listesiyle 3-4 temel avantajı (tasarım, malzeme, kullanım alanı) maddeler halinde yaz.
-6. Ölçüler girilmişse (?) değilse şık bir dille ölçülerden bahset (ör. "${width} cm en ve ${height} cm yükseklik...").
-7. Son paragrafta ilgili koleksiyonu incelemeye davet eden 1 adet site içi link ekle (ör. <a href="/products">tüm 2027 avize modelleri</a>).
+1. Çıktı **sadece HTML formatında** olmalıdır (markdown veya \`\`\`html kod bloğu KULLANMA, direkt <p> etiketiyle başla).
+2. Toplam 140-200 kelime olsun. Kısa, doğrudan ve okunabilir cümleler kur.
+3. İlk <p> paragrafında ürün adını (${productName}) geçir ve bu modelin hangi odalar, hangi masa/tavan tipi için uygun olduğunu netçe söyle.
+4. En az 1 adet <h2> alt başlık kullan (ör. <h2>${productName} Ölçü ve Kullanım Özellikleri</h2>). H1 KULLANMA.
+5. <ul><li> listesiyle 3-4 somut özellik yaz (ölçü, malzeme/yüzey, kablo boyu/montaj uygunluğu, kullanım alanı). Önemli kavramları <strong> ile vurgula.
+6. Ölçüler girilmişse (?) değilse net sayı olarak belirt (ör. "${width} cm en ve ${height} cm yükseklik"). Girilmemiş ölçü veya garanti süresi uydurma.
+7. Son paragrafta ilgili sayfaya 1 adet doğal site içi link ekle (ör. <a href="/products">tüm avize modelleri</a>).
+8. YASAKLI KLİŞELER — şunları ASLA kullanma: "hazır mısınız", "sadece X değil, Y", "estetik ile fonksiyonelliği buluşturuyor", "yaşam alanlarınıza zarafet ve ışıltı katın", "kusursuz", "benzersiz", "lüks vizyon", ünlem işareti (!).
 `;
 
     const result = await model.generateContent(prompt);

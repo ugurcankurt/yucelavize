@@ -28,8 +28,10 @@ export default function ContactPage() {
           <div className="lg:col-span-2">
             <Card className="h-full">
               <CardHeader>
-                <CardTitle className="text-2xl">Bize Ulaşın</CardTitle>
-                <CardDescription>Soru, görüş ve önerileriniz için aşağıdaki formu doldurabilirsiniz.</CardDescription>
+                <CardTitle className="text-2xl">Ölçü, Proje veya Sipariş Hakkında Yazın</CardTitle>
+                <CardDescription>
+                  Odanızın metrekaresini, tavan yüksekliğini veya incelediğiniz ürün kodunu yazın; en uygun modeli birlikte belirleyelim.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <ContactForm />
@@ -47,10 +49,13 @@ export default function ContactPage() {
               <CardContent className="space-y-8 mt-4">
                 <div className="flex gap-4 items-start">
                   <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                  <div className="flex flex-col">
-                    <h4 className="text-sm font-medium text-foreground mb-1">Adres</h4>
+                  <div className="flex flex-col space-y-2.5">
+                    <p className="text-sm font-semibold text-foreground">Mağaza Adreslerimiz</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Sefaköy: Kartaltepe, Belediye Cd. No:3, 34295<br />Küçükçekmece / İstanbul
+                      <span className="font-semibold text-foreground">Sefaköy Showroom:</span> Kartaltepe, Belediye Cd. No:3, 34295 Küçükçekmece / İstanbul
+                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      <span className="font-semibold text-foreground">İstoç Showroom:</span> Mahmutbey Mah. İstoç Toptancılar Çarşısı 2421. Sok, 5. Yol Sk. 4. Ada No:131, 34100 Bağcılar / İstanbul
                     </p>
                   </div>
                 </div>

@@ -95,7 +95,7 @@ export function ProductActionSection({
         </div>
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
-          <span className="font-medium text-foreground">Kırık Parça Garantisi</span>
+          <span className="font-medium text-foreground">256-Bit SSL Güvenli Alışveriş</span>
         </div>
         <div className="flex items-center gap-1.5">
           <RotateCcw className="w-3.5 h-3.5 text-primary shrink-0" />

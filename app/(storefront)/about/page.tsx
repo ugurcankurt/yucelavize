@@ -1,6 +1,8 @@
 import { PageHero } from "@/components/storefront/page-hero";
 import Image from "next/image";
-import { CheckCircle2, ShieldCheck, Truck, Gem, MapPin } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, ShieldCheck, Truck, Gem, MapPin, MessageCircle, ArrowRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata = {
   title: "Hakkımızda — İstanbul Sefaköy & İstoç Showroom | Yücel Avize",
@@ -35,29 +37,26 @@ export default function AboutPage() {
             />
           </div>
           <div className="w-full lg:w-1/2 flex flex-col justify-center">
-            <h2 className="text-sm uppercase tracking-[0.2em] font-semibold text-primary mb-4">
-              HİKAYEMİZ
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6 leading-tight">
+              İstanbul&apos;daki İki Showroom&apos;umuzdan Tüm Türkiye&apos;ye Modern Aydınlatma
             </h2>
-            <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6 leading-tight">
-              İstanbul'un Kalbinden <br className="hidden lg:block" /> Tüm Türkiye'ye Işık Saçıyoruz
-            </h3>
-            <div className="space-y-6 text-muted-foreground leading-relaxed text-base md:text-lg">
+            <div className="space-y-5 text-muted-foreground leading-relaxed text-base md:text-lg">
               <p>
-                İstanbul Küçükçekmece ve İSTOÇ Toptancılar Çarşısı'ndaki mağazalarımızla yıllardır aydınlatma sektöründe hizmet veren Yücel Avize olarak, yaşam alanlarınızı sadece aydınlatmakla kalmıyor, onlara ruh ve karakter katan tasarımlar sunuyoruz.
+                İstanbul Sefaköy ve İstoç Toptancılar Çarşısı&apos;ndaki mağazalarımızda hem ev kullanıcılarına hem de mimari projelere aydınlatma çözümleri sunuyoruz. Modern LED sarkıtlardan dokulu cam salon avizelerine, yatak odası apliklerinden yüksek tavanlı galeri boşluğu projelerine kadar her ürünü ölçü, tavan yüksekliği ve oda metrekaresine göre öneriyoruz.
               </p>
               <p>
-                Toptan ve perakende satış ağımızla, modern LED avizelerden klasik kristal detaylara kadar binlerce modeli müşterilerimizle buluşturuyoruz. İstanbul'daki mağazalarımızdan edindiğimiz yerel tecrübeyi, kaliteden ödün vermeyen yaklaşımımız ve e-ticaret altyapımızla artık tüm Türkiye'deki ev ve ofislere taşıyoruz.
+                İstanbul&apos;da yaşıyorsanız modelleri showroomlarımızda canlı görüp ışık rengini yerinde test edebilir; Türkiye&apos;nin diğer şehirlerindeyseniz ücretsiz kargo ve 14 gün iade imkanıyla güvenle sipariş verebilirsiniz.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-6 mt-10 border-t border-border pt-10">
               <div className="flex flex-col">
                 <span className="text-4xl font-bold text-foreground mb-2">2</span>
-                <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Büyük Showroom</span>
+                <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">İstanbul Showroom (Sefaköy &amp; İstoç)</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-4xl font-bold text-foreground mb-2">1000+</span>
-                <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Avize Modeli</span>
+                <span className="text-4xl font-bold text-foreground mb-2">1–4 Gün</span>
+                <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Tüm Türkiye&apos;ye Ücretsiz Kargo</span>
               </div>
             </div>
           </div>
@@ -66,12 +65,9 @@ export default function AboutPage() {
         {/* Features / Why Us */}
         <section className="py-16 md:py-24 bg-secondary/50 rounded-3xl px-6 md:px-12 mb-20 md:mb-32">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-sm uppercase tracking-[0.2em] font-semibold text-primary mb-4">
-              NEDEN BİZ?
-            </h2>
-            <h3 className="text-3xl md:text-4xl font-bold text-foreground">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">
               Yücel Avize Farkı
-            </h3>
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -79,52 +75,49 @@ export default function AboutPage() {
               <div className="w-16 h-16 rounded-full bg-background flex items-center justify-center mb-6 shadow-sm border border-border">
                 <Gem className="w-8 h-8 text-primary" />
               </div>
-              <h4 className="text-lg font-bold text-foreground mb-3">Premium Kalite</h4>
+              <h3 className="text-lg font-bold text-foreground mb-3">Seçilmiş Malzeme &amp; İşçilik</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Kullandığımız kristallerden, metal aksamlara kadar tüm materyaller birinci sınıf kalite standartlarında seçilir.
+                Fırçalanmış gold kaplama, dokulu cam başlık ve ayarlanabilir kablo detaylarıyla uzun ömürlü kullanım.
               </p>
             </div>
             <div className="flex flex-col items-center text-center">
               <div className="w-16 h-16 rounded-full bg-background flex items-center justify-center mb-6 shadow-sm border border-border">
                 <ShieldCheck className="w-8 h-8 text-primary" />
               </div>
-              <h4 className="text-lg font-bold text-foreground mb-3">%100 Güvenilirlik</h4>
+              <h3 className="text-lg font-bold text-foreground mb-3">14 Gün Kolay İade</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Satın aldığınız her ürün, uzun yıllar sorunsuz kullanabilmeniz için garanti kapsamımız altındadır.
+                Montajı yapılmamış ve orijinal ambalajı bozulmamış ürünlerde teslimattan itibaren 14 gün içinde iade ve değişim imkanı.
               </p>
             </div>
             <div className="flex flex-col items-center text-center">
               <div className="w-16 h-16 rounded-full bg-background flex items-center justify-center mb-6 shadow-sm border border-border">
                 <Truck className="w-8 h-8 text-primary" />
               </div>
-              <h4 className="text-lg font-bold text-foreground mb-3">Ücretsiz & Güvenli Kargo</h4>
+              <h3 className="text-lg font-bold text-foreground mb-3">Ücretsiz &amp; Korumalı Kargo</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Hassas ürünlerinizi özel korumalı ambalajlarla Türkiye'nin her yerine ücretsiz ve güvenle ulaştırıyoruz.
+                Özel korumalı ambalajla hazırlanan siparişler 1–4 iş günü içinde Türkiye&apos;nin her yerine ücretsiz gönderilir.
               </p>
             </div>
             <div className="flex flex-col items-center text-center">
               <div className="w-16 h-16 rounded-full bg-background flex items-center justify-center mb-6 shadow-sm border border-border">
                 <CheckCircle2 className="w-8 h-8 text-primary" />
               </div>
-              <h4 className="text-lg font-bold text-foreground mb-3">Müşteri Memnuniyeti</h4>
+              <h3 className="text-lg font-bold text-foreground mb-3">Showroom &amp; WhatsApp Desteği</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Satış öncesi ve sonrası profesyonel destek ekibimizle her zaman yanınızdayız.
+                Sipariş öncesi ölçü, kablo kısaltma ve oda uyumu için WhatsApp hattımızdan doğrudan bilgi alabilirsiniz.
               </p>
             </div>
           </div>
         </section>
 
         {/* Showrooms */}
-        <section className="mb-10">
+        <section className="mb-16">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-sm uppercase tracking-[0.2em] font-semibold text-primary mb-4">
-              LOKASYONLARIMIZ
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+              Showroom&apos;larımızı Ziyaret Edin
             </h2>
-            <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Showroom'larımızı Ziyaret Edin
-            </h3>
             <p className="text-muted-foreground">
-              Tasarım harikası modellerimizi yakından incelemek ve kahvemizi içmek için sizi mağazalarımıza bekliyoruz.
+              Modelleri yakından görmek, ışık tonlarını karşılaştırmak veya özel ölçü proje görüşmesi yapmak için Sefaköy ve İstoç mağazalarımıza uğrayabilirsiniz.
             </p>
           </div>
 
@@ -175,11 +168,37 @@ export default function AboutPage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center text-sm font-bold text-foreground underline underline-offset-4 decoration-border hover:decoration-primary transition-colors"
                   >
-                    Google Haritalar'da Aç
+                    Google Haritalar&apos;da Aç
                   </a>
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Closing CTA */}
+        <section className="rounded-3xl border border-border bg-muted/40 p-8 md:p-12 text-center max-w-4xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
+            Odanıza Uygun Avizeyi Birlikte Seçelim
+          </h2>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto mb-6">
+            Online kataloğumuzu inceleyin veya odanızın ölçüsünü WhatsApp&apos;tan paylaşın; tavan yüksekliğinize uygun modelleri önerelim.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href="/products"
+              className={buttonVariants({ size: "lg", className: "rounded-full px-8 h-12 font-bold" })}
+            >
+              Modelleri İncele <ArrowRight className="w-4 h-4 ml-2" />
+            </Link>
+            <a
+              href="https://wa.me/905431543457"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-full px-8 h-12 font-bold" })}
+            >
+              <MessageCircle className="w-4 h-4 mr-2" /> WhatsApp&apos;tan Ölçü &amp; Proje Sor
+            </a>
           </div>
         </section>
 

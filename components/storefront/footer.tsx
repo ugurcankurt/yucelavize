@@ -114,11 +114,11 @@ export function Footer() {
 
           {/* Newsletter (Span 5) */}
           <div className="flex flex-col lg:col-span-5 lg:pl-10">
-            <p className="text-xl md:text-[22px] font-normal mb-4">
-              Bültene Abone Olun
+            <p className="text-xl md:text-[22px] font-semibold mb-3">
+              Yeni Modeller ve Kampanyalardan İlk Siz Haberdar Olun
             </p>
             <p className="text-[13px] text-muted-foreground mb-6">
-              Yeniliklerden ve indirimlerden haberdar olmak için:
+              Ayda en fazla birkaç kez; yalnızca yeni sezon avizeleri ve kampanya kodları.
             </p>
             <NewsletterForm />
             <p className="text-[11px] text-muted-foreground leading-relaxed mt-2">

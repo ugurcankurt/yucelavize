@@ -41,7 +41,7 @@ export function NewsletterForm() {
           disabled={isPending}
           className="rounded-full px-8 text-[13px]"
         >
-          {isPending ? "..." : "Abone Ol"}
+          {isPending ? "..." : "Listeye Katıl"}
         </Button>
       </form>
       {state.success && (

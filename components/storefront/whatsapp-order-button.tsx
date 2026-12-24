@@ -25,8 +25,7 @@ export function WhatsAppOrderButton({ productName, productUrl, disabled }: Whats
       event_label: "WhatsApp Order"
     });
 
-    // Phone number should ideally come from env variable, fallback to a placeholder
-    const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "905000000000"; 
+    const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "905431543457";
     const currentUrl = productUrl || (typeof window !== "undefined" ? window.location.href : "");
     
     // We send a specific trigger phrase so the WhatsApp bot (Webhook) can catch it and send the Flow
@@ -43,7 +42,7 @@ export function WhatsAppOrderButton({ productName, productUrl, disabled }: Whats
       className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-bold text-lg h-14 flex items-center justify-center gap-2 rounded-xl transition-all shadow-md hover:shadow-lg mt-2"
     >
       <MessageCircle className="w-6 h-6" />
-      WhatsApp'tan Sipariş Ver
+      WhatsApp&apos;tan Sor veya Sipariş Ver
     </Button>
   );
 }

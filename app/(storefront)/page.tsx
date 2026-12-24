@@ -6,7 +6,6 @@ import {
   Hexagon,
   LayoutGrid,
   Truck,
-  ShieldCheck,
   MapPin,
   RotateCcw,
 } from "lucide-react";
@@ -57,29 +56,22 @@ export default async function Home() {
       {/* 1.5 Trust Proof Strip */}
       <section className="w-full border-y border-border/60 bg-muted/30">
         <div className="container mx-auto px-4 py-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-            <div className="flex items-center gap-2.5">
+          <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 justify-items-center">
+            <div className="flex items-center justify-center gap-2.5">
               <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
               <div className="text-xs sm:text-sm">
                 <p className="font-bold text-foreground leading-tight">Ücretsiz Kargo</p>
                 <p className="text-[11px] text-muted-foreground">Tüm Türkiye&apos;ye 1–4 gün</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-center gap-2.5">
               <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
               <div className="text-xs sm:text-sm">
                 <p className="font-bold text-foreground leading-tight">2 İstanbul Showroom</p>
                 <p className="text-[11px] text-muted-foreground">Sefaköy &amp; İstoç Mağaza</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
-              <div className="text-xs sm:text-sm">
-                <p className="font-bold text-foreground leading-tight">Kırık Parça Garantisi</p>
-                <p className="text-[11px] text-muted-foreground">Hasarlı cam ücretsiz değişir</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-center gap-2.5">
               <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
               <div className="text-xs sm:text-sm">
                 <p className="font-bold text-foreground leading-tight">14 Gün Kolay İade</p>
@@ -496,25 +488,26 @@ export default async function Home() {
 
               <div className="lg:col-span-7 space-y-4 text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
                 <p>
-                  Yücel Avize olarak, yaşam alanlarınıza estetik ve karakter katan{" "}
-                  <strong className="text-foreground">2027 avize modelleri</strong> ve özel tasarım aydınlatma ürünlerini
-                  Türkiye&apos;nin her yerine ücretsiz kargo ile ulaştırıyoruz. Modern dokulu cam tasarımlardan fırçalanmış gold
-                  detaylara, enerji tasarruflu mat siyah LED tasarımlardan çok katlı galeri boşluğu projelerine kadar geniş{" "}
+                  İstanbul Sefaköy ve İstoç showroomlarımızda sunduğumuz{" "}
+                  <strong className="text-foreground">2027 avize modelleri</strong> koleksiyonunu tüm Türkiye&apos;ye ücretsiz
+                  kargo ve 14 gün iade imkanıyla gönderiyoruz. Ayarlanabilir kablo boylu gold dokulu cam sarkıtlardan mat
+                  siyah LED tasarımlara, villa ve dubleksler için özel ölçü galeri boşluğu projelerine kadar her tavan
+                  yüksekliğine uygun{" "}
                   <Link href="/products" className="text-primary font-semibold hover:underline underline-offset-4">
                     avize modelleri
                   </Link>{" "}
-                  koleksiyonumuzla her tarza hitap ediyoruz.
+                  arasından seçim yapabilirsiniz.
                 </p>
                 <p>
-                  Oturma alanlarınız için{" "}
+                  Odanıza göre hızlıca incelemek için{" "}
                   <Link href="/collections/salon-avizeleri" className="text-primary font-semibold hover:underline underline-offset-4">
                     salon avizeleri
                   </Link>
-                  , sofralarınız için{" "}
+                  ,{" "}
                   <Link href="/collections/yemek-masasi-avizeleri" className="text-primary font-semibold hover:underline underline-offset-4">
                     yemek masası avizeleri
                   </Link>
-                  , dinlenme alanlarınız için{" "}
+                  ,{" "}
                   <Link href="/collections/yatak-odasi-avizeleri" className="text-primary font-semibold hover:underline underline-offset-4">
                     yatak odası avizeleri
                   </Link>{" "}
@@ -522,7 +515,7 @@ export default async function Home() {
                   <Link href="/kategori/aplik" className="text-primary font-semibold hover:underline underline-offset-4">
                     duvar aplikleri
                   </Link>{" "}
-                  ile mekanlarınızda kusursuz ışık dengesi kurabilirsiniz.
+                  koleksiyonlarımıza göz atın.
                 </p>
               </div>
             </div>
