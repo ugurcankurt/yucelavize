@@ -21,8 +21,11 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
   const [existingImages, setExistingImages] = useState<string[]>(
     initialData?.images || [],
   );
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>(
+  const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>(
     [],
+  );
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>(
+    initialData?.category_id || "",
   );
   const [generatingDesc, setGeneratingDesc] = useState(false);
   const [liveName, setLiveName] = useState<string>(initialData?.name || "");
@@ -45,7 +48,7 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
     async function fetchCategories() {
       const { data } = await supabase
         .from("categories")
-        .select("id, name")
+        .select("id, name, slug")
         .order("name");
       if (data) setCategories(data);
       setInitialLoading(false);
@@ -342,7 +345,8 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
               name="category_id"
               ref={categoryRef}
               required
-              defaultValue={initialData?.category_id || ""}
+              value={selectedCategoryId}
+              onChange={(e) => setSelectedCategoryId(e.target.value)}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {" "}
@@ -586,7 +590,14 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
             metaDescription={liveDesc}
             content={liveDesc}
             slug={initialData?.slug}
-            canonicalPath={initialData?.slug ? `/products/${initialData.slug}` : undefined}
+            canonicalPath={
+              initialData?.slug
+                ? `/kategori/${
+                    categories.find((c) => c.id === selectedCategoryId)?.slug ||
+                    "kategorisiz"
+                  }/${initialData.slug}`
+                : undefined
+            }
             images={[
               ...existingImages.map((src) => ({ src, alt: liveName })),
               ...images.map((img) => ({ src: img.preview, alt: liveName })),

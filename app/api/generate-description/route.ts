@@ -39,21 +39,21 @@ export async function POST(req: Request) {
 
     const prompt = `
 Sen profesyonel bir e-ticaret metin yazarı ve SEO uzmanısın. Yücel Avize adlı premium bir aydınlatma markası için çalışıyorsun.
-Aşağıda bilgileri verilen ürün için, müşterileri satın almaya ikna edecek, SEO uyumlu, dikkat çekici ve modern bir ürün açıklaması yazmanı istiyorum.
+Aşağıda bilgileri verilen ürün için, Google'da üst sıralarda çıkacak, SEO skoru 90+ olacak ve müşterileri satın almaya ikna edecek modern bir ürün açıklaması yazmanı istiyorum.
 
 Ürün Bilgileri:
 - Ürün Adı: ${productName}
 - Kategori: ${categoryName}
-- Ölçüler: En: ${width || "?"} mm, Boy/Yükseklik: ${height || "?"} mm, Derinlik: ${depth || "?"} mm
+- Ölçüler: En: ${width || "?"} cm, Boy/Yükseklik: ${height || "?"} cm, Derinlik: ${depth || "?"} cm
 
 Kurallar:
 1. Çıktı **sadece HTML formatında** olmalıdır (markdown, \`\`\`html gibi kod blokları KULLANMA, direkt HTML etiketleriyle başla).
-2. Açıklama çok uzun olmasın (max 3-4 paragraf) ama çok etkili olsun.
-3. Önemli kelimeleri <strong> etiketiyle kalın yap.
-4. Okunabilirliği artırmak için <ul> ve <li> etiketleriyle ürünün 3-4 temel avantajını/özelliğini (kalite, tasarım, kullanım alanı) listele.
-5. Kullanım alanları hakkında (salon, yatak odası, ofis vb.) tavsiyelerde bulun.
-6. Ölçülerden de mutlaka şık bir dille bahset (örneğin "X mm yüksekliğe sahip bu özel tasarım..."). Eğer ölçüler girilmemişse (?) ölçülerden bahsetme.
-7. HTML <p> etiketleri arasında boşluk bırakarak (örneğin margin veya sadece ayrı p etiketleri kullanarak) ferah bir görünüm sağla. Yücel Avize kalitesini vurgula.
+2. Toplam 150-220 kelime uzunluğunda olsun (kısa, akıcı ve net cümleler).
+3. İlk <p> paragrafında ürün adını (${productName}) doğal şekilde geçir.
+4. İçeriği en az 1-2 adet <h2> alt başlıkla böl (ör. <h2>${productName} Özellikleri ve Kullanım Alanları</h2>). H1 KULLANMA.
+5. Önemli özellikleri <strong> etiketiyle vurgula ve <ul><li> listesiyle 3-4 temel avantajı (tasarım, malzeme, kullanım alanı) maddeler halinde yaz.
+6. Ölçüler girilmişse (?) değilse şık bir dille ölçülerden bahset (ör. "${width} cm en ve ${height} cm yükseklik...").
+7. Son paragrafta ilgili koleksiyonu incelemeye davet eden 1 adet site içi link ekle (ör. <a href="/products">tüm 2027 avize modelleri</a>).
 `;
 
     const result = await model.generateContent(prompt);
