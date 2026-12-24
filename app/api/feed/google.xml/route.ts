@@ -52,7 +52,13 @@ export async function GET() {
     }
 
     // Prepare description (strip HTML tags if any, limit length)
-    let description = (product.description || "").replace(/<[^>]*>?/gm, '');
+    let description = (product.description || "")
+      .replace(/<[^>]*>?/gm, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!description) {
+      description = `${product.name} — Yücel Avize güvencesi ve tüm Türkiye'ye ücretsiz kargo avantajıyla.`;
+    }
     if (description.length > 5000) {
       description = description.substring(0, 4997) + '...';
     }
@@ -68,9 +74,27 @@ export async function GET() {
     const categorySlug = categoryObj?.slug || "kategorisiz";
     const productId = product.sku || product.id;
 
+    const googleProductCategoryMap: Record<string, string> = {
+      sarkit: "594",
+      plafonyer: "594",
+      "proje-aydinlatma-urunleri": "594",
+      aplik: "2954",
+      lambader: "4636",
+    };
+    const googleProductCategory = googleProductCategoryMap[categorySlug] || "594";
+
+    const features = (product.features || {}) as Record<string, unknown>;
+    const rawColor =
+      typeof features.color === "string"
+        ? features.color
+        : Array.isArray(features.colors) && typeof features.colors[0] === "string"
+          ? features.colors[0]
+          : "";
+    const rawMaterial = typeof features.material === "string" ? features.material : "";
+
     const primaryImage = product.images && product.images[0] 
       ? product.images[0] 
-      : "https://www.yucelavize.com/og-default.jpg";
+      : "https://www.yucelavize.com/yucel_avize_sefakoy.webp";
 
     const additionalImages = product.images && product.images.length > 1
       ? product.images.slice(1, 11).map((img: string) => `<g:additional_image_link><![CDATA[${img}]]></g:additional_image_link>`).join("\n      ")
@@ -90,8 +114,11 @@ export async function GET() {
       <g:price>${product.price.toFixed(2)} TRY</g:price>
       ${hasDiscount ? `<g:sale_price>${finalPrice.toFixed(2)} TRY</g:sale_price>` : ""}
       <g:brand><![CDATA[Yücel Avize]]></g:brand>
-      <g:identifier_exists>yes</g:identifier_exists>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>${googleProductCategory}</g:google_product_category>
       <g:product_type><![CDATA[${productType}]]></g:product_type>
+      ${rawColor ? `<g:color><![CDATA[${rawColor}]]></g:color>` : ""}
+      ${rawMaterial ? `<g:material><![CDATA[${rawMaterial}]]></g:material>` : ""}
       <g:shipping>
         <g:country>TR</g:country>
         <g:price>0.00 TRY</g:price>

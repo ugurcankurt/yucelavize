@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { publicSupabase } from "@/lib/services/public-data";
@@ -35,6 +36,16 @@ export async function generateStaticParams() {
   });
 }
 
+function truncateAtWord(text: string, maxLength: number, suffix = ""): string {
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (normalized.length <= maxLength) return normalized;
+  const limit = Math.max(1, maxLength - suffix.length);
+  const sliced = normalized.slice(0, limit);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const cut = lastSpace > limit * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[,;:\-–—]+$/, "").trim()}${suffix}`;
+}
+
 // Dynamic Metadata generation for SEO 2026 guidelines
 export async function generateMetadata({
   params,
@@ -51,20 +62,18 @@ export async function generateMetadata({
   if (!product) {
     return { title: "Ürün Bulunamadı" };
   }
+  const canonicalUrl = `https://www.yucelavize.com/kategori/${resolvedParams.slug}/${resolvedParams.productSlug}`;
   const primaryImage =
     product.images?.[0] || "https://www.yucelavize.com/yucel_avize_sefakoy.webp";
   const cleanDescription = (product.description || "")
     .replace(/<[^>]*>?/gm, " ")
     .replace(/\s+/g, " ")
     .trim();
-  const metaDescription =
-    cleanDescription.length > 155
-      ? `${cleanDescription.slice(0, 152).trim()}...`
-      : cleanDescription || `${product.name} ücretsiz kargo ile Yücel Avize'de.`;
-  const seoTitle =
-    product.name.length > 48
-      ? `${product.name.slice(0, 48).trim()} | Yücel Avize`
-      : `${product.name} | Yücel Avize`;
+  const metaDescription = cleanDescription
+    ? truncateAtWord(cleanDescription, 155, "...")
+    : `${product.name} ücretsiz kargo ile Yücel Avize'de.`;
+  const shortName = truncateAtWord(product.name, 46);
+  const seoTitle = `${shortName} | Yücel Avize`;
 
   return {
     title: seoTitle,
@@ -72,6 +81,7 @@ export async function generateMetadata({
     openGraph: {
       title: seoTitle,
       description: metaDescription,
+      url: canonicalUrl,
       images: [{ url: primaryImage }],
       type: "website",
     },
@@ -82,7 +92,7 @@ export async function generateMetadata({
       images: [primaryImage],
     },
     alternates: {
-      canonical: `https://www.yucelavize.com/kategori/${resolvedParams.slug}/${resolvedParams.productSlug}`,
+      canonical: canonicalUrl,
     },
   };
 }
@@ -245,12 +255,17 @@ export default async function ProductDetailPage({
   const validUntil = new Date();
   validUntil.setFullYear(validUntil.getFullYear() + 1); // Valid for 1 year from now
 
+  const plainProductDescription = (product.description || "")
+    .replace(/<[^>]*>?/gm, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     image: product.images,
-    description: product.description,
+    description: plainProductDescription || `${product.name} - Yücel Avize`,
     sku: product.sku,
     brand: { "@type": "Brand", name: "Yücel Avize" },
     offers: {
@@ -372,12 +387,18 @@ export default async function ProductDetailPage({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-20">
             {/* Interactive Image Gallery */}
             <div id="product-gallery" className="w-full -mt-8 lg:mt-0 lg:sticky lg:top-24 h-max relative z-0">
-              <ProductGallery
-                images={images}
-                productName={product.name}
-                productId={product.id}
-                colorMapping={product.features?.colorMapping}
-              />
+              <Suspense
+                fallback={
+                  <div className="w-full aspect-square bg-muted/40 animate-pulse rounded-2xl" />
+                }
+              >
+                <ProductGallery
+                  images={images}
+                  productName={product.name}
+                  productId={product.id}
+                  colorMapping={product.features?.colorMapping}
+                />
+              </Suspense>
             </div>
             {/* Product Info */}
             <div className="flex flex-col px-4 lg:px-0 pt-6 lg:pt-2 animate-in fade-in duration-700">
@@ -433,17 +454,23 @@ export default async function ProductDetailPage({
                 </div>
 
               </div>{" "}
-              <ProductActionSection
-                product={{
-                  id: product.id,
-                  name: product.name,
-                  slug: product.slug,
-                  price: finalPrice,
-                  images: images,
-                  stock: product.stock,
-                }}
-                variations={product.features?.variations || product.features?.colors}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-32 w-full bg-muted/40 animate-pulse rounded-xl mb-6" />
+                }
+              >
+                <ProductActionSection
+                  product={{
+                    id: product.id,
+                    name: product.name,
+                    slug: product.slug,
+                    price: finalPrice,
+                    images: images,
+                    stock: product.stock,
+                  }}
+                  variations={product.features?.variations || product.features?.colors}
+                />
+              </Suspense>
 
               <ProductDescription content={product.description} />
 

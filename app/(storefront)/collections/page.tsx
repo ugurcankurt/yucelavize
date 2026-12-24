@@ -3,12 +3,20 @@ import Link from "next/link";
 import { Package } from "lucide-react";
 import { Metadata } from "next";
 import { PageHero } from "@/components/storefront/page-hero";
-import { createClient } from "@/lib/supabase/server";
+import { publicSupabase } from "@/lib/services/public-data";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 
 export const metadata: Metadata = {
-  title: "Tüm Koleksiyonlar | Yücel Avize",
-  description: "Yücel Avize'deki tüm aydınlatma ve aksesuar koleksiyonlarını keşfedin.",
+  title: "Avize Koleksiyonları: Salon & Yemek Masası | Yücel Avize",
+  description:
+    "Salon, yemek masası ve yatak odası için özenle hazırlanan modern gold, LED ve dokulu cam avize koleksiyonlarını ücretsiz kargo ile keşfedin.",
+  openGraph: {
+    title: "Avize Koleksiyonları: Salon & Yemek Masası | Yücel Avize",
+    description:
+      "Salon, yemek masası ve yatak odası için özenle hazırlanan modern gold, LED ve dokulu cam avize koleksiyonlarını ücretsiz kargo ile keşfedin.",
+    url: "https://www.yucelavize.com/collections",
+    type: "website",
+  },
   alternates: {
     canonical: "https://www.yucelavize.com/collections",
   },
@@ -17,7 +25,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function CollectionsPage() {
-  const supabase = await createClient();
+  const supabase = publicSupabase;
   const { data: collections } = await supabase
     .from("collections")
     .select("*")
@@ -90,9 +98,9 @@ export default async function CollectionsPage() {
 
                 {/* Content Section */}
                 <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col justify-end">
-                  <h3 className="text-xl font-bold text-white mb-1 group-hover:-translate-y-1 transition-transform duration-300">
+                  <h2 className="text-xl font-bold text-white mb-1 group-hover:-translate-y-1 transition-transform duration-300">
                     {collection.name}
-                  </h3>
+                  </h2>
                   {collection.description && (
                     <p className="text-white/80 text-sm line-clamp-2 mt-1">
                       {collection.description}

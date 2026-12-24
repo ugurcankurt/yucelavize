@@ -1,0 +1,49 @@
+# Yücel Avize
+
+> Yücel Avize (yucelavize.com), İstanbul Sefaköy ve İstoç showroomları ile tüm Türkiye'ye ücretsiz kargo avantajıyla modern avize, sarkıt, duvar apliği, plafonyer, lambader ve özel ölçü proje aydınlatma ürünleri sunan aydınlatma mağazasıdır.
+
+## Mağaza ve İletişim Bilgileri
+
+- Resmi Web Sitesi: https://www.yucelavize.com
+- Sefaköy Showroom: Kartaltepe, Belediye Cd. No:3, 34295 Küçükçekmece / İstanbul
+- İstoç Showroom (Toptan & Perakende): Mahmutbey Mah. İstoç Toptancılar Çarşısı 2421. Sok, 5. Yol Sk. 4. Ada No:131, 34100 Bağcılar / İstanbul
+- Telefon & WhatsApp Destek: +90 543 154 34 57
+- E-Posta: info@yucelavize.com
+- Hizmet Bölgesi: Türkiye geneli (online sipariş) ve İstanbul (fiziksel showroom)
+
+## Satış, Kargo ve İade Koşulları
+
+- Kargo: Tüm Türkiye'ye ücretsiz kargo.
+- Teslimat Süresi: Ödeme onayı sonrası 1–4 iş günü içinde kargoya teslim.
+- Ödeme Yöntemi: Banka Havalesi / EFT (sipariş sonrası IBAN bilgisi ekranda ve e-postada paylaşılır).
+- İade ve Değişim: Teslimattan itibaren 14 gün içinde, montajı yapılmamış ve orijinal ambalajı bozulmamış ürünlerde iade/değişim imkanı.
+- Özel Ölçü & Proje Desteği: Villa, dubleks galeri boşluğu, otel ve restoran projeleri için özel ölçü avize üretimi ve WhatsApp üzerinden danışmanlık.
+
+## Ana Kategoriler
+
+- [Sarkıt Avize Modelleri](https://www.yucelavize.com/kategori/sarkit): Salon, yemek masası ve mutfak adaları için gold, mat siyah LED ve dokulu cam sarkıt avizeler.
+- [Duvar Aplik Modelleri](https://www.yucelavize.com/kategori/aplik): Yatak odası başucu, salon duvarı ve koridorlar için modern duvar aplikleri.
+- [Plafonyer Avize Modelleri](https://www.yucelavize.com/kategori/plafonyer): Alçak tavanlı odalar ve antreler için modern LED ve cam plafonyerler.
+- [Lambader Modelleri](https://www.yucelavize.com/kategori/lambader): Salon ve okuma köşeleri için metal ve cam detaylı lambaderler.
+- [Proje Aydınlatma Ürünleri](https://www.yucelavize.com/kategori/proje-aydinlatma-urunleri): Yüksek tavan, galeri boşluğu ve otel/villa projeleri için şelale ve dikdörtgen büyük avizeler.
+
+## Oda Bazlı Koleksiyonlar
+
+- [Yemek Masası Avizeleri](https://www.yucelavize.com/collections/yemek-masasi-avizeleri): Sıralı LED ve dokulu cam yemek masası üstü sarkıt avizeler.
+- [Salon Avizeleri](https://www.yucelavize.com/collections/salon-avizeleri): 2027 modern gold, kristal cam ve çember LED salon avize modelleri.
+- [Yatak Odası Avizeleri](https://www.yucelavize.com/collections/yatak-odasi-avizeleri): Göz yormayan sıcak ışıklı yatak odası avizeleri ve başucu sarkıtları.
+
+## Aydınlatma Rehberleri ve Bilgi Sayfaları
+
+- [Blog & Aydınlatma Rehberi](https://www.yucelavize.com/blog): Avize seçimi, ölçü hesabı, asma yüksekliği ve dekorasyon rehberleri.
+- [Yemek Masası Avize ve Asma Yüksekliği Rehberi](https://www.yucelavize.com/blog/yemek-masasi-avize-modelleri-ve-asma-yuksekligi)
+- [2027 Avize Modelleri ve Trendleri](https://www.yucelavize.com/blog/2027-avize-modelleri-yeni-sezon-trendleri)
+- [Galeri Boşluğu ve Dubleks Merdiven Avizesi Rehberi](https://www.yucelavize.com/blog/galeri-boslugu-ve-dubleks-merdiven-avizesi-rehberi)
+- [Sıkça Sorulan Sorular (SSS)](https://www.yucelavize.com/faq)
+- [Hakkımızda](https://www.yucelavize.com/about)
+- [İletişim & Showroom Haritaları](https://www.yucelavize.com/contact)
+
+## Makine Okunabilir Katalog ve Site Haritası
+
+- [Google Merchant Ürün Kataloğu (XML — Güncel Fiyat & Stok)](https://www.yucelavize.com/api/feed/google.xml)
+- [XML Site Haritası İndeksi](https://www.yucelavize.com/sitemap-index.xml)

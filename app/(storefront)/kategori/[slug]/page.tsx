@@ -10,6 +10,34 @@ import { CollectionJsonLd } from "@/components/seo/collection-jsonld";
 import { getCachedActiveCampaign } from "@/lib/services/public-data";
 import Link from "next/link";
 
+const CATEGORY_META: Record<string, { title: string; description: string }> = {
+  sarkit: {
+    title: "Sarkıt Avize Modelleri ve Fiyatları | Yücel Avize",
+    description:
+      "Salon, yemek masası ve mutfak adaları için modern gold, siyah LED ve dokulu cam sarkıt avize modelleri. Tüm Türkiye'ye ücretsiz kargo ile Yücel Avize'de.",
+  },
+  aplik: {
+    title: "Modern Duvar Aplik Modelleri | Yücel Avize",
+    description:
+      "Yatak odası başucu, salon duvarları ve koridorlar için modern gold, siyah ve kristal cam duvar aplik modelleri. Ücretsiz kargo avantajıyla inceleyin.",
+  },
+  plafonyer: {
+    title: "Plafonyer Avize Modelleri (Alçak Tavan) | Yücel Avize",
+    description:
+      "Alçak tavanlı salon, yatak odası, mutfak ve antreler için ferah ve şık modern LED plafonyer avize modelleri. Ücretsiz kargo ile hemen keşfedin.",
+  },
+  lambader: {
+    title: "Modern Lambader Modelleri ve Fiyatları | Yücel Avize",
+    description:
+      "Salon ve okuma köşelerine sıcak atmosfer katan modern metal ve cam detaylı lambader modelleri. İstanbul showroom güvencesi ve ücretsiz kargo ile sipariş verin.",
+  },
+  "proje-aydinlatma-urunleri": {
+    title: "Proje Aydınlatma & Galeri Boşluğu Avizeleri | Yücel Avize",
+    description:
+      "Villa, dubleks galeri boşluğu, otel ve restoranlar için özel ölçü şelale ve dikdörtgen proje aydınlatma avizeleri. İstoç ve Sefaköy showroom desteğiyle.",
+  },
+};
+
 const CATEGORY_SEO_TEXT: Record<string, { heading: string; body: string }> = {
   sarkit: {
     heading: "2027 Sarkıt Avize Modelleri ve Modern Tasarımlar",
@@ -51,8 +79,12 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     return { title: "Kategori Bulunamadı" };
   }
 
-  const title = `${category.name} | Yücel Avize`;
-  const description = `${category.name} kategorisindeki en şık ürünleri keşfedin.`;
+  const customMeta = CATEGORY_META[slug];
+  const title = customMeta?.title || `${category.name} Modelleri ve Fiyatları | Yücel Avize`;
+  const description =
+    customMeta?.description ||
+    `${category.name} kategorisindeki modern ve lüks avize modellerini ücretsiz kargo avantajıyla Yücel Avize'de inceleyin.`;
+  const canonicalUrl = `https://www.yucelavize.com/kategori/${slug}`;
 
   return {
     title,
@@ -60,6 +92,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     openGraph: {
       title,
       description,
+      url: canonicalUrl,
       type: "website",
     },
     twitter: {
@@ -68,7 +101,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       description,
     },
     alternates: {
-      canonical: `https://www.yucelavize.com/kategori/${slug}`,
+      canonical: canonicalUrl,
     }
   };
 }

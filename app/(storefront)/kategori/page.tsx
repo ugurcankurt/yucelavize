@@ -7,8 +7,16 @@ import { PageHero } from "@/components/storefront/page-hero";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 
 export const metadata: Metadata = {
-  title: "Tüm Kategoriler | Yücel Avize",
-  description: "Yücel Avize'deki tüm aydınlatma ve aksesuar kategorilerini keşfedin.",
+  title: "Aydınlatma ve Avize Kategorileri | Yücel Avize",
+  description:
+    "Sarkıt avize, duvar apliği, plafonyer, lambader ve proje aydınlatma kategorilerini keşfedin. Tüm Türkiye'ye ücretsiz kargo ile Yücel Avize'de.",
+  openGraph: {
+    title: "Aydınlatma ve Avize Kategorileri | Yücel Avize",
+    description:
+      "Sarkıt avize, duvar apliği, plafonyer, lambader ve proje aydınlatma kategorilerini keşfedin. Tüm Türkiye'ye ücretsiz kargo ile Yücel Avize'de.",
+    url: "https://www.yucelavize.com/kategori",
+    type: "website",
+  },
   alternates: {
     canonical: "https://www.yucelavize.com/kategori",
   },
@@ -83,9 +91,9 @@ export default async function CategoriesPage() {
 
                 {/* Content Section */}
                 <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col justify-end">
-                  <h3 className="text-xl font-bold text-white mb-1 group-hover:-translate-y-1 transition-transform duration-300">
+                  <h2 className="text-xl font-bold text-white mb-1 group-hover:-translate-y-1 transition-transform duration-300">
                     {category.name}
-                  </h3>
+                  </h2>
                 </div>
               </Link>
             ))}

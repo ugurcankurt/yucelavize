@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, Figtree, Raleway } from "next/font/google";
+import { Geist, Geist_Mono, Figtree, Raleway } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
@@ -32,7 +32,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "2027 Avize Modelleri & Modern Aydınlatma | Yücel Avize",
     description: "2027 avize modelleri, salon avizeleri, yemek masası sarkıtları ve modern LED aydınlatma tasarımları ücretsiz kargo ile Yücel Avize'de.",
-    url: "https://www.yucelavize.com",
     siteName: "Yücel Avize",
     images: [
       {
@@ -77,39 +76,82 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Store",
-              "name": "Yücel Avize",
-              "url": "https://www.yucelavize.com",
-              "logo": "https://www.yucelavize.com/yucel_avize_logo.webp",
-              "image": "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
-              "description": "Türkiye'nin premium aydınlatma mağazası. En şık, modern ve klasik avize modelleri.",
-              "priceRange": "$$",
-              "telephone": "+90-543-154-3457",
-              "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "Kartaltepe, Belediye Cd. No:3",
-                "addressLocality": "Küçükçekmece",
-                "addressRegion": "İstanbul",
-                "postalCode": "34295",
-                "addressCountry": "TR"
-              },
-              "email": "info@yucelavize.com",
-              "contactPoint": {
-                "@type": "ContactPoint",
-                "telephone": "+90-543-154-3457",
-                "contactType": "customer service",
-                "areaServed": "TR",
-                "availableLanguage": "Turkish"
-              },
-              "sameAs": [
-                "https://instagram.com/yucelavizecom",
-                "https://facebook.com/yucelavize"
-              ],
-              "potentialAction": {
-                "@type": "SearchAction",
-                "target": "https://www.yucelavize.com/products?search={search_term_string}",
-                "query-input": "required name=search_term_string"
-              }
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": "https://www.yucelavize.com/#website",
+                  "url": "https://www.yucelavize.com",
+                  "name": "Yücel Avize",
+                  "inLanguage": "tr-TR",
+                  "publisher": { "@id": "https://www.yucelavize.com/#organization" },
+                  "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": "https://www.yucelavize.com/products?search={search_term_string}",
+                    "query-input": "required name=search_term_string"
+                  }
+                },
+                {
+                  "@type": "Organization",
+                  "@id": "https://www.yucelavize.com/#organization",
+                  "name": "Yücel Avize",
+                  "url": "https://www.yucelavize.com",
+                  "logo": "https://www.yucelavize.com/yucel_avize_logo.webp",
+                  "image": "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
+                  "email": "info@yucelavize.com",
+                  "telephone": "+90-543-154-3457",
+                  "contactPoint": {
+                    "@type": "ContactPoint",
+                    "telephone": "+90-543-154-3457",
+                    "contactType": "customer service",
+                    "areaServed": "TR",
+                    "availableLanguage": "Turkish"
+                  },
+                  "sameAs": [
+                    "https://instagram.com/yucelavizecom",
+                    "https://facebook.com/yucelavize"
+                  ]
+                },
+                {
+                  "@type": "HomeGoodsStore",
+                  "@id": "https://www.yucelavize.com/#sefakoy-showroom",
+                  "name": "Yücel Avize — Sefaköy Showroom",
+                  "url": "https://www.yucelavize.com/contact",
+                  "image": "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
+                  "description": "İstanbul Küçükçekmece Sefaköy avize ve modern aydınlatma showroomu.",
+                  "priceRange": "$$",
+                  "telephone": "+90-543-154-3457",
+                  "email": "info@yucelavize.com",
+                  "parentOrganization": { "@id": "https://www.yucelavize.com/#organization" },
+                  "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "Kartaltepe, Belediye Cd. No:3",
+                    "addressLocality": "Küçükçekmece",
+                    "addressRegion": "İstanbul",
+                    "postalCode": "34295",
+                    "addressCountry": "TR"
+                  }
+                },
+                {
+                  "@type": "HomeGoodsStore",
+                  "@id": "https://www.yucelavize.com/#istoc-showroom",
+                  "name": "Yücel Avize — İstoç Showroom",
+                  "url": "https://www.yucelavize.com/contact",
+                  "image": "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
+                  "description": "İstanbul Bağcılar İstoç Toptancılar Çarşısı toptan ve perakende avize ve aydınlatma mağazası.",
+                  "priceRange": "$$",
+                  "telephone": "+90-543-154-3457",
+                  "email": "info@yucelavize.com",
+                  "parentOrganization": { "@id": "https://www.yucelavize.com/#organization" },
+                  "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "Mahmutbey Mah. İstoç Toptancılar Çarşısı 2421. Sok, 5. Yol Sk. 4. Ada No:131",
+                    "addressLocality": "Bağcılar",
+                    "addressRegion": "İstanbul",
+                    "postalCode": "34100",
+                    "addressCountry": "TR"
+                  }
+                }
+              ]
             }).replace(/</g, '\\u003c')
           }}
         />

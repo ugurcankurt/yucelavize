@@ -1,11 +1,65 @@
-import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { ProductCard } from "@/components/storefront/product-card";
 import { PageHero } from "@/components/storefront/page-hero";
 import { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 import { CollectionJsonLd } from "@/components/seo/collection-jsonld";
-import { getCachedActiveCampaign } from "@/lib/services/public-data";
+import { publicSupabase, getCachedActiveCampaign } from "@/lib/services/public-data";
+
+export const revalidate = 3600;
+
+const COLLECTION_META: Record<
+  string,
+  {
+    title: string;
+    description: string;
+    seoHeading: string;
+    seoBody: string;
+    guideHref: string;
+    guideLabel: string;
+  }
+> = {
+  "yemek-masasi-avizeleri": {
+    title: "Yemek Masası Üstü Sarkıt Avize Modelleri | Yücel Avize",
+    description:
+      "Yemek masası üstü sıralı LED, dokulu cam ve gold sarkıt avize modelleri. Masa boyuna uygun modern tasarımlar tüm Türkiye'ye ücretsiz kargo ile Yücel Avize'de.",
+    seoHeading: "Yemek Masası Üstü Avize Seçimi ve İdeal Asma Yüksekliği",
+    seoBody:
+      "Yemek masası avizesi seçerken avize uzunluğunun masa boyunun yaklaşık yarısı ile üçte ikisi arasında olması dengeli bir görünüm sağlar. Masa yüzeyinden 75–85 cm yükseklikte konumlandırılan sıralı LED ve dokulu cam sarkıt avizeler gözü almadan masayı homojen biçimde aydınlatır.",
+    guideHref: "/blog/yemek-masasi-avize-modelleri-ve-asma-yuksekligi",
+    guideLabel: "Yemek Masası Avize ve Ölçü Rehberi",
+  },
+  "salon-avizeleri": {
+    title: "2027 Salon Avize Modelleri: Modern & Gold | Yücel Avize",
+    description:
+      "Salonunuza zarafet katan 2027 modern gold, kristal dokulu cam ve çember LED salon avize modelleri. Sefaköy & İstoç showroom güvencesi ve ücretsiz kargo.",
+    seoHeading: "Modern Salon Avize Modelleri ile Mekanın Odak Noktasını Belirleyin",
+    seoBody:
+      "Salon avize modelleri seçilirken oda metrekaresi ve tavan yüksekliği birlikte değerlendirilmelidir. Geniş salonlarda çoklu sarkıt ve yuvarlak gold tasarımlar, alçak tavanlı salonlarda ise LED ve kısa gövdeli modern avizeler ferah bir atmosfer sunar.",
+    guideHref: "/blog/salon-avize-modelleri-2027-modern-gold-kristal",
+    guideLabel: "2027 Salon Avize Modelleri Rehberi",
+  },
+  "yatak-odasi-avizeleri": {
+    title: "Yatak Odası Avize ve Başucu Sarkıt Modelleri | Yücel Avize",
+    description:
+      "Yatak odasında göz yormayan, sıcak ve huzurlu bir atmosfer için modern yatak odası avizeleri, komodin üstü sarkıtlar ve şık duvar aplikleri ücretsiz kargo ile.",
+    seoHeading: "Yatak Odası İçin Göz Yormayan Sıcak Aydınlatma Seçenekleri",
+    seoBody:
+      "Yatak odası avizelerinde 2700K–3000K gün ışığı tonları dinlendirici bir ambiyans oluşturur. Tavan avizesini komodin üstü tekli sarkıt veya duvar aplikleriyle destekleyerek hem okuma ışığı hem de katmanlı dekorasyon elde edebilirsiniz.",
+    guideHref: "/blog/yatak-odasi-avize-ve-aplik-modelleri-aydinlatma-fikirleri",
+    guideLabel: "Yatak Odası Avize ve Aplik Fikirleri",
+  },
+};
+
+export async function generateStaticParams() {
+  const { data: collections } = await publicSupabase
+    .from("collections")
+    .select("slug")
+    .eq("is_active", true);
+
+  return (collections || []).map((c) => ({ slug: c.slug }));
+}
 
 interface CollectionPageProps {
   params: Promise<{ slug: string }>;
@@ -13,7 +67,7 @@ interface CollectionPageProps {
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = publicSupabase;
   const { data: collection } = await supabase
     .from("collections")
     .select("name, description, image_url")
@@ -24,24 +78,32 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
     return { title: "Koleksiyon Bulunamadı" };
   }
 
-  const desc = collection.description || `${collection.name} koleksiyonundaki en şık 2027 avize modellerini keşfedin.`;
+  const custom = COLLECTION_META[slug];
+  const title = custom?.title || `${collection.name} Modelleri | Yücel Avize`;
+  const desc =
+    custom?.description ||
+    (collection.description && collection.description.length >= 90
+      ? collection.description
+      : `${collection.name} koleksiyonundaki modern ve lüks avize modellerini ücretsiz kargo avantajıyla Yücel Avize'de keşfedin.`);
+  const canonicalUrl = `https://www.yucelavize.com/collections/${slug}`;
   const ogImg = collection.image_url || "https://www.yucelavize.com/yucel_avize_sefakoy.webp";
 
   return {
-    title: `${collection.name} | Yücel Avize`,
+    title,
     description: desc,
     alternates: {
-      canonical: `https://www.yucelavize.com/collections/${slug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${collection.name} | Yücel Avize`,
+      title,
       description: desc,
+      url: canonicalUrl,
       images: [{ url: ogImg }],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: `${collection.name} | Yücel Avize`,
+      title,
       description: desc,
       images: [ogImg],
     },
@@ -50,7 +112,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = publicSupabase;
 
   // 1. Fetch collection details
   const { data: collection, error: colError } = await supabase
@@ -100,13 +162,20 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
       />
       <CollectionJsonLd
         name={collection.name}
-        description={collection.description || `${collection.name} koleksiyonumuza ait ürünler`}
+        description={COLLECTION_META[slug]?.description || collection.description || `${collection.name} koleksiyonumuza ait ürünler`}
         url={`https://www.yucelavize.com/collections/${slug}`}
         imageUrl={collection.image_url}
-        products={products.map((p: any) => ({
-          name: p.name,
-          url: `https://www.yucelavize.com/products/${p.slug}`
-        }))}
+        products={products.map((p: any) => {
+          const catSlug = p.category
+            ? Array.isArray(p.category)
+              ? p.category[0]?.slug
+              : p.category.slug
+            : "kategorisiz";
+          return {
+            name: p.name,
+            url: `https://www.yucelavize.com/kategori/${catSlug}/${p.slug}`
+          };
+        })}
       />
       <PageHero
         title={collection.name}
@@ -138,6 +207,34 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
                   <ProductCard key={product.id} product={product} activeCampaign={activeCampaign} />
                 ))}
               </div>
+            )}
+
+            {COLLECTION_META[slug] && (
+              <section className="mt-16 pt-10 border-t border-border/60 max-w-4xl space-y-3">
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground">
+                  {COLLECTION_META[slug].seoHeading}
+                </h2>
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  {COLLECTION_META[slug].seoBody}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Detaylı seçim ipuçları için{" "}
+                  <Link
+                    href={COLLECTION_META[slug].guideHref}
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    {COLLECTION_META[slug].guideLabel}
+                  </Link>{" "}
+                  yazımıza göz atabilir veya{" "}
+                  <Link
+                    href="/contact"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Sefaköy &amp; İstoç showroomlarımızdan
+                  </Link>{" "}
+                  destek alabilirsiniz.
+                </p>
+              </section>
             )}
           </div>
         </div>

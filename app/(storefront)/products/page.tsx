@@ -17,8 +17,9 @@ export async function generateMetadata(
   const resolvedSearchParams = await searchParams;
   const categorySlug = resolvedSearchParams.category as string | undefined;
 
-  let title = "Tüm Ürünler | Yücel Avize";
-  let description = "Yücel Avize'nin lüks ve modern aydınlatma koleksiyonunu keşfedin.";
+  let title = "Tüm Avize ve Aydınlatma Modelleri | Yücel Avize";
+  let description =
+    "Modern sarkıt, salon, yemek masası, LED, aplik ve proje avize modellerini ücretsiz kargo ve İstanbul showroom güvencesiyle Yücel Avize'de inceleyin.";
 
   if (categorySlug) {
     const supabase = publicSupabase;
@@ -34,12 +35,17 @@ export async function generateMetadata(
     }
   }
 
+  const canonicalUrl = categorySlug
+    ? `https://www.yucelavize.com/kategori/${categorySlug}`
+    : `https://www.yucelavize.com/products`;
+
   return {
     title,
     description,
     openGraph: {
       title,
       description,
+      url: canonicalUrl,
       images: [{ url: "https://www.yucelavize.com/yucel_avize_sefakoy.webp" }],
       type: "website",
     },
@@ -50,9 +56,7 @@ export async function generateMetadata(
       images: ["https://www.yucelavize.com/yucel_avize_sefakoy.webp"],
     },
     alternates: {
-      canonical: categorySlug 
-        ? `https://www.yucelavize.com/kategori/${categorySlug}`
-        : `https://www.yucelavize.com/products`,
+      canonical: canonicalUrl,
     },
   };
 }

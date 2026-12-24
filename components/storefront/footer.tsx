@@ -16,7 +16,7 @@ export function Footer() {
             <div className="flex gap-4 items-start md:px-6 first:pl-0 pt-6 md:pt-0">
               <MessageCircle className="w-6 h-6 text-primary shrink-0" />
               <div className="flex flex-col">
-                <h4 className="text-m font-semibold text-foreground">WhatsApp Destek</h4>
+                <p className="text-m font-semibold text-foreground">WhatsApp Destek</p>
                 <p className="text-sm text-muted-foreground mt-1">+90 543 154 34 57</p>
                 <a href="https://wa.me/905431543457" className="text-sm font-bold text-foreground mt-3 underline underline-offset-4 decoration-border hover:decoration-primary transition-colors">Mesaj At</a>
               </div>
@@ -26,7 +26,7 @@ export function Footer() {
             <div className="flex gap-4 items-start md:px-6 pt-6 md:pt-0">
               <Phone className="w-6 h-6 text-primary shrink-0" />
               <div className="flex flex-col">
-                <h4 className="text-m font-semibold text-foreground">Telefon</h4>
+                <p className="text-m font-semibold text-foreground">Telefon</p>
                 <p className="text-sm text-muted-foreground mt-1">+90 543 154 34 57</p>
                 <a href="tel:+905431543457" className="text-sm font-bold text-foreground mt-3 underline underline-offset-4 decoration-border hover:decoration-primary transition-colors">Hemen Ara</a>
               </div>
@@ -36,7 +36,7 @@ export function Footer() {
             <div className="flex gap-4 items-start md:px-6 pt-6 md:pt-0">
               <Mail className="w-6 h-6 text-primary shrink-0" />
               <div className="flex flex-col">
-                <h4 className="text-m font-semibold text-foreground">E-Posta</h4>
+                <p className="text-m font-semibold text-foreground">E-Posta</p>
                 <p className="text-sm text-muted-foreground mt-1">info@yucelavize.com</p>
                 <a href="mailto:info@yucelavize.com" className="text-sm font-bold text-foreground mt-3 underline underline-offset-4 decoration-border hover:decoration-primary transition-colors">Mail Gönder</a>
               </div>
@@ -46,7 +46,7 @@ export function Footer() {
             <div className="flex gap-4 items-start md:px-6 pt-6 md:pt-0">
               <MapPin className="w-6 h-6 text-primary shrink-0" />
               <div className="flex flex-col">
-                <h4 className="text-m font-semibold text-foreground">Adres</h4>
+                <p className="text-m font-semibold text-foreground">Adres</p>
                 <p className="text-[13px] leading-relaxed text-muted-foreground mt-1 mb-2">
                   <span className="font-semibold text-foreground">Sefaköy:</span> Kartaltepe, Belediye Cd. No:3, 34295 Küçükçekmece/İstanbul
                 </p>
@@ -85,9 +85,9 @@ export function Footer() {
 
           {/* Kurumsal (Span 2) */}
           <div className="flex flex-col lg:col-span-2 lg:pl-4">
-            <h4 className="text-[16px] font-semibold text-foreground mb-6">
+            <p className="text-[16px] font-semibold text-foreground mb-6">
               Kurumsal
-            </h4>
+            </p>
             <ul className="flex flex-col gap-4 text-[13px] text-muted-foreground">
               <li><Link href="/about" className="hover:text-foreground transition">Hakkımızda</Link></li>
               <li><Link href="/blog" className="hover:text-foreground transition">Blog &amp; Rehber</Link></li>
@@ -100,9 +100,9 @@ export function Footer() {
 
           {/* Politikalar (Span 2) */}
           <div className="flex flex-col lg:col-span-2">
-            <h4 className="text-[16px] font-semibold text-foreground mb-6">
+            <p className="text-[16px] font-semibold text-foreground mb-6">
               Politikalar
-            </h4>
+            </p>
             <ul className="flex flex-col gap-4 text-[13px] text-muted-foreground">
               <li><Link href="/privacy-policy" className="hover:text-foreground transition">Gizlilik Politikası</Link></li>
               <li><Link href="/refund-policy" className="hover:text-foreground transition">İade & Değişim</Link></li>
@@ -114,9 +114,9 @@ export function Footer() {
 
           {/* Newsletter (Span 5) */}
           <div className="flex flex-col lg:col-span-5 lg:pl-10">
-            <h4 className="text-xl md:text-[22px] font-normal mb-4">
+            <p className="text-xl md:text-[22px] font-normal mb-4">
               Bültene Abone Olun
-            </h4>
+            </p>
             <p className="text-[13px] text-muted-foreground mb-6">
               Yeniliklerden ve indirimlerden haberdar olmak için:
             </p>

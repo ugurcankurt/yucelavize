@@ -129,7 +129,9 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
     const formData = new FormData(e.currentTarget);
     const slug =
       (formData.get("name") as string)
-        .toLowerCase()
+        .replace(/İ/g, "i")
+        .replace(/I/g, "i")
+        .toLocaleLowerCase("tr-TR")
         .replace(/ğ/g, "g")
         .replace(/ü/g, "u")
         .replace(/ş/g, "s")

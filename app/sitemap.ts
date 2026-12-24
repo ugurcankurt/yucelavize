@@ -57,7 +57,7 @@ export default async function sitemap(props: {
   if (id === 0) {
     const { data: categories } = await supabase
       .from("categories")
-      .select("slug, updated_at, image_url");
+      .select("slug, created_at, image_url");
 
     const { data: collections } = await supabase
       .from("collections")
@@ -71,7 +71,7 @@ export default async function sitemap(props: {
 
     const categoryUrls = (categories || []).map((category) => ({
       url: `${BASE_URL}/kategori/${category.slug}`,
-      lastModified: new Date(category.updated_at || Date.now()),
+      ...(category.created_at ? { lastModified: new Date(category.created_at) } : {}),
       changeFrequency: "weekly" as const,
       priority: 0.9,
       ...(category.image_url ? { images: [category.image_url] } : {})
@@ -96,85 +96,71 @@ export default async function sitemap(props: {
     const staticUrls = [
       {
         url: BASE_URL,
-        lastModified: new Date(),
         changeFrequency: "daily" as const,
         priority: 1.0,
       },
       {
         url: `${BASE_URL}/products`,
-        lastModified: new Date(),
         changeFrequency: "daily" as const,
         priority: 0.9,
       },
       {
         url: `${BASE_URL}/kategori`,
-        lastModified: new Date(),
         changeFrequency: "weekly" as const,
         priority: 0.9,
       },
       {
         url: `${BASE_URL}/collections`,
-        lastModified: new Date(),
         changeFrequency: "weekly" as const,
         priority: 0.9,
       },
       {
         url: `${BASE_URL}/blog`,
-        lastModified: new Date(),
         changeFrequency: "weekly" as const,
         priority: 0.8,
       },
       {
         url: `${BASE_URL}/about`,
-        lastModified: new Date(),
         changeFrequency: "monthly" as const,
         priority: 0.7,
       },
       {
         url: `${BASE_URL}/contact`,
-        lastModified: new Date(),
         changeFrequency: "monthly" as const,
         priority: 0.7,
       },
       {
         url: `${BASE_URL}/faq`,
-        lastModified: new Date(),
         changeFrequency: "monthly" as const,
         priority: 0.7,
       },
       {
         url: `${BASE_URL}/siparis-takip`,
-        lastModified: new Date(),
         changeFrequency: "monthly" as const,
         priority: 0.6,
       },
       {
         url: `${BASE_URL}/privacy-policy`,
-        lastModified: new Date(),
         changeFrequency: "yearly" as const,
         priority: 0.3,
       },
       {
         url: `${BASE_URL}/terms-of-service`,
-        lastModified: new Date(),
         changeFrequency: "yearly" as const,
         priority: 0.3,
       },
       {
         url: `${BASE_URL}/refund-policy`,
-        lastModified: new Date(),
         changeFrequency: "yearly" as const,
         priority: 0.3,
       },
       {
         url: `${BASE_URL}/shipping-policy`,
-        lastModified: new Date(),
         changeFrequency: "yearly" as const,
         priority: 0.3,
       },
       {
         url: `${BASE_URL}/legal-notice`,
-        lastModified: new Date(),
         changeFrequency: "yearly" as const,
         priority: 0.3,
       }
