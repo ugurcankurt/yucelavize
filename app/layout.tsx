@@ -24,16 +24,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.yucelavize.com'),
-  title: "Avize Modelleri 2027 | Modern & Lüks Avize Çeşitleri — Yücel Avize",
+  title: "2027 Avize Modelleri & Modern Aydınlatma | Yücel Avize",
   description:
-    "2027 avize modelleri ile evinize modern ve lüks bir dokunuş katın. Salon, yemek masası, yatak odası sarkıt, LED, gold ve kristal avize çeşitleri ücretsiz kargo ile Yücel Avize'de.",
+    "2027 avize modelleri ile evinize modern bir dokunuş katın. Salon, yemek masası, yatak odası sarkıt, LED ve gold avizeler ücretsiz kargo ile Yücel Avize'de.",
   keywords:
     "avize, avize modelleri, 2027 avize modelleri, modern avize, salon avize modelleri, yemek masası avizesi, led avize, gold avize, sarkıt avize, yücel avize",
-  alternates: {
-    canonical: "https://www.yucelavize.com",
-  },
   openGraph: {
-    title: "Avize Modelleri 2027 | Modern & Lüks Avize Çeşitleri — Yücel Avize",
+    title: "2027 Avize Modelleri & Modern Aydınlatma | Yücel Avize",
     description: "2027 avize modelleri, salon avizeleri, yemek masası sarkıtları ve modern LED aydınlatma tasarımları ücretsiz kargo ile Yücel Avize'de.",
     url: "https://www.yucelavize.com",
     siteName: "Yücel Avize",
@@ -50,7 +47,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Avize Modelleri 2027 | Modern & Lüks Avize Çeşitleri — Yücel Avize",
+    title: "2027 Avize Modelleri & Modern Aydınlatma | Yücel Avize",
     description: "2027 avize modelleri, salon avizeleri, yemek masası sarkıtları ve modern LED aydınlatma tasarımları Yücel Avize'de.",
     images: ["https://www.yucelavize.com/yucel_avize_sefakoy.webp"],
   },

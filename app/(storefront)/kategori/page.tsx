@@ -9,6 +9,9 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 export const metadata: Metadata = {
   title: "Tüm Kategoriler | Yücel Avize",
   description: "Yücel Avize'deki tüm aydınlatma ve aksesuar kategorilerini keşfedin.",
+  alternates: {
+    canonical: "https://www.yucelavize.com/kategori",
+  },
 };
 
 export default async function CategoriesPage() {

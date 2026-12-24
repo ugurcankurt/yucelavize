@@ -40,12 +40,14 @@ export async function generateMetadata(
     openGraph: {
       title,
       description,
+      images: [{ url: "https://www.yucelavize.com/yucel_avize_sefakoy.webp" }],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: ["https://www.yucelavize.com/yucel_avize_sefakoy.webp"],
     },
     alternates: {
       canonical: categorySlug 

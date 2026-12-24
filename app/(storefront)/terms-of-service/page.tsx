@@ -3,6 +3,7 @@ import { PageHero } from "@/components/storefront/page-hero";
 export const metadata = {
   title: "Hizmet Şartları | Yücel Avize",
   description: "Yücel Avize web sitesi hizmet şartları ve kullanım koşulları.",
+  alternates: { canonical: "https://www.yucelavize.com/terms-of-service" },
 };
 
 export default function TermsOfServicePage() {

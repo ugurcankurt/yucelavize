@@ -1,10 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   ArrowRight,
   Hexagon,
   LayoutGrid,
 } from "lucide-react";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "https://www.yucelavize.com",
+  },
+};
 import { ProductCard } from "@/components/storefront/product-card";
 import { HeroSlider } from "@/components/storefront/hero-slider";
 import { PhotoReviewsSlider } from "@/components/storefront/photo-reviews-slider";

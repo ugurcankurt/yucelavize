@@ -52,20 +52,33 @@ export async function generateMetadata({
     return { title: "Ürün Bulunamadı" };
   }
   const primaryImage =
-    product.images?.[0] || "https://www.yucelavize.com/og-default.jpg";
+    product.images?.[0] || "https://www.yucelavize.com/yucel_avize_sefakoy.webp";
+  const cleanDescription = (product.description || "")
+    .replace(/<[^>]*>?/gm, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const metaDescription =
+    cleanDescription.length > 155
+      ? `${cleanDescription.slice(0, 152).trim()}...`
+      : cleanDescription || `${product.name} ücretsiz kargo ile Yücel Avize'de.`;
+  const seoTitle =
+    product.name.length > 48
+      ? `${product.name.slice(0, 48).trim()} | Yücel Avize`
+      : `${product.name} | Yücel Avize`;
+
   return {
-    title: `${product.name} | Yücel Avize`,
-    description: product.description.substring(0, 160),
+    title: seoTitle,
+    description: metaDescription,
     openGraph: {
-      title: product.name,
-      description: product.description.substring(0, 160),
+      title: seoTitle,
+      description: metaDescription,
       images: [{ url: primaryImage }],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: product.name,
-      description: product.description.substring(0, 160),
+      title: seoTitle,
+      description: metaDescription,
       images: [primaryImage],
     },
     alternates: {

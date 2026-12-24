@@ -3,6 +3,7 @@ import { PageHero } from "@/components/storefront/page-hero";
 export const metadata = {
   title: "İade ve Değişim Politikası | Yücel Avize",
   description: "Yücel Avize para iade, değişim ve iade koşulları politikası.",
+  alternates: { canonical: "https://www.yucelavize.com/refund-policy" },
 };
 
 export default function RefundPolicyPage() {

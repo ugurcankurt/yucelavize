@@ -3,8 +3,11 @@ import Image from "next/image";
 import { CheckCircle2, ShieldCheck, Truck, Gem, MapPin } from "lucide-react";
 
 export const metadata = {
-  title: "Hakkımızda | Yücel Avize",
-  description: "Yücel Avize'nin kuruluş hikayesi, vizyonu ve showroom lokasyonları hakkında bilgi alın.",
+  title: "Hakkımızda — İstanbul Sefaköy & İstoç Showroom | Yücel Avize",
+  description: "Yücel Avize'nin kuruluş hikayesi, vizyonu ve İstanbul Sefaköy & İstoç showroom lokasyonları hakkında bilgi alın.",
+  alternates: {
+    canonical: "https://www.yucelavize.com/about",
+  },
 };
 
 export default function AboutPage() {

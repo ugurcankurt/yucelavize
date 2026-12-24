@@ -3,6 +3,7 @@ import { PageHero } from "@/components/storefront/page-hero";
 export const metadata = {
   title: "Gizlilik Politikası | Yücel Avize",
   description: "Yücel Avize Gizlilik Politikası ve Kişisel Verilerin Korunması hakkında bilgilendirme metni.",
+  alternates: { canonical: "https://www.yucelavize.com/privacy-policy" },
 };
 
 export default function PrivacyPolicyPage() {

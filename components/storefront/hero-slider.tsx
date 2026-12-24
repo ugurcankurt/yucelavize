@@ -110,12 +110,12 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                       {slide.subtitle}
                     </div>
                   )}
-                  <h1
+                  <h2
                     className={`text-4xl sm:text-5xl md:text-[80px] font-black tracking-tight text-white leading-[1.1] drop-shadow-lg mb-6 md:mb-8 transition-all duration-700 delay-100 ${isActive ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
                       }`}
                   >
                     {slide.title}
-                  </h1>
+                  </h2>
 
                   {slide.button_text && (
                     <Link

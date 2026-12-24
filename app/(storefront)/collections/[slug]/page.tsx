@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
   const supabase = await createClient();
   const { data: collection } = await supabase
     .from("collections")
-    .select("name, description")
+    .select("name, description, image_url")
     .eq("slug", slug)
     .single();
 
@@ -24,18 +24,26 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
     return { title: "Koleksiyon Bulunamadı" };
   }
 
+  const desc = collection.description || `${collection.name} koleksiyonundaki en şık 2027 avize modellerini keşfedin.`;
+  const ogImg = collection.image_url || "https://www.yucelavize.com/yucel_avize_sefakoy.webp";
+
   return {
     title: `${collection.name} | Yücel Avize`,
-    description: collection.description || `${collection.name} koleksiyonundaki en şık ürünleri keşfedin.`,
+    description: desc,
+    alternates: {
+      canonical: `https://www.yucelavize.com/collections/${slug}`,
+    },
     openGraph: {
       title: `${collection.name} | Yücel Avize`,
-      description: collection.description || `${collection.name} koleksiyonundaki en şık ürünleri keşfedin.`,
+      description: desc,
+      images: [{ url: ogImg }],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title: `${collection.name} | Yücel Avize`,
-      description: collection.description || `${collection.name} koleksiyonundaki en şık ürünleri keşfedin.`,
+      description: desc,
+      images: [ogImg],
     },
   };
 }

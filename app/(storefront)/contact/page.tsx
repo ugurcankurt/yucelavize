@@ -4,8 +4,11 @@ import { ContactForm } from "@/components/storefront/contact-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: "İletişim | Yücel Avize",
-  description: "Yücel Avize ile iletişime geçin. Soru, görüş ve önerileriniz için formumuzu doldurabilirsiniz.",
+  title: "İletişim — Mağazalarımız & WhatsApp Destek | Yücel Avize",
+  description: "Yücel Avize ile iletişime geçin. Sefaköy ve İstoç mağaza adresleri, telefon, WhatsApp hattı ve iletişim formu.",
+  alternates: {
+    canonical: "https://www.yucelavize.com/contact",
+  },
 };
 
 export default function ContactPage() {

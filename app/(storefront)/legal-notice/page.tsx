@@ -3,6 +3,7 @@ import { PageHero } from "@/components/storefront/page-hero";
 export const metadata = {
   title: "Yasal Bildirim ve KVKK Aydınlatma Metni | Yücel Avize",
   description: "Yücel Avize 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca kişisel verilerinizin işlenmesine ilişkin aydınlatma metni.",
+  alternates: { canonical: "https://www.yucelavize.com/legal-notice" },
 };
 
 export default function LegalNoticePage() {

@@ -9,6 +9,9 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 export const metadata: Metadata = {
   title: "Tüm Koleksiyonlar | Yücel Avize",
   description: "Yücel Avize'deki tüm aydınlatma ve aksesuar koleksiyonlarını keşfedin.",
+  alternates: {
+    canonical: "https://www.yucelavize.com/collections",
+  },
 };
 
 export const revalidate = 3600;

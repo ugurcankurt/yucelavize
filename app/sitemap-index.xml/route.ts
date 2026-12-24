@@ -1,6 +1,8 @@
 import { publicSupabase } from "@/lib/services/public-data";
 import { NextResponse } from "next/server";
 
+export const revalidate = 3600;
+
 export async function GET() {
   const supabase = publicSupabase;
   const URL_LIMIT = 50000;

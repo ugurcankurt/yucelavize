@@ -3,6 +3,7 @@ import { PageHero } from "@/components/storefront/page-hero";
 export const metadata = {
   title: "Kargo ve Teslimat Politikası | Yücel Avize",
   description: "Yücel Avize kargo, teslimat ve nakliye koşulları politikası.",
+  alternates: { canonical: "https://www.yucelavize.com/shipping-policy" },
 };
 
 export default function ShippingPolicyPage() {
