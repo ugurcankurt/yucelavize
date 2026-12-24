@@ -436,54 +436,66 @@ export default async function Home() {
       )}
 
       {/* SEO Brand & 2027 Chandelier Guide Section */}
-      <section className="w-full py-14 border-t border-border/60 bg-muted/20">
-        <div className="container mx-auto px-4 max-w-5xl space-y-5">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            2027 Avize Modelleri ve Modern Aydınlatma Koleksiyonu — Yücel Avize
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Yücel Avize olarak, yaşam alanlarınıza estetik ve karakter katan{" "}
-            <strong className="text-foreground">2027 avize modelleri</strong> ve özel tasarım aydınlatma ürünlerini
-            Türkiye&apos;nin her yerine ücretsiz kargo ile ulaştırıyoruz. Modern dokulu cam tasarımlardan fırçalanmış gold
-            detaylara, enerji tasarruflu mat siyah LED tasarımlardan çok katlı galeri boşluğu projelerine kadar geniş{" "}
-            <Link href="/products" className="text-primary font-semibold hover:underline">
-              avize modelleri
-            </Link>{" "}
-            koleksiyonumuzla her tarza hitap ediyoruz.
-          </p>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Oturma alanlarınız için{" "}
-            <Link href="/collections/salon-avizeleri" className="text-primary font-semibold hover:underline">
-              salon avizeleri
-            </Link>
-            , sofralarınız için{" "}
-            <Link href="/collections/yemek-masasi-avizeleri" className="text-primary font-semibold hover:underline">
-              yemek masası avizeleri
-            </Link>
-            , dinlenme alanlarınız için{" "}
-            <Link href="/collections/yatak-odasi-avizeleri" className="text-primary font-semibold hover:underline">
-              yatak odası avizeleri
-            </Link>{" "}
-            ve tamamlayıcı{" "}
-            <Link href="/kategori/aplik" className="text-primary font-semibold hover:underline">
-              duvar aplikleri
-            </Link>{" "}
-            ile mekanlarınızda kusursuz ışık dengesi kurabilirsiniz. Seçim yaparken ölçü ve trend önerileri için{" "}
-            <Link
-              href="/blog/2027-avize-modelleri-yeni-sezon-trendleri"
-              className="text-primary font-semibold hover:underline"
-            >
-              2027 Avize Modelleri Trend Rehberi
-            </Link>{" "}
-            ve{" "}
-            <Link
-              href="/blog/avize-modelleri-rehberi-dogru-avize-secimi"
-              className="text-primary font-semibold hover:underline"
-            >
-              Doğru Avize Seçimi Rehberi
-            </Link>{" "}
-            yazılarımıza göz atabilirsiniz.
-          </p>
+      <section className="w-full py-12 md:py-20 border-t border-border bg-muted/40">
+        <div className="container mx-auto px-4">
+          <div className="rounded-3xl border border-border bg-background p-6 sm:p-10 lg:p-12 shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-primary bg-primary/10 px-3 py-1 rounded-full">
+                  Yücel Avize · 2027 Koleksiyonu
+                </span>
+                <h1 className="text-[26px] sm:text-3xl font-bold tracking-tight text-foreground leading-tight">
+                  2027 Avize Modelleri ve Modern Aydınlatma Koleksiyonu
+                </h1>
+                <div className="flex flex-wrap gap-2.5 pt-2">
+                  <Link
+                    href="/blog/2027-avize-modelleri-yeni-sezon-trendleri"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2 rounded-full bg-muted hover:bg-primary hover:text-primary-foreground text-foreground transition-colors"
+                  >
+                    2027 Trend Rehberi <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    href="/blog/avize-modelleri-rehberi-dogru-avize-secimi"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2 rounded-full border border-border hover:border-primary hover:text-primary text-foreground transition-colors"
+                  >
+                    Avize Seçim Rehberi
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 space-y-4 text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
+                <p>
+                  Yücel Avize olarak, yaşam alanlarınıza estetik ve karakter katan{" "}
+                  <strong className="text-foreground">2027 avize modelleri</strong> ve özel tasarım aydınlatma ürünlerini
+                  Türkiye&apos;nin her yerine ücretsiz kargo ile ulaştırıyoruz. Modern dokulu cam tasarımlardan fırçalanmış gold
+                  detaylara, enerji tasarruflu mat siyah LED tasarımlardan çok katlı galeri boşluğu projelerine kadar geniş{" "}
+                  <Link href="/products" className="text-primary font-semibold hover:underline underline-offset-4">
+                    avize modelleri
+                  </Link>{" "}
+                  koleksiyonumuzla her tarza hitap ediyoruz.
+                </p>
+                <p>
+                  Oturma alanlarınız için{" "}
+                  <Link href="/collections/salon-avizeleri" className="text-primary font-semibold hover:underline underline-offset-4">
+                    salon avizeleri
+                  </Link>
+                  , sofralarınız için{" "}
+                  <Link href="/collections/yemek-masasi-avizeleri" className="text-primary font-semibold hover:underline underline-offset-4">
+                    yemek masası avizeleri
+                  </Link>
+                  , dinlenme alanlarınız için{" "}
+                  <Link href="/collections/yatak-odasi-avizeleri" className="text-primary font-semibold hover:underline underline-offset-4">
+                    yatak odası avizeleri
+                  </Link>{" "}
+                  ve tamamlayıcı{" "}
+                  <Link href="/kategori/aplik" className="text-primary font-semibold hover:underline underline-offset-4">
+                    duvar aplikleri
+                  </Link>{" "}
+                  ile mekanlarınızda kusursuz ışık dengesi kurabilirsiniz.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
