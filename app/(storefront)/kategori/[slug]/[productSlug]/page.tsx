@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { publicSupabase } from "@/lib/services/public-data";
-import { ChevronRight, Home } from "lucide-react";
+import { ChevronRight, Home, Star } from "lucide-react";
 import { ProductGallery } from "./product-gallery";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -442,14 +442,28 @@ export default async function ProductDetailPage({
                     url={`https://www.yucelavize.com/kategori/${resolvedParams.slug}/${product.slug}`}
                   />
                 </div>{" "}
-                <div className="flex items-baseline gap-4 mt-2">
-                  <p className="text-4xl font-bold text-foreground">
-                    ₺{finalPrice.toLocaleString("tr-TR")}
-                  </p>
-                  {(hasDiscount || product.price > finalPrice) && (
-                    <p className="text-lg text-muted-foreground line-through decoration-border dark:decoration-border">
-                      ₺{product.price.toLocaleString("tr-TR")}
+                <div className="flex flex-wrap items-baseline justify-between gap-4 mt-2">
+                  <div className="flex items-baseline gap-4">
+                    <p className="text-4xl font-bold text-foreground">
+                      ₺{finalPrice.toLocaleString("tr-TR")}
                     </p>
+                    {(hasDiscount || product.price > finalPrice) && (
+                      <p className="text-lg text-muted-foreground line-through decoration-border dark:decoration-border">
+                        ₺{product.price.toLocaleString("tr-TR")}
+                      </p>
+                    )}
+                  </div>
+                  {aggregateRating && (
+                    <a
+                      href="#reviews"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground hover:text-primary transition-colors"
+                    >
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                      <span>{aggregateRating.ratingValue}</span>
+                      <span className="text-muted-foreground font-normal">
+                        ({aggregateRating.reviewCount} yorum)
+                      </span>
+                    </a>
                   )}
                 </div>
 
@@ -498,7 +512,7 @@ export default async function ProductDetailPage({
         </div>
 
         {/* Müşteri Yorumları */}
-        <div className="container mx-auto px-4 mt-8">
+        <div id="reviews" className="container mx-auto px-4 mt-8 scroll-mt-24">
           <ProductReviews 
             productId={product.id} 
             reviews={enrichedReviews} 

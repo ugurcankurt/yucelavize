@@ -5,6 +5,10 @@ import {
   ArrowRight,
   Hexagon,
   LayoutGrid,
+  Truck,
+  ShieldCheck,
+  MapPin,
+  RotateCcw,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -49,6 +53,42 @@ export default async function Home() {
     <div className="flex flex-col flex-1 w-full font-sans bg-background">
       {/* 1. Hero Section */}
       <HeroSlider slides={slides || []} />
+
+      {/* 1.5 Trust Proof Strip */}
+      <section className="w-full border-y border-border/60 bg-muted/30">
+        <div className="container mx-auto px-4 py-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            <div className="flex items-center gap-2.5">
+              <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+              <div className="text-xs sm:text-sm">
+                <p className="font-bold text-foreground leading-tight">Ücretsiz Kargo</p>
+                <p className="text-[11px] text-muted-foreground">Tüm Türkiye&apos;ye 1–4 gün</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+              <div className="text-xs sm:text-sm">
+                <p className="font-bold text-foreground leading-tight">2 İstanbul Showroom</p>
+                <p className="text-[11px] text-muted-foreground">Sefaköy &amp; İstoç Mağaza</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+              <div className="text-xs sm:text-sm">
+                <p className="font-bold text-foreground leading-tight">Kırık Parça Garantisi</p>
+                <p className="text-[11px] text-muted-foreground">Hasarlı cam ücretsiz değişir</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+              <div className="text-xs sm:text-sm">
+                <p className="font-bold text-foreground leading-tight">14 Gün Kolay İade</p>
+                <p className="text-[11px] text-muted-foreground">WhatsApp uzman desteği</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 2. Shop by Category */}
       <section className="w-full py-12 md:py-20">
@@ -319,28 +359,23 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 6. Shop by Brands */}{" "}
-      <section className="w-full py-12 md:py-20 border-y border-border bg-muted">
-        {" "}
-        <div className="container mx-auto px-4">
-          {" "}
-          <div className="flex justify-between items-end mb-10">
-            {" "}
-            <h2 className="text-[26px] font-bold text-foreground tracking-tight">
-              Ortak Markalar
-            </h2>{" "}
-            <Link
-              href="/products"
-              className="text-primary font-semibold text-sm hover:text-primary/80 transition-colors"
-            >
-              {" "}
-              Tümünü Gör{" "}
-            </Link>{" "}
-          </div>{" "}
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-0 border border-border rounded-2xl overflow-hidden bg-background">
-            {" "}
-            {brands && brands.length > 0 ? (
-              brands.map((brand) => (
+      {/* 6. Shop by Brands */}
+      {brands && brands.length > 0 && (
+        <section className="w-full py-12 md:py-20 border-y border-border bg-muted">
+          <div className="container mx-auto px-4">
+            <div className="flex justify-between items-end mb-10">
+              <h2 className="text-[26px] font-bold text-foreground tracking-tight">
+                Ortak Markalar
+              </h2>
+              <Link
+                href="/products"
+                className="text-primary font-semibold text-sm hover:text-primary/80 transition-colors"
+              >
+                Tümünü Gör
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-0 border border-border rounded-2xl overflow-hidden bg-background">
+              {brands.map((brand) =>
                 brand.url ? (
                   <Link
                     key={brand.id}
@@ -357,22 +392,11 @@ export default async function Home() {
                     <Image src={brand.image_url} alt={brand.name} fill className="object-contain p-4" sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw" />
                   </div>
                 )
-              ))
-            ) : (
-              Array.from({ length: 12 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="aspect-[2/1] border-[0.5px] border-border flex items-center justify-center p-6 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer"
-                >
-                  <span className="font-black text-xl tracking-widest text-foreground uppercase">
-                    Brand {i + 1}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>{" "}
-        </div>{" "}
-      </section>{" "}
+              )}
+            </div>
+          </div>
+        </section>
+      )}
       {latestBlogs && latestBlogs.length > 0 && (
         <section className="w-full py-12 py-20">
           <div className="container mx-auto px-4">

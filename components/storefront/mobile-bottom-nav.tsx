@@ -157,7 +157,7 @@ export function MobileBottomNav() {
                     <AddToCartButton 
                       product={product}
                       selectedColor={selectedVariation || undefined}
-                      disabled={Boolean(hasVariations && !selectedVariation)}
+                      disabled={Boolean(hasVariations && !selectedVariation) || product.stock <= 0}
                       iconOnly={true}
                       className="w-12 h-12 shadow-md bg-primary-foreground text-primary hover:bg-primary-foreground/90"
                       onAdded={() => setIsExpanded(false)}
@@ -200,7 +200,7 @@ export function MobileBottomNav() {
                 <AddToCartButton 
                   product={product}
                   selectedColor={selectedVariation || undefined}
-                  disabled={Boolean(hasVariations && !selectedVariation)}
+                  disabled={Boolean(hasVariations && !selectedVariation) || product.stock <= 0}
                   className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 w-full font-bold shadow-lg"
                   onAdded={() => setIsExpanded(false)}
                 />

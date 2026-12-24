@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, Building, Info, MapPin, Plus, Check, ChevronDown, Copy, Tag, X, FileText } from "lucide-react";
+import { CheckCircle2, Building, Info, MapPin, Plus, Check, ChevronDown, Copy, Tag, X, FileText, ShieldCheck, Truck, MessageCircle, ShoppingBag } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { validateCoupon } from "@/app/actions/coupon";
 import { createOrder } from "@/app/actions/order";
@@ -53,8 +53,12 @@ export default function CheckoutPage() {
 
   // Legal Consent
   const [acceptedLegal, setAcceptedLegal] = useState(false);
+  const [legalError, setLegalError] = useState(false);
+  const legalConsentRef = useRef<HTMLDivElement>(null);
 
   // Checkout Coupon Input
+  const [showCouponInput, setShowCouponInput] = useState(false);
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
   const [couponCodeInput, setCouponCodeInput] = useState("");
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
 
@@ -207,6 +211,8 @@ export default function CheckoutPage() {
     e.preventDefault();
 
     if (!acceptedLegal) {
+      setLegalError(true);
+      legalConsentRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       toast.add({
         title: "Sözleşme Onayı Gerekli",
         description:
@@ -215,6 +221,7 @@ export default function CheckoutPage() {
       } as any);
       return;
     }
+    setLegalError(false);
 
     setIsSubmitting(true);
 
@@ -525,27 +532,31 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className={user ? "grid grid-cols-2 gap-4" : "space-y-2"}>
         <div className="space-y-2">
           <Label className="text-muted-foreground font-semibold text-sm">Telefon</Label>
           <Input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             value={data.phone}
             onChange={(e) => setData({ ...data, phone: e.target.value })}
             required={required}
-            placeholder="05..."
+            placeholder="05XX XXX XX XX"
             className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
           />
         </div>
-        <div className="space-y-2">
-          <Label className="text-muted-foreground font-semibold text-sm">Adres Başlığı</Label>
-          <Input
-            value={data.title}
-            onChange={(e) => setData({ ...data, title: e.target.value })}
-            required={required}
-            placeholder="Ev, İş vb."
-            className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
-          />
-        </div>
+        {user && (
+          <div className="space-y-2">
+            <Label className="text-muted-foreground font-semibold text-sm">Adres Başlığı (İsteğe Bağlı)</Label>
+            <Input
+              value={data.title}
+              onChange={(e) => setData({ ...data, title: e.target.value })}
+              placeholder="Ev, İş vb."
+              className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
+            />
+          </div>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -597,11 +608,13 @@ export default function CheckoutPage() {
         </div>
       </div>
       <div className="space-y-2">
-        <Label className="text-muted-foreground font-semibold text-sm">Posta Kodu</Label>
+        <Label className="text-muted-foreground font-semibold text-sm">Posta Kodu (İsteğe Bağlı)</Label>
         <Input
+          inputMode="numeric"
+          autoComplete="postal-code"
           value={data.zip}
-          onChange={(e) => setData({ ...data, zip: e.target.value })}
-          required={required}
+          onChange={(e) => setData({ ...data, zip: e.target.value.replace(/\D/g, "").slice(0, 5) })}
+          placeholder="Örn: 34295"
           className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
         />
       </div>
@@ -619,6 +632,51 @@ export default function CheckoutPage() {
       />
 
       <div className="container mx-auto px-4 max-w-6xl -mt-8 mb-20 relative z-20">
+        {/* Mobil Açılır Sipariş Özeti */}
+        {cart.items.length > 0 && (
+          <div className="lg:hidden mb-6 bg-background border border-border rounded-2xl overflow-hidden shadow-sm">
+            <button
+              type="button"
+              onClick={() => setShowMobileSummary((prev) => !prev)}
+              className="w-full px-5 py-4 flex items-center justify-between text-left"
+            >
+              <div className="flex items-center gap-2.5">
+                <ShoppingBag className="w-4 h-4 text-primary" />
+                <span className="text-sm font-bold text-foreground">
+                  Sipariş Özeti ({cart.items.reduce((acc, i) => acc + i.quantity, 0)} Ürün)
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-muted-foreground transition-transform ${
+                    showMobileSummary ? "rotate-180" : ""
+                  }`}
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
+                  Ücretsiz Kargo
+                </span>
+                <span className="text-base font-black text-foreground">
+                  ₺{cart.getFinalTotal().toLocaleString("tr-TR")}
+                </span>
+              </div>
+            </button>
+            {showMobileSummary && (
+              <div className="px-5 pb-4 pt-2 border-t border-border space-y-3">
+                {cart.items.map((item, idx) => (
+                  <div key={`mob-${item.product.id}-${item.color || idx}`} className="flex items-center justify-between gap-3 text-xs">
+                    <span className="text-foreground font-medium line-clamp-1">
+                      {item.quantity}x {item.product.name}
+                      {item.color ? ` (${item.color})` : ""}
+                    </span>
+                    <span className="font-bold text-foreground shrink-0">
+                      ₺{(item.product.price * item.quantity).toLocaleString("tr-TR")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* Checkout Form */}
@@ -864,6 +922,7 @@ export default function CheckoutPage() {
                       T.C. Kimlik Numarası (İsteğe Bağlı)
                     </Label>
                     <Input
+                      inputMode="numeric"
                       value={invoiceDetails.tcNo}
                       onChange={(e) =>
                         setInvoiceDetails({
@@ -917,6 +976,7 @@ export default function CheckoutPage() {
                           Vergi Numarası *
                         </Label>
                         <Input
+                          inputMode="numeric"
                           value={invoiceDetails.taxNumber}
                           onChange={(e) =>
                             setInvoiceDetails({
@@ -965,14 +1025,22 @@ export default function CheckoutPage() {
               </div>
 
               {/* Yasal Sözleşme Onayı (Zorunlu) */}
-              <div className="pt-2">
-                <label className="flex items-start space-x-3 cursor-pointer p-4 bg-muted/30 rounded-xl border border-border hover:border-primary/40 transition-colors">
+              <div ref={legalConsentRef} className="pt-2">
+                <label
+                  className={`flex items-start space-x-3 cursor-pointer p-4 bg-muted/30 rounded-xl border transition-colors ${
+                    legalError
+                      ? "border-destructive ring-1 ring-destructive bg-destructive/5"
+                      : "border-border hover:border-primary/40"
+                  }`}
+                >
                   <div className="relative flex items-center justify-center mt-0.5">
                     <input
                       type="checkbox"
                       checked={acceptedLegal}
-                      onChange={(e) => setAcceptedLegal(e.target.checked)}
-                      required
+                      onChange={(e) => {
+                        setAcceptedLegal(e.target.checked);
+                        if (e.target.checked) setLegalError(false);
+                      }}
                       className="peer appearance-none w-5 h-5 border-2 border-muted-foreground rounded checked:border-primary checked:bg-primary transition-all cursor-pointer"
                     />
                     <Check className="w-3 h-3 text-white absolute pointer-events-none opacity-0 peer-checked:opacity-100" />
@@ -1004,17 +1072,43 @@ export default function CheckoutPage() {
                     &apos;ni okudum, onaylıyorum.
                   </span>
                 </label>
+                {legalError && (
+                  <p className="text-xs font-semibold text-destructive mt-2 pl-1">
+                    Devam etmek için lütfen sözleşme onay kutusunu işaretleyin.
+                  </p>
+                )}
               </div>
 
               <Button
                 type="submit"
-                disabled={isSubmitting || cart.items.length === 0 || !acceptedLegal}
+                disabled={isSubmitting || cart.items.length === 0}
                 className="w-full h-14 rounded-full font-bold text-base bg-foreground hover:bg-foreground/90 text-background shadow-lg transition-all hover:scale-[1.01] disabled:opacity-50 mt-4"
               >
                 {isSubmitting
-                  ? "İşleniyor..."
-                  : `Havale ile Siparişi Tamamla (₺${cart.getFinalTotal().toLocaleString("tr-TR")})`}
+                  ? "Siparişiniz Oluşturuluyor..."
+                  : `Siparişi Oluştur ve IBAN Bilgilerini Gör (₺${cart.getFinalTotal().toLocaleString("tr-TR")})`}
               </Button>
+
+              {/* Güven & İtiraz Giderme Şeridi */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/60">
+                  <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+                  <span>Sefaköy &amp; İstoç Showroom · Kurumsal Hesap</span>
+                </div>
+                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/60">
+                  <Truck className="w-4 h-4 text-primary shrink-0" />
+                  <span>Ücretsiz Kargo · Kırık Parça Garantisi</span>
+                </div>
+                <a
+                  href="https://wa.me/905431543457"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/60 hover:border-primary/50 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 text-primary shrink-0" />
+                  <span className="font-semibold text-foreground">WhatsApp Destek</span>
+                </a>
+              </div>
             </form>
           </div>
 
@@ -1068,29 +1162,39 @@ export default function CheckoutPage() {
                 ))}
               </div>
               <div className="border-t border-border pt-6 space-y-4">
-                {/* Kupon Kodu Alanı */}
+                {/* Kupon Kodu Alanı (Kapalı Toggle — Sepet Terkini Önler) */}
                 <div className="pb-4 border-b border-border/60">
                   {!cart.appliedCoupon ? (
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                        <Input
-                          placeholder="İndirim / Kupon Kodu"
-                          className="pl-9 h-10 bg-muted/50 uppercase text-sm rounded-xl"
-                          value={couponCodeInput}
-                          onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
-                        />
-                      </div>
-                      <Button
+                    !showCouponInput ? (
+                      <button
                         type="button"
-                        variant="secondary"
-                        className="h-10 px-4 font-bold text-sm rounded-xl"
-                        disabled={!couponCodeInput.trim() || isApplyingCoupon}
-                        onClick={handleApplyCoupon}
+                        onClick={() => setShowCouponInput(true)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                       >
-                        {isApplyingCoupon ? "..." : "Uygula"}
-                      </Button>
-                    </div>
+                        <Tag className="w-3.5 h-3.5" /> Kupon kodunuz var mı?
+                      </button>
+                    ) : (
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                          <Input
+                            placeholder="İndirim / Kupon Kodu"
+                            className="pl-9 h-10 bg-muted/50 uppercase text-sm rounded-xl"
+                            value={couponCodeInput}
+                            onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="h-10 px-4 font-bold text-sm rounded-xl"
+                          disabled={!couponCodeInput.trim() || isApplyingCoupon}
+                          onClick={handleApplyCoupon}
+                        >
+                          {isApplyingCoupon ? "..." : "Uygula"}
+                        </Button>
+                      </div>
+                    )
                   ) : (
                     <div className="flex items-center justify-between p-2.5 bg-success/10 border border-success/20 rounded-xl">
                       <div className="flex items-center gap-2 text-success font-semibold text-sm">

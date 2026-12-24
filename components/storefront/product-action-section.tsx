@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { Truck, ShieldCheck, RotateCcw } from "lucide-react";
 import { ColorSelector } from "./color-selector";
 import { AddToCartButton } from "./add-to-cart-button";
 import { ProductType } from "@/hooks/use-cart";
@@ -64,7 +65,7 @@ export function ProductActionSection({
   };
 
   return (
-    <div className="hidden lg:flex flex-col gap-4 mb-8 bg-muted p-6 rounded-2xl border border-border">
+    <div className="flex flex-col gap-4 mb-8 bg-muted/70 p-4 sm:p-6 rounded-2xl border border-border">
       {hasVariations && (
         <ColorSelector
           colors={variations}
@@ -85,6 +86,22 @@ export function ProductActionSection({
         productName={product.name} 
         disabled={(hasVariations && !selectedVariation) || product.stock <= 0}
       />
+
+      {/* CTA Altı Hızlı Güven & İtiraz Giderme Şeridi */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-border/60 text-xs text-muted-foreground">
+        <div className="flex items-center gap-1.5">
+          <Truck className="w-3.5 h-3.5 text-primary shrink-0" />
+          <span className="font-medium text-foreground">Ücretsiz Kargo (1–4 Gün)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+          <span className="font-medium text-foreground">Kırık Parça Garantisi</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <RotateCcw className="w-3.5 h-3.5 text-primary shrink-0" />
+          <span className="font-medium text-foreground">14 Gün İade · 2 Showroom</span>
+        </div>
+      </div>
 
       {/* Stok Gelince Haber Ver */}
       {product.stock <= 0 && (
