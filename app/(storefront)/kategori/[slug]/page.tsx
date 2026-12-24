@@ -41,11 +41,11 @@ const CATEGORY_META: Record<string, { title: string; description: string }> = {
 const CATEGORY_SEO_TEXT: Record<string, { heading: string; body: string }> = {
   sarkit: {
     heading: "2027 Sarkıt Avize Modelleri ve Modern Tasarımlar",
-    body: "Sarkıt avize modelleri; salon, yemek masası ve mutfak adalarında mekanın odak noktasını belirleyen en şık aydınlatma çözümleridir. Yücel Avize koleksiyonunda yer alan gold dokulu cam, mat siyah LED ve çoklu sıralı sarkıt avizeler ayarlanabilir kablo boylarıyla farklı tavan yüksekliklerine kolayca uyum sağlar.",
+    body: "Sarkıt avize modelleri; salon, yemek masası ve mutfak adalarında mekanın odak noktasını belirleyen modern aydınlatma çözümleridir. Yücel Avize koleksiyonunda yer alan gold dokulu cam, mat siyah LED ve çoklu sıralı sarkıt avizeler ayarlanabilir kablo boylarıyla farklı tavan yüksekliklerine kolayca uyum sağlar.",
   },
   aplik: {
     heading: "Modern Duvar Aplik Modelleri ile Katmanlı Aydınlatma",
-    body: "Duvar aplikleri; yatak odası başucu, salon duvarları ve koridorlarda göz yormayan sıcak bir ambiyans oluşturur. Fırçalanmış gold, kristal dokulu cam ve mat siyah küre başlıklı 2027 aplik modelleriyle tavan avizenizi kusursuz biçimde tamamlayabilirsiniz.",
+    body: "Duvar aplikleri; yatak odası başucu, salon duvarları ve koridorlarda göz yormayan sıcak bir ambiyans oluşturur. Fırçalanmış gold, kristal dokulu cam ve mat siyah küre başlıklı 2027 aplik modelleriyle tavan avizenizle uyumlu bir ışık katmanı oluşturabilirsiniz.",
   },
   plafonyer: {
     heading: "Alçak Tavanlar İçin Şık Plafonyer Avize Modelleri",
