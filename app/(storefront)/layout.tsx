@@ -24,7 +24,7 @@ export default async function StorefrontLayout({
       <FavoritesInitializer />
 
       {/* Top Announcement Bar */}
-      <div className="w-full bg-foreground text-background text-[11px] sm:text-xs py-2 px-4">
+      <div className="relative z-50 w-full bg-foreground text-background text-[11px] sm:text-xs py-2 px-4">
         <div className="container mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 mx-auto sm:mx-0">
             <span className="inline-flex items-center gap-1.5 font-medium">

@@ -26,7 +26,7 @@ interface PageHeroProps {
 export function PageHero({ title, description, imageUrl, breadcrumbs, children }: PageHeroProps) {
   return (
     <div
-      className={`relative w-full -mt-[70px] pt-[85px] pb-6 md:-mt-[80px] md:pt-[100px] md:pb-8 flex flex-col items-center justify-center overflow-hidden ${imageUrl ? "" : "bg-gradient-to-br from-muted via-muted/50 to-background"
+      className={`relative z-0 w-full -mt-[56px] pt-[76px] pb-6 md:-mt-[80px] md:pt-[100px] md:pb-8 flex flex-col items-center justify-center overflow-hidden ${imageUrl ? "" : "bg-gradient-to-br from-muted via-muted/50 to-background"
         }`}
     >
       {imageUrl && (
