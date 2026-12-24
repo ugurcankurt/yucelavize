@@ -58,11 +58,15 @@ export async function GET() {
     }
 
     // Determine category
-    const productType = product.category
+    const categoryObj = product.category
       ? Array.isArray(product.category)
-        ? product.category[0]?.name
-        : product.category.name
-      : "Ev ve Yaşam > Aydınlatma > Avizeler"; // Default fallback
+        ? product.category[0]
+        : product.category
+      : null;
+
+    const productType = categoryObj?.name || "Ev ve Yaşam > Aydınlatma > Avizeler";
+    const categorySlug = categoryObj?.slug || "kategorisiz";
+    const productId = product.sku || product.id;
 
     const primaryImage = product.images && product.images[0] 
       ? product.images[0] 
@@ -74,10 +78,11 @@ export async function GET() {
 
     return `
     <item>
-      <g:id>${product.sku || product.id}</g:id>
+      <g:id>${productId}</g:id>
+      <g:mpn><![CDATA[${productId}]]></g:mpn>
       <g:title><![CDATA[${product.name}]]></g:title>
       <g:description><![CDATA[${description}]]></g:description>
-      <g:link>${baseUrl}/products/${product.slug}</g:link>
+      <g:link>${baseUrl}/kategori/${categorySlug}/${product.slug}</g:link>
       <g:image_link><![CDATA[${primaryImage}]]></g:image_link>
       ${additionalImages}
       <g:condition>new</g:condition>
@@ -85,7 +90,7 @@ export async function GET() {
       <g:price>${product.price.toFixed(2)} TRY</g:price>
       ${hasDiscount ? `<g:sale_price>${finalPrice.toFixed(2)} TRY</g:sale_price>` : ""}
       <g:brand><![CDATA[Yücel Avize]]></g:brand>
-      <g:identifier_exists>no</g:identifier_exists>
+      <g:identifier_exists>yes</g:identifier_exists>
       <g:product_type><![CDATA[${productType}]]></g:product_type>
       <g:shipping>
         <g:country>TR</g:country>
