@@ -24,14 +24,17 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.yucelavize.com'),
-  title: "Yücel Avize | Premium Aydınlatma ve Avize Modelleri",
+  title: "Avize Modelleri 2027 | Modern & Lüks Avize Çeşitleri — Yücel Avize",
   description:
-    "Türkiye'nin premium avize mağazası. En şık, modern ve klasik avize modelleriyle evinizi aydınlatın.",
+    "2027 avize modelleri ile evinize modern ve lüks bir dokunuş katın. Salon, yemek masası, yatak odası sarkıt, LED, gold ve kristal avize çeşitleri ücretsiz kargo ile Yücel Avize'de.",
   keywords:
-    "avize, premium avize, lüks aydınlatma, modern avize, klasik avize, yücel avize",
+    "avize, avize modelleri, 2027 avize modelleri, modern avize, salon avize modelleri, yemek masası avizesi, led avize, gold avize, sarkıt avize, yücel avize",
+  alternates: {
+    canonical: "https://www.yucelavize.com",
+  },
   openGraph: {
-    title: "Yücel Avize | Premium Aydınlatma ve Avize Modelleri",
-    description: "Türkiye'nin premium avize mağazası. En şık, modern ve klasik avize modelleriyle evinizi aydınlatın.",
+    title: "Avize Modelleri 2027 | Modern & Lüks Avize Çeşitleri — Yücel Avize",
+    description: "2027 avize modelleri, salon avizeleri, yemek masası sarkıtları ve modern LED aydınlatma tasarımları ücretsiz kargo ile Yücel Avize'de.",
     url: "https://www.yucelavize.com",
     siteName: "Yücel Avize",
     images: [
@@ -39,7 +42,7 @@ export const metadata: Metadata = {
         url: "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
         width: 1200,
         height: 630,
-        alt: "Yücel Avize Premium Aydınlatma",
+        alt: "Yücel Avize 2027 Avize Modelleri",
       }
     ],
     locale: "tr_TR",
@@ -47,8 +50,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Yücel Avize | Premium Aydınlatma ve Avize Modelleri",
-    description: "Türkiye'nin premium avize mağazası. En şık, modern ve klasik avize modelleriyle evinizi aydınlatın.",
+    title: "Avize Modelleri 2027 | Modern & Lüks Avize Çeşitleri — Yücel Avize",
+    description: "2027 avize modelleri, salon avizeleri, yemek masası sarkıtları ve modern LED aydınlatma tasarımları Yücel Avize'de.",
     images: ["https://www.yucelavize.com/yucel_avize_sefakoy.webp"],
   },
 };

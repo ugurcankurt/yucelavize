@@ -388,11 +388,11 @@ export default async function Home() {
                   <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent"></div>
                   <div className="absolute bottom-0 left-0 p-10 max-w-lg">
                     {(latestBlogs[0].category as any)?.name && (
-                      <span className="text-[10px] font-bold text-foreground/70 uppercase tracking-widest border border-border/30 px-3 py-1 rounded-full mb-4 inline-block backdrop-blur-md">
+                      <span className="text-[10px] font-bold text-white/80 uppercase tracking-widest border border-white/30 px-3 py-1 rounded-full mb-4 inline-block backdrop-blur-md">
                         {(latestBlogs[0].category as any).name}
                       </span>
                     )}
-                    <h3 className="text-4xl font-black text-foreground leading-tight mt-4">
+                    <h3 className="text-3xl sm:text-4xl font-black text-white leading-tight mt-4">
                       {latestBlogs[0].title}
                     </h3>
                   </div>
@@ -412,11 +412,11 @@ export default async function Home() {
                   />
                   <div className="absolute bottom-0 left-0 p-10">
                     {(latestBlogs[1].category as any)?.name && (
-                      <span className="text-[10px] font-bold text-foreground/70 uppercase tracking-widest border border-border/30 px-3 py-1 rounded-full mb-4 inline-block backdrop-blur-md">
+                      <span className="text-[10px] font-bold text-white/80 uppercase tracking-widest border border-white/30 px-3 py-1 rounded-full mb-4 inline-block backdrop-blur-md">
                         {(latestBlogs[1].category as any).name}
                       </span>
                     )}
-                    <h3 className="text-3xl font-black text-foreground leading-tight mt-4">
+                    <h3 className="text-2xl sm:text-3xl font-black text-white leading-tight mt-4">
                       {latestBlogs[1].title}
                     </h3>
                   </div>
@@ -426,6 +426,58 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {/* SEO Brand & 2027 Chandelier Guide Section */}
+      <section className="w-full py-14 border-t border-border/60 bg-muted/20">
+        <div className="container mx-auto px-4 max-w-5xl space-y-5">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            2027 Avize Modelleri ve Modern Aydınlatma Koleksiyonu — Yücel Avize
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            Yücel Avize olarak, yaşam alanlarınıza estetik ve karakter katan{" "}
+            <strong className="text-foreground">2027 avize modelleri</strong> ve özel tasarım aydınlatma ürünlerini
+            Türkiye&apos;nin her yerine ücretsiz kargo ile ulaştırıyoruz. Modern dokulu cam tasarımlardan fırçalanmış gold
+            detaylara, enerji tasarruflu mat siyah LED tasarımlardan çok katlı galeri boşluğu projelerine kadar geniş{" "}
+            <Link href="/products" className="text-primary font-semibold hover:underline">
+              avize modelleri
+            </Link>{" "}
+            koleksiyonumuzla her tarza hitap ediyoruz.
+          </p>
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            Oturma alanlarınız için{" "}
+            <Link href="/collections/salon-avizeleri" className="text-primary font-semibold hover:underline">
+              salon avizeleri
+            </Link>
+            , sofralarınız için{" "}
+            <Link href="/collections/yemek-masasi-avizeleri" className="text-primary font-semibold hover:underline">
+              yemek masası avizeleri
+            </Link>
+            , dinlenme alanlarınız için{" "}
+            <Link href="/collections/yatak-odasi-avizeleri" className="text-primary font-semibold hover:underline">
+              yatak odası avizeleri
+            </Link>{" "}
+            ve tamamlayıcı{" "}
+            <Link href="/kategori/aplik" className="text-primary font-semibold hover:underline">
+              duvar aplikleri
+            </Link>{" "}
+            ile mekanlarınızda kusursuz ışık dengesi kurabilirsiniz. Seçim yaparken ölçü ve trend önerileri için{" "}
+            <Link
+              href="/blog/2027-avize-modelleri-yeni-sezon-trendleri"
+              className="text-primary font-semibold hover:underline"
+            >
+              2027 Avize Modelleri Trend Rehberi
+            </Link>{" "}
+            ve{" "}
+            <Link
+              href="/blog/avize-modelleri-rehberi-dogru-avize-secimi"
+              className="text-primary font-semibold hover:underline"
+            >
+              Doğru Avize Seçimi Rehberi
+            </Link>{" "}
+            yazılarımıza göz atabilirsiniz.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

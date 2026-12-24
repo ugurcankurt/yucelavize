@@ -8,6 +8,30 @@ import { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 import { CollectionJsonLd } from "@/components/seo/collection-jsonld";
 import { getCachedActiveCampaign } from "@/lib/services/public-data";
+import Link from "next/link";
+
+const CATEGORY_SEO_TEXT: Record<string, { heading: string; body: string }> = {
+  sarkit: {
+    heading: "2027 Sarkıt Avize Modelleri ve Modern Tasarımlar",
+    body: "Sarkıt avize modelleri; salon, yemek masası ve mutfak adalarında mekanın odak noktasını belirleyen en şık aydınlatma çözümleridir. Yücel Avize koleksiyonunda yer alan gold dokulu cam, mat siyah LED ve çoklu sıralı sarkıt avizeler ayarlanabilir kablo boylarıyla farklı tavan yüksekliklerine kolayca uyum sağlar.",
+  },
+  aplik: {
+    heading: "Modern Duvar Aplik Modelleri ile Katmanlı Aydınlatma",
+    body: "Duvar aplikleri; yatak odası başucu, salon duvarları ve koridorlarda göz yormayan sıcak bir ambiyans oluşturur. Fırçalanmış gold, kristal dokulu cam ve mat siyah küre başlıklı 2027 aplik modelleriyle tavan avizenizi kusursuz biçimde tamamlayabilirsiniz.",
+  },
+  plafonyer: {
+    heading: "Alçak Tavanlar İçin Şık Plafonyer Avize Modelleri",
+    body: "Plafonyer avize modelleri, tavana yakın yapısıyla özellikle alçak tavanlı salon, yatak odası, mutfak ve antrelerde alanı daraltmadan yüksek ışık verimi sunar. Modern LED ve cam detaylı plafonyer tasarımlarıyla ferah mekanlar yaratabilirsiniz.",
+  },
+  lambader: {
+    heading: "Salon ve Okuma Köşeleri İçin Modern Lambader Modelleri",
+    body: "Lambader modelleri, koltuk yanlarında ve dinlenme köşelerinde sıcak destek ışığı sağlayarak evinize otel konforu katar. Yücel Avize'nin zarif metal ve cam detaylı lambader seçenekleriyle dekorasyonunuzu tamamlayın.",
+  },
+  "proje-aydinlatma-urunleri": {
+    heading: "Galeri Boşluğu, Villa ve Otel Proje Aydınlatma Avizeleri",
+    body: "Yüksek tavanlı villalar, dubleks merdiven boşlukları, restoran ve otel lobileri için özel ölçü üretilen şelale ve dikdörtgen proje avize modelleriyle mimari mekanlara imza dokunuşu katıyoruz.",
+  },
+};
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -180,6 +204,34 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 />
               </>
             )}
+
+            {/* Category SEO Content Block */}
+            <section className="mt-16 pt-10 border-t border-border/60 max-w-4xl space-y-3">
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">
+                {CATEGORY_SEO_TEXT[slug]?.heading || `${category.name} Modelleri 2027 — Yücel Avize`}
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                {CATEGORY_SEO_TEXT[slug]?.body ||
+                  `${category.name} kategorisindeki modern ve lüks 2027 avize modellerini ücretsiz kargo avantajıyla Yücel Avize'de inceleyebilirsiniz.`}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Doğru ölçü ve stil seçimi için{" "}
+                <Link
+                  href="/blog/2027-avize-modelleri-yeni-sezon-trendleri"
+                  className="text-primary font-semibold hover:underline"
+                >
+                  2027 Avize Modelleri
+                </Link>{" "}
+                ve{" "}
+                <Link
+                  href="/blog/avize-modelleri-rehberi-dogru-avize-secimi"
+                  className="text-primary font-semibold hover:underline"
+                >
+                  Avize Seçim Rehberi
+                </Link>{" "}
+                yazılarımıza göz atabilirsiniz.
+              </p>
+            </section>
           </div>
         </div>
       </div>
