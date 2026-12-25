@@ -1,4 +1,4 @@
-import { Truck, ShieldCheck, RotateCcw, ListChecks } from "lucide-react";
+import { Truck, RotateCcw, ListChecks } from "lucide-react";
 
 interface ProductSpecsAndTrustProps {
   sku?: string | null;
@@ -58,7 +58,7 @@ export function ProductSpecsAndTrust({
   return (
     <div className="space-y-6 mt-8">
       {/* Trust Badges */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/60 flex flex-col items-center text-center gap-1.5">
           <Truck className="w-5 h-5 text-primary" />
           <span className="text-xs font-bold text-foreground leading-tight">
@@ -66,15 +66,6 @@ export function ProductSpecsAndTrust({
           </span>
           <span className="text-[11px] text-muted-foreground leading-tight hidden sm:inline">
             Tüm Türkiye&apos;ye
-          </span>
-        </div>
-        <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/60 flex flex-col items-center text-center gap-1.5">
-          <ShieldCheck className="w-5 h-5 text-primary" />
-          <span className="text-xs font-bold text-foreground leading-tight">
-            Güvenli Alışveriş
-          </span>
-          <span className="text-[11px] text-muted-foreground leading-tight hidden sm:inline">
-            256-Bit SSL koruma
           </span>
         </div>
         <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/60 flex flex-col items-center text-center gap-1.5">

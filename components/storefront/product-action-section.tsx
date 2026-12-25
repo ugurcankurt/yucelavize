@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { Truck, ShieldCheck, RotateCcw } from "lucide-react";
+import { Truck, RotateCcw } from "lucide-react";
 import { ColorSelector } from "./color-selector";
 import { AddToCartButton } from "./add-to-cart-button";
 import { ProductType } from "@/hooks/use-cart";
@@ -88,16 +88,12 @@ export function ProductActionSection({
       />
 
       {/* CTA Altı Hızlı Güven & İtiraz Giderme Şeridi */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-border/60 text-xs text-muted-foreground">
-        <div className="flex items-center gap-1.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-border/60 text-xs text-muted-foreground">
+        <div className="flex items-center justify-center sm:justify-start gap-1.5">
           <Truck className="w-3.5 h-3.5 text-primary shrink-0" />
           <span className="font-medium text-foreground">Ücretsiz Kargo (1–4 Gün)</span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
-          <span className="font-medium text-foreground">256-Bit SSL Güvenli Alışveriş</span>
-        </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-center sm:justify-start gap-1.5">
           <RotateCcw className="w-3.5 h-3.5 text-primary shrink-0" />
           <span className="font-medium text-foreground">14 Gün İade · 2 Showroom</span>
         </div>

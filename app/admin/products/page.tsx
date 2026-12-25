@@ -8,14 +8,27 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Edit, Trash2, Search, PackageOpen, MoreHorizontal, Download } from "lucide-react";
+import {
+  Edit,
+  Trash2,
+  Search,
+  PackageOpen,
+  MoreHorizontal,
+  Download,
+} from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default async function AdminProducts({
   searchParams,
@@ -28,7 +41,7 @@ export default async function AdminProducts({
 
   let productsQuery = supabase
     .from("products")
-    .select("id, name, sku, price, stock, images, features")
+    .select("id, name, sku, price, discounted_price, stock, images, features")
     .order("created_at", { ascending: false });
 
   if (query) {
@@ -49,162 +62,204 @@ export default async function AdminProducts({
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader 
-        title="Ürün Yönetimi" 
-        action={{ href: "/admin/products/new", label: "Yeni Ürün Ekle" }} 
+      <AdminPageHeader
+        title="Ürünler"
+        description="Kataloğunuzdaki tüm avize ve aydınlatma ürünlerini yönetin."
+        count={products?.length || 0}
+        action={{ href: "/admin/products/new", label: "Yeni Ürün" }}
       >
-        <div className="flex w-full sm:w-auto items-center gap-3">
-          <form className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              name="query"
-              defaultValue={query}
-              placeholder="Ürün adı ara..."
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-foreground border border-border dark:border-border rounded-md text-sm outline-none focus:ring-2 focus:ring-primary"
-            />
-          </form>
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            className="shrink-0"
-            render={<a href="/api/admin/export?type=products" download />}
-          >
-            <Download className="w-4 h-4 mr-1.5" /> CSV İndir
-          </Button>
-        </div>
+        <form className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input
+            type="text"
+            name="query"
+            defaultValue={query}
+            placeholder="Ürün adı ara..."
+            className="w-full h-10 pl-9 pr-4 bg-background border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+          />
+        </form>
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          className="h-10 rounded-xl shrink-0 font-semibold"
+          render={<a href="/api/admin/export?type=products" download />}
+        >
+          <Download className="w-4 h-4 mr-1.5" /> CSV
+        </Button>
       </AdminPageHeader>
 
-      <Card className="overflow-hidden border-border/60 shadow-sm">
-        <CardContent className="p-0">
-        <Table>
-          <TableHeader className="bg-muted/50 dark:bg-foreground/50">
-            <TableRow>
-              <TableHead className="w-[80px]">Görsel</TableHead>
-              <TableHead>Ürün Adı & Varyasyonlar</TableHead>
-              <TableHead>SKU</TableHead>
-              <TableHead>Fiyat</TableHead>
-              <TableHead>Stok</TableHead>
-              <TableHead className="text-right">İşlemler</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {error && (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="text-center py-12 text-destructive font-medium"
-                >
-                  Veriler yüklenirken hata oluştu.
-                </TableCell>
+      <Card className="overflow-hidden rounded-2xl border-border/60 shadow-sm">
+        <CardContent className="p-0 overflow-x-auto">
+          <Table>
+            <TableHeader className="bg-muted/40">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="w-[76px] pl-5">Görsel</TableHead>
+                <TableHead>Ürün Adı &amp; Varyasyonlar</TableHead>
+                <TableHead>SKU</TableHead>
+                <TableHead>Fiyat</TableHead>
+                <TableHead>Stok</TableHead>
+                <TableHead className="text-right pr-5">İşlemler</TableHead>
               </TableRow>
-            )}
-
-            {!error && (!products || products.length === 0) && (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="text-center py-16 text-muted-foreground"
-                >
-                  <div className="flex flex-col items-center justify-center">
-                    <PackageOpen className="w-12 h-12 text-muted-foreground/70 dark:text-muted-foreground mb-4" />
-                    <p className="text-lg font-medium text-foreground dark:text-zinc-100">
-                      Kayıtlı ürün bulunamadı
-                    </p>
-                    <p className="text-sm mt-1">
-                      {query
-                        ? "Arama kriterlerinize uyan ürün yok."
-                        : "Sisteme henüz hiç ürün eklenmemiş."}
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-
-            {products?.map((product) => {
-              const variations = product.features?.variations || product.features?.colors || [];
-              const mainImage = product.images?.[0] || "/placeholder.jpg"; // Varsayılan görsel eklenebilir
-
-              return (
-                <TableRow
-                  key={product.id}
-                  className="hover:bg-muted/50 dark:hover:bg-foreground/50 transition-colors"
-                >
-                  <TableCell>
-                    <div className="relative w-12 h-12 rounded-md overflow-hidden border border-border dark:border-border">
-                      {product.images?.[0] ? (
-                        <Image
-                          src={mainImage}
-                          alt={product.name}
-                          fill
-                          className="object-cover"
-                          sizes="48px"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-muted dark:bg-foreground/90 flex items-center justify-center">
-                          <PackageOpen className="w-5 h-5 text-muted-foreground" />
-                        </div>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-medium text-foreground dark:text-zinc-100">
-                      {product.name}
-                    </div>
-                    {variations.length > 0 && (
-                      <div className="flex items-center gap-1 mt-1">
-                        {variations.map((v: string) => (
-                          <span
-                            key={v}
-                            className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted dark:bg-foreground/90 text-muted-foreground dark:text-muted-foreground border border-border dark:border-border"
-                          >
-                            {v}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground font-mono text-sm">
-                    {product.sku}
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    ₺{product.price.toLocaleString("tr-TR")}
-                  </TableCell>
-                  <TableCell>
-                    <Badge 
-                      variant={product.stock > 10 ? "default" : product.stock > 0 ? "secondary" : "destructive"}
-                      className={product.stock > 10 ? "bg-green-500 hover:bg-green-600" : product.stock > 0 ? "bg-amber-500 hover:bg-amber-600 text-white" : ""}
-                    >
-                      {product.stock} adet
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                    <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="h-8 w-8" />}>
-                      <MoreHorizontal className="h-4 w-4" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem render={<Link href={`/admin/products/${product.id}`} className="cursor-pointer flex items-center" />}>
-                        <Edit className="w-4 h-4 mr-2" /> Düzenle
-                      </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <form action={deleteProduct}>
-                          <input type="hidden" name="id" value={product.id} />
-                          <button type="submit" className="w-full">
-                            <DropdownMenuItem className="text-destructive focus:bg-destructive/10 cursor-pointer">
-                              <Trash2 className="w-4 h-4 mr-2" /> Sil
-                            </DropdownMenuItem>
-                          </button>
-                        </form>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+            </TableHeader>
+            <TableBody>
+              {error && (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="text-center py-12 text-destructive font-medium"
+                  >
+                    Veriler yüklenirken hata oluştu.
                   </TableCell>
                 </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+              )}
+
+              {!error && (!products || products.length === 0) && (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="text-center py-16 text-muted-foreground"
+                  >
+                    <div className="flex flex-col items-center justify-center">
+                      <PackageOpen className="w-11 h-11 text-muted-foreground/60 mb-3" />
+                      <p className="text-base font-semibold text-foreground">
+                        Kayıtlı ürün bulunamadı
+                      </p>
+                      <p className="text-sm mt-1">
+                        {query
+                          ? "Arama kriterlerinize uyan ürün yok."
+                          : "Sisteme henüz hiç ürün eklenmemiş."}
+                      </p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {products?.map((product) => {
+                const variations =
+                  product.features?.variations || product.features?.colors || [];
+                const mainImage = product.images?.[0];
+
+                return (
+                  <TableRow
+                    key={product.id}
+                    className="hover:bg-muted/40 transition-colors"
+                  >
+                    <TableCell className="pl-5">
+                      <Link
+                        href={`/admin/products/${product.id}`}
+                        className="block relative w-12 h-12 rounded-xl overflow-hidden border border-border/70 bg-muted"
+                      >
+                        {mainImage ? (
+                          <Image
+                            src={mainImage}
+                            alt={product.name}
+                            fill
+                            className="object-cover"
+                            sizes="48px"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <PackageOpen className="w-5 h-5 text-muted-foreground" />
+                          </div>
+                        )}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Link
+                        href={`/admin/products/${product.id}`}
+                        className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
+                      >
+                        {product.name}
+                      </Link>
+                      {variations.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                          {variations.map((v: string) => (
+                            <span
+                              key={v}
+                              className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border/60"
+                            >
+                              {v}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground font-mono text-xs">
+                      {product.sku || "—"}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {product.discounted_price &&
+                      product.discounted_price < product.price ? (
+                        <div className="flex flex-col">
+                          <span className="font-bold text-foreground">
+                            ₺{Number(product.discounted_price).toLocaleString("tr-TR")}
+                          </span>
+                          <span className="text-xs text-muted-foreground line-through">
+                            ₺{Number(product.price).toLocaleString("tr-TR")}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="font-semibold text-foreground">
+                          ₺{Number(product.price).toLocaleString("tr-TR")}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={product.stock === 0 ? "destructive" : "outline"}
+                        className={
+                          product.stock > 10
+                            ? "font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                            : product.stock > 0
+                              ? "font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                              : "font-semibold"
+                        }
+                      >
+                        {product.stock === 0 ? "Tükendi" : `${product.stock} adet`}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right pr-5">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-lg"
+                            />
+                          }
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="rounded-xl">
+                          <DropdownMenuItem
+                            render={
+                              <Link
+                                href={`/admin/products/${product.id}`}
+                                className="cursor-pointer flex items-center"
+                              />
+                            }
+                          >
+                            <Edit className="w-4 h-4 mr-2" /> Düzenle
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <form action={deleteProduct}>
+                            <input type="hidden" name="id" value={product.id} />
+                            <button type="submit" className="w-full">
+                              <DropdownMenuItem className="text-destructive focus:bg-destructive/10 cursor-pointer">
+                                <Trash2 className="w-4 h-4 mr-2" /> Sil
+                              </DropdownMenuItem>
+                            </button>
+                          </form>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>
