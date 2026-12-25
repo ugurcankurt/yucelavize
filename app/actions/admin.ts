@@ -119,26 +119,28 @@ export async function updateOrderStatus(orderId: string, status: string) {
   }
 
   // Send Email
-  try {
-    await resend.emails.send({
-      from: "Yucel Avize <siparis@yucelavize.com>",
-      to: order.customer_email,
-      subject: `Sipariş Durumu Güncellendi (#${order.id.split("-")[0].toUpperCase()})`,
-      react: React.createElement(OrderStatusUpdateEmail, {
-        orderId: order.id,
-        customerName: order.customer_name,
-        status: order.status,
-        trackingNumber: order.tracking_number,
-        trackingUrl: order.tracking_url,
-        shippingCompany: order.shipping_company,
-        totalAmount: order.total_amount,
-        couponCode: order.coupon_code,
-        discountTotal: order.discount_total,
-        items: order.order_items,
-      }),
-    });
-  } catch (err) {
-    console.error("Status update email failed:", err);
+  if (order.customer_email) {
+    try {
+      await resend.emails.send({
+        from: "Yücel Avize <siparis@yucelavize.com>",
+        to: order.customer_email,
+        subject: `Sipariş Durumu Güncellendi (#${order.id.split("-")[0].toUpperCase()})`,
+        react: React.createElement(OrderStatusUpdateEmail, {
+          orderId: order.id,
+          customerName: order.customer_name,
+          status: order.status,
+          trackingNumber: order.tracking_number,
+          trackingUrl: order.tracking_url,
+          shippingCompany: order.shipping_company,
+          totalAmount: order.total_amount,
+          couponCode: order.coupon_code,
+          discountTotal: order.discount_total,
+          items: order.order_items,
+        }),
+      });
+    } catch (err) {
+      console.error("Status update email failed:", err);
+    }
   }
 
   revalidatePath("/admin/orders");
@@ -182,26 +184,28 @@ export async function updateOrderCargo(
   }
 
   // Send Email
-  try {
-    await resend.emails.send({
-      from: "Yucel Avize <siparis@yucelavize.com>",
-      to: order.customer_email,
-      subject: `Kargo Bilgileriniz Güncellendi (#${order.id.split("-")[0].toUpperCase()})`,
-      react: React.createElement(OrderStatusUpdateEmail, {
-        orderId: order.id,
-        customerName: order.customer_name,
-        status: order.status,
-        trackingNumber: order.tracking_number,
-        trackingUrl: order.tracking_url,
-        shippingCompany: order.shipping_company,
-        totalAmount: order.total_amount,
-        couponCode: order.coupon_code,
-        discountTotal: order.discount_total,
-        items: order.order_items,
-      }),
-    });
-  } catch (err) {
-    console.error("Cargo update email failed:", err);
+  if (order.customer_email) {
+    try {
+      await resend.emails.send({
+        from: "Yücel Avize <siparis@yucelavize.com>",
+        to: order.customer_email,
+        subject: `Kargo Bilgileriniz Güncellendi (#${order.id.split("-")[0].toUpperCase()})`,
+        react: React.createElement(OrderStatusUpdateEmail, {
+          orderId: order.id,
+          customerName: order.customer_name,
+          status: order.status,
+          trackingNumber: order.tracking_number,
+          trackingUrl: order.tracking_url,
+          shippingCompany: order.shipping_company,
+          totalAmount: order.total_amount,
+          couponCode: order.coupon_code,
+          discountTotal: order.discount_total,
+          items: order.order_items,
+        }),
+      });
+    } catch (err) {
+      console.error("Cargo update email failed:", err);
+    }
   }
 
   revalidatePath(`/admin/orders/${orderId}`);

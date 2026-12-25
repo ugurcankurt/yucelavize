@@ -70,27 +70,29 @@ export async function POST(request: Request) {
     const adminEmail = "siparis@yucelavize.com";
 
     // 1. Send to Customer
-    const customerEmailResult = await resend.emails.send({
-      from: `Yucel Avize <${fromEmail}>`,
-      to: order.customer_email,
-      subject: `Siparisiniz Alindi (#${order.id.split("-")[0].toUpperCase()})`,
-      react: React.createElement(OrderConfirmationEmail, {
-        orderId: order.id,
-        customerName: order.customer_name,
-        totalAmount: order.total_amount,
-        couponCode: order.coupon_code,
-        discountTotal: order.discount_total,
-        paymentMethod: order.payment_method,
-        banks: banks,
-        items: order.order_items || [],
-      }),
-    });
+    const customerEmailResult = order.customer_email
+      ? await resend.emails.send({
+          from: `Yücel Avize <${fromEmail}>`,
+          to: order.customer_email,
+          subject: `Siparişiniz Alındı (#${order.id.split("-")[0].toUpperCase()})`,
+          react: React.createElement(OrderConfirmationEmail, {
+            orderId: order.id,
+            customerName: order.customer_name,
+            totalAmount: order.total_amount,
+            couponCode: order.coupon_code,
+            discountTotal: order.discount_total,
+            paymentMethod: order.payment_method,
+            banks: banks,
+            items: order.order_items || [],
+          }),
+        })
+      : null;
 
     // 2. Send to Admin
     const adminEmailResult = await resend.emails.send({
-      from: `Yucel Avize Sistem <${fromEmail}>`,
+      from: `Yücel Avize Sistem <${fromEmail}>`,
       to: adminEmail,
-      subject: `Yeni Siparis: #${order.id.split("-")[0].toUpperCase()}`,
+      subject: `Yeni Sipariş: #${order.id.split("-")[0].toUpperCase()}`,
       react: React.createElement(AdminNewOrderEmail, {
         orderId: order.id,
         customerName: order.customer_name,

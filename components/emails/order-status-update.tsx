@@ -34,6 +34,14 @@ const statusMap: Record<string, string> = {
   cancelled: "İptal Edildi",
 };
 
+const statusColorMap: Record<string, string> = {
+  pending: "#d97706",
+  confirmed: "#0d9488",
+  shipped: "#0d9488",
+  delivered: "#059669",
+  cancelled: "#dc2626",
+};
+
 export const OrderStatusUpdateEmail = ({
   orderId,
   customerName,
@@ -55,7 +63,11 @@ export const OrderStatusUpdateEmail = ({
       <Heading style={sharedStyles.h2}>Sipariş Durumunuz Güncellendi</Heading>
       <Text style={sharedStyles.text}>Merhaba <strong>{customerName}</strong>,</Text>
       <Text style={sharedStyles.text}>
-        #{shortOrderId} numaralı siparişinizin durumu <strong style={{color: '#dc2626'}}>{readableStatus}</strong> olarak güncellendi.
+        #{shortOrderId} numaralı siparişinizin durumu{" "}
+        <strong style={{ color: statusColorMap[status] || "#0d9488" }}>
+          {readableStatus}
+        </strong>{" "}
+        olarak güncellendi.
       </Text>
 
       {(trackingNumber || shippingCompany) && (
@@ -152,7 +164,9 @@ export const OrderStatusUpdateEmail = ({
                   <span style={sharedStyles.valueDiscount}>-₺{discountTotal.toLocaleString("tr-TR")}</span>
                 </Text>
                 <Text style={sharedStyles.textRow}>
-                  <span style={sharedStyles.label}>İade Edilen Tutar:</span> 
+                  <span style={sharedStyles.label}>
+                    {status === "cancelled" ? "İade Edilen Tutar:" : "Genel Toplam:"}
+                  </span>{" "}
                   <span style={sharedStyles.valueTotalStorefront}>₺{totalAmount.toLocaleString("tr-TR")}</span>
                 </Text>
               </>
@@ -182,6 +196,7 @@ export const OrderStatusUpdateEmail = ({
 
       <Hr style={sharedStyles.hr} />
       <Text style={sharedStyles.footer}>
+        Sorularınız için WhatsApp destek hattımız: <strong>+90 543 154 34 57</strong><br />
         Bizi tercih ettiğiniz için teşekkür ederiz.<br />
         <strong>Yücel Avize Ekibi</strong>
       </Text>

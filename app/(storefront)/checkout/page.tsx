@@ -454,9 +454,12 @@ export default function CheckoutPage() {
                       </Button>
                     )}
                   </div>
-                  {bank.accountHolder && (
+                  {(bank.accountName || bank.accountHolder) && (
                     <p className="text-xs text-muted-foreground">
-                      Alıcı: <span className="font-semibold text-foreground">{bank.accountHolder}</span>
+                      Alıcı:{" "}
+                      <span className="font-semibold text-foreground">
+                        {bank.accountName || bank.accountHolder}
+                      </span>
                     </p>
                   )}
                   {bank.iban && (

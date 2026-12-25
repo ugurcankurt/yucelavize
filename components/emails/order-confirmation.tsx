@@ -1,4 +1,4 @@
-import { Heading, Hr, Section, Text, Img } from "react-email";
+import { Heading, Hr, Link, Section, Text, Img } from "react-email";
 import * as React from "react";
 import { BaseEmailLayout } from "./base-email-layout";
 import { sharedStyles } from "./shared-styles";
@@ -133,7 +133,7 @@ export const OrderConfirmationEmail = ({
                 <strong>Banka Adı:</strong> {bank.bankName || "Banka bilgisi yok"}
               </Text>
               <Text style={{ margin: "0 0 8px 0", fontSize: "14px" }}>
-                <strong>Alıcı Adı / Şirket Ünvanı:</strong> {bank.accountName || "Alıcı bilgisi yok"}
+                <strong>Alıcı Adı / Şirket Ünvanı:</strong> {bank.accountName || bank.accountHolder || "Alıcı bilgisi yok"}
               </Text>
               <Text style={{ margin: "0", fontSize: "16px", letterSpacing: "1px", fontWeight: "bold", fontFamily: "monospace" }}>
                 <strong>IBAN:</strong> {bank.iban || "IBAN bilgisi yok"}
@@ -144,11 +144,18 @@ export const OrderConfirmationEmail = ({
       )}
       
       <Text style={sharedStyles.text}>
-        Siparişinizin durumunu web sitemiz üzerinden hesabınıza giriş yaparak takip edebilirsiniz.
+        Siparişinizin durumunu web sitemiz üzerinden hesabınıza giriş yaparak veya sipariş takip sayfamızdan kolayca sorgulayabilirsiniz.
       </Text>
+
+      <Section style={{ textAlign: "center", marginTop: "24px", marginBottom: "24px" }}>
+        <Link href="https://www.yucelavize.com/siparis-takip" style={sharedStyles.button}>
+          Siparişimi Takip Et
+        </Link>
+      </Section>
       
       <Hr style={sharedStyles.hr} />
       <Text style={sharedStyles.footer}>
+        Havale dekontu veya sorularınız için WhatsApp destek: <strong>+90 543 154 34 57</strong><br />
         Bizi tercih ettiğiniz için teşekkür ederiz.<br />
         <strong>Yücel Avize Ekibi</strong>
       </Text>

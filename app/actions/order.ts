@@ -419,15 +419,35 @@ export async function cancelMyOrder(orderId: string) {
     }
   }
 
-  // Notify admin
+  // Notify admin and customer
   const shortOrderId = orderId.split("-")[0].toUpperCase();
+  const customerTargetEmail = order.customer_email || user.email;
   try {
-    await resend.emails.send({
-      from: "Yücel Avize Sistem <siparis@yucelavize.com>",
-      to: ["siparis@yucelavize.com"],
-      subject: `Müşteri Sipariş İptali: #${shortOrderId}`,
-      text: `Müşteri #${shortOrderId} numaralı siparişini hesabı üzerinden iptal etti.\n\nMüşteri: ${order.customer_name} (${order.customer_email})\nTutar: ₺${Number(order.total_amount).toLocaleString("tr-TR")}`,
-    });
+    await Promise.allSettled([
+      resend.emails.send({
+        from: "Yücel Avize Sistem <siparis@yucelavize.com>",
+        to: ["siparis@yucelavize.com"],
+        subject: `Müşteri Sipariş İptali: #${shortOrderId}`,
+        text: `Müşteri #${shortOrderId} numaralı siparişini hesabı üzerinden iptal etti.\n\nMüşteri: ${order.customer_name} (${customerTargetEmail || "-"})\nTutar: ₺${Number(order.total_amount).toLocaleString("tr-TR")}`,
+      }),
+      ...(customerTargetEmail
+        ? [
+            resend.emails.send({
+              from: "Yücel Avize <siparis@yucelavize.com>",
+              to: [customerTargetEmail],
+              subject: `Siparişiniz İptal Edildi (#${shortOrderId})`,
+              text: [
+                `Merhaba ${order.customer_name},`,
+                ``,
+                `#${shortOrderId} numaralı (₺${Number(order.total_amount).toLocaleString("tr-TR")}) siparişiniz talebiniz üzerine iptal edilmiştir.`,
+                `Eğer bu sipariş için Havale/EFT gönderdiyseniz, iade işlemi için WhatsApp destek hattımızdan (+90 543 154 34 57) bizimle iletişime geçebilirsiniz.`,
+                ``,
+                `Yücel Avize`,
+              ].join("\n"),
+            }),
+          ]
+        : []),
+    ]);
   } catch (err) {
     console.error("Cancel notification email failed:", err);
   }
