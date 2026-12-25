@@ -38,10 +38,10 @@ export function WhatsAppOrderButton({ productName, productUrl, disabled }: Whats
     <Button 
       onClick={handleWhatsAppClick}
       disabled={disabled}
-      className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-bold text-lg h-14 flex items-center justify-center gap-2 rounded-xl transition-all shadow-md hover:shadow-lg mt-2"
+      className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-bold text-sm sm:text-base min-h-13 sm:min-h-14 h-auto py-3 px-4 flex items-center justify-center gap-2 rounded-xl transition-all shadow-md hover:shadow-lg mt-1 whitespace-normal text-center leading-snug"
     >
-      <MessageCircle className="w-6 h-6" />
-      WhatsApp&apos;tan Sor veya Sipariş Ver
+      <MessageCircle className="w-5 h-5 shrink-0" />
+      <span>WhatsApp&apos;tan Sor veya Sipariş Ver</span>
     </Button>
   );
 }

@@ -82,7 +82,9 @@ export function AddToCartButton({
       onClick={handleAddToCart}
       disabled={disabled}
       className={cn(
-        iconOnly ? "w-12 h-12 rounded-full" : "h-14 text-lg w-full",
+        iconOnly
+          ? "w-12 h-12 rounded-full"
+          : "min-h-13 sm:min-h-14 h-auto py-3 px-4 text-base sm:text-lg w-full rounded-xl whitespace-normal text-center",
         "transition-all",
         isAdded 
           ? "bg-success text-success-foreground hover:bg-success/90" 
