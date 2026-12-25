@@ -13,6 +13,7 @@ import {
   Plus,
   SearchCheck,
   CheckCircle2,
+  FileSpreadsheet,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
@@ -54,6 +55,7 @@ export default async function AdminDashboard() {
     { count: customersCount },
     { count: pendingReviewsCount },
     { data: orders },
+    { data: customOrders },
     { data: recentOrders },
     { data: lowStockProducts },
   ] = await Promise.all([
@@ -65,6 +67,9 @@ export default async function AdminDashboard() {
       .select("*", { count: "exact", head: true })
       .eq("status", "pending"),
     supabase.from("orders").select("total_amount, status"),
+    supabase
+      .from("custom_orders")
+      .select("total_amount, deposit_amount, required_deposit_amount, status"),
     supabase
       .from("orders")
       .select("id, customer_name, total_amount, status, created_at")
@@ -80,16 +85,44 @@ export default async function AdminDashboard() {
 
   const activeOrders = (orders || []).filter((o) => o.status !== "cancelled");
   const pendingOrders = activeOrders.filter((o) => o.status === "pending");
-  const totalRevenue = activeOrders
+  const webConfirmedRevenue = activeOrders
     .filter((o) => o.status !== "pending")
     .reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
-  const pendingRevenue = pendingOrders.reduce(
+  const webPendingRevenue = pendingOrders.reduce(
     (sum, order) => sum + Number(order.total_amount || 0),
     0
   );
 
+  const safeCustomOrders = customOrders || [];
+  const activeCustomOrders = safeCustomOrders.filter((o) => o.status !== "cancelled");
+  const customCollectedRevenue = activeCustomOrders.reduce((sum, o) => {
+    const collected =
+      o.status === "delivered"
+        ? Number(o.total_amount || 0)
+        : Number(o.deposit_amount || 0);
+    return sum + collected;
+  }, 0);
+  const customRemainingRevenue = activeCustomOrders.reduce((sum, o) => {
+    if (o.status === "delivered") return sum;
+    return (
+      sum +
+      Math.max(0, Number(o.total_amount || 0) - Number(o.deposit_amount || 0))
+    );
+  }, 0);
+  const depositPendingCustomOrders = activeCustomOrders.filter(
+    (o) =>
+      o.status === "deposit_pending" ||
+      Number(o.required_deposit_amount || 0) > Number(o.deposit_amount || 0)
+  );
+
+  const totalRevenue = webConfirmedRevenue + customCollectedRevenue;
+  const pendingRevenue = webPendingRevenue + customRemainingRevenue;
+  const combinedOrdersCount = (ordersCount || 0) + safeCustomOrders.length;
+
   const hasAlerts =
-    pendingOrders.length > 0 || (pendingReviewsCount && pendingReviewsCount > 0);
+    pendingOrders.length > 0 ||
+    depositPendingCustomOrders.length > 0 ||
+    Boolean(pendingReviewsCount && pendingReviewsCount > 0);
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -104,6 +137,15 @@ export default async function AdminDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            className="rounded-xl h-10 px-4 font-semibold"
+            render={<Link href="/admin/custom-orders/new" />}
+          >
+            <FileSpreadsheet className="w-4 h-4 mr-1.5" /> Özel Sipariş
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -126,7 +168,7 @@ export default async function AdminDashboard() {
 
       {/* Actionable Pending Alerts */}
       {hasAlerts && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {pendingOrders.length > 0 && (
             <Link
               href="/admin/orders"
@@ -138,14 +180,36 @@ export default async function AdminDashboard() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-foreground">
-                    {pendingOrders.length} sipariş ödeme onayı bekliyor
+                    {pendingOrders.length} web siparişi ödeme bekliyor
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
-                    Bekleyen tutar: ₺{pendingRevenue.toLocaleString("tr-TR")}
+                    Bekleyen: ₺{webPendingRevenue.toLocaleString("tr-TR")}
                   </p>
                 </div>
               </div>
               <ArrowRight className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
+            </Link>
+          )}
+
+          {depositPendingCustomOrders.length > 0 && (
+            <Link
+              href="/admin/custom-orders"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/15 transition-colors"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-sky-500/20 flex items-center justify-center shrink-0">
+                  <FileSpreadsheet className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-foreground">
+                    {depositPendingCustomOrders.length} özel siparişte kapora bekliyor
+                  </p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    Özel sipariş formlarını inceleyin
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
             </Link>
           )}
 
@@ -208,10 +272,10 @@ export default async function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-foreground">
-                {ordersCount || 0}
+                {combinedOrdersCount}
               </div>
               <p className="text-xs text-muted-foreground mt-1.5">
-                {pendingOrders.length} ödeme bekleyen
+                {ordersCount || 0} web · {safeCustomOrders.length} özel sipariş
               </p>
             </CardContent>
           </Card>

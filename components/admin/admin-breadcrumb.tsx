@@ -15,6 +15,7 @@ import {
 const SEGMENT_LABELS: Record<string, string> = {
   admin: "Yönetim Paneli",
   orders: "Siparişler",
+  "custom-orders": "Özel Siparişler",
   products: "Ürünler",
   categories: "Kategoriler",
   collections: "Koleksiyonlar",

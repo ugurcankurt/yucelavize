@@ -17,6 +17,7 @@ import {
   GalleryHorizontalEnd,
   LayoutTemplate,
   ExternalLink,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   Sidebar,
@@ -40,6 +41,7 @@ const navGroups = [
     items: [
       { title: "Genel Bakış", url: "/admin", icon: LayoutDashboard, exact: true },
       { title: "Siparişler", url: "/admin/orders", icon: ShoppingCart },
+      { title: "Özel Siparişler", url: "/admin/custom-orders", icon: FileSpreadsheet },
       { title: "Müşteriler", url: "/admin/customers", icon: Users },
       { title: "Yorumlar", url: "/admin/reviews", icon: MessageSquare },
     ],
