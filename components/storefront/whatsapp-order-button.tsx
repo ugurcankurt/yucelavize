@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { MessageCircle } from "lucide-react";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { trackGAEvent } from "@/lib/google-analytics";
+import { appendRefToWhatsAppMessage } from "@/lib/ad-attribution";
 
 interface WhatsAppOrderButtonProps {
   productName: string;
@@ -36,7 +37,8 @@ export function WhatsAppOrderButton({
     const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "905431543457";
 
     // We send a specific trigger phrase so the WhatsApp bot (Webhook) can catch it and send the Flow
-    const message = `Merhaba, "${displayName}" ürünü için hızlı sipariş oluşturmak istiyorum. (Sipariş başlat)`;
+    const baseMessage = `Merhaba, "${displayName}" ürünü için hızlı sipariş oluşturmak istiyorum. (Sipariş başlat)`;
+    const message = appendRefToWhatsAppMessage(baseMessage);
 
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, "_blank");

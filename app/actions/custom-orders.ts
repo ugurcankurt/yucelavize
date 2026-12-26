@@ -48,6 +48,13 @@ export interface CustomOrderRecord {
     | "cancelled";
   notes: string | null;
   email_sent_at: string | null;
+  ad_ref_code: string | null;
+  gclid: string | null;
+  gbraid: string | null;
+  wbraid: string | null;
+  utm_source: string | null;
+  utm_campaign: string | null;
+  google_ads_exported_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -70,6 +77,8 @@ export interface CustomOrderInput {
   payment_method?: string;
   status: CustomOrderRecord["status"];
   notes?: string;
+  ad_ref_code?: string;
+  gclid?: string;
   sendEmail?: boolean;
 }
 
@@ -94,6 +103,47 @@ async function requireAdmin() {
   }
 
   return { supabase, user, error: null };
+}
+
+function extractRefCode(raw?: string | null): string | null {
+  if (!raw) return null;
+  const match = raw.toUpperCase().match(/YA-[A-Z0-9]{4,8}/);
+  return match ? match[0] : raw.trim().toUpperCase() || null;
+}
+
+async function resolveAdAttribution(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  rawRefCode?: string,
+  rawGclid?: string
+) {
+  const refCode = extractRefCode(rawRefCode);
+  const manualGclid = rawGclid?.trim() || null;
+
+  if (!refCode) {
+    return {
+      ad_ref_code: null,
+      gclid: manualGclid,
+      gbraid: null,
+      wbraid: null,
+      utm_source: null,
+      utm_campaign: null,
+    };
+  }
+
+  const { data: session } = await supabase
+    .from("ad_click_sessions")
+    .select("gclid, gbraid, wbraid, utm_source, utm_campaign")
+    .eq("ref_code", refCode)
+    .maybeSingle();
+
+  return {
+    ad_ref_code: refCode,
+    gclid: manualGclid || (session?.gclid as string | null) || null,
+    gbraid: (session?.gbraid as string | null) || null,
+    wbraid: (session?.wbraid as string | null) || null,
+    utm_source: (session?.utm_source as string | null) || null,
+    utm_campaign: (session?.utm_campaign as string | null) || null,
+  };
 }
 
 function generateCustomOrderCode() {
@@ -245,6 +295,12 @@ export async function createCustomOrder(input: CustomOrderInput) {
       ? cleanItems[0].title
       : `${cleanItems[0].title} (+${cleanItems.length - 1} kalem)`;
 
+  const attribution = await resolveAdAttribution(
+    supabase,
+    input.ad_ref_code,
+    input.gclid
+  );
+
   const { data: created, error } = await supabase
     .from("custom_orders")
     .insert({
@@ -270,6 +326,12 @@ export async function createCustomOrder(input: CustomOrderInput) {
       payment_method: input.payment_method?.trim() || "Havale / EFT",
       status: input.status || "in_production",
       notes: input.notes?.trim() || null,
+      ad_ref_code: attribution.ad_ref_code,
+      gclid: attribution.gclid,
+      gbraid: attribution.gbraid,
+      wbraid: attribution.wbraid,
+      utm_source: attribution.utm_source,
+      utm_campaign: attribution.utm_campaign,
       created_by: user.id,
     })
     .select("*")
@@ -339,6 +401,12 @@ export async function updateCustomOrder(id: string, input: CustomOrderInput) {
       ? cleanItems[0].title
       : `${cleanItems[0].title} (+${cleanItems.length - 1} kalem)`;
 
+  const attribution = await resolveAdAttribution(
+    supabase,
+    input.ad_ref_code,
+    input.gclid
+  );
+
   const { data: updated, error } = await supabase
     .from("custom_orders")
     .update({
@@ -363,6 +431,12 @@ export async function updateCustomOrder(id: string, input: CustomOrderInput) {
       payment_method: input.payment_method?.trim() || "Havale / EFT",
       status: input.status,
       notes: input.notes?.trim() || null,
+      ad_ref_code: attribution.ad_ref_code,
+      gclid: attribution.gclid,
+      gbraid: attribution.gbraid,
+      wbraid: attribution.wbraid,
+      utm_source: attribution.utm_source,
+      utm_campaign: attribution.utm_campaign,
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)

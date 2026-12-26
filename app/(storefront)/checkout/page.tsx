@@ -16,6 +16,7 @@ import { PageHero } from "@/components/storefront/page-hero";
 import { getCities, getDistricts } from "@/lib/data/turkey";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { trackGAEvent, trackPurchaseConversion } from "@/lib/google-analytics";
+import { getStoredAdAttribution } from "@/lib/ad-attribution";
 
 export default function CheckoutPage() {
   const cart = useCart();
@@ -353,6 +354,7 @@ export default function CheckoutPage() {
     }
 
     // 5. Create Order securely on the server (authoritative pricing, stock & coupon validation)
+    const adAttribution = getStoredAdAttribution();
     const result = await createOrder({
       items: cart.items.map((item) => ({
         productId: item.product.id,
@@ -374,6 +376,9 @@ export default function CheckoutPage() {
       },
       acceptedLegal,
       sendWelcomeEmail: newlyCreatedAccount,
+      gclid: adAttribution?.gclid || null,
+      gbraid: adAttribution?.gbraid || null,
+      wbraid: adAttribution?.wbraid || null,
     });
 
     if (result.error || !result.success) {

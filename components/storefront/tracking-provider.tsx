@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { trackGAEvent } from "@/lib/google-analytics";
+import {
+  captureAndPersistAdAttribution,
+  decorateWhatsAppHref,
+} from "@/lib/ad-attribution";
 
 export function TrackingProvider() {
   const pathname = usePathname();
@@ -38,20 +42,35 @@ export function TrackingProvider() {
     }
   }, [consentGranted]);
 
+  // Capture Google Ads / UTM attribution on mount, navigation, and consent grant
+  useEffect(() => {
+    captureAndPersistAdAttribution();
+  }, [pathname, consentGranted]);
+
   // Delegated click listener for tel:, wa.me, and mailto: contact links across storefront
   useEffect(() => {
     const handleContactLinkClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!anchor || anchor.dataset.trackedLink === "true") return;
+      if (!anchor) return;
 
       const href = anchor.getAttribute("href") || "";
+      const isWhatsApp =
+        href.includes("wa.me/") || href.includes("api.whatsapp.com/");
+
+      // Automatically attach [Ref: YA-XXXX] to WhatsApp links for ad visitors
+      if (isWhatsApp) {
+        const decorated = decorateWhatsAppHref(anchor.href);
+        if (decorated !== anchor.href) {
+          anchor.href = decorated;
+        }
+      }
+
+      if (anchor.dataset.trackedLink === "true") return;
+
       if (href.startsWith("tel:")) {
         trackGAEvent("phone_click", { link_location: pathname || "/" });
-      } else if (
-        href.includes("wa.me/") ||
-        href.includes("api.whatsapp.com/")
-      ) {
+      } else if (isWhatsApp) {
         trackGAEvent("whatsapp_click", { link_location: pathname || "/" });
       } else if (href.startsWith("mailto:")) {
         trackGAEvent("email_click", { link_location: pathname || "/" });

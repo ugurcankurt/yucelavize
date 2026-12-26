@@ -19,6 +19,7 @@ import {
   Mail,
   Search,
   Pencil,
+  Download,
 } from "lucide-react";
 import { CustomOrderRecord } from "@/app/actions/custom-orders";
 
@@ -95,6 +96,12 @@ export default async function AdminCustomOrdersPage({
   const inProductionCount = activeOrders.filter(
     (o) => o.status === "in_production" || o.status === "deposit_pending"
   ).length;
+  const googleAdsReadyCount = activeOrders.filter(
+    (o) =>
+      Boolean(o.gclid) &&
+      o.status !== "draft" &&
+      (o.status !== "deposit_pending" || Number(o.deposit_amount || 0) > 0)
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -104,16 +111,31 @@ export default async function AdminCustomOrdersPage({
         count={orders.length}
         action={{ href: "/admin/custom-orders/new", label: "Yeni Sipariş Formu" }}
       >
-        <form className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            name="query"
-            defaultValue={query}
-            placeholder="Form kodu, müşteri, ürün..."
-            className="w-full h-10 pl-9 pr-4 bg-background border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-          />
-        </form>
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <a
+            href="/api/admin/export?type=google-ads-offline"
+            className="inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground transition-colors shrink-0"
+            title="GCLID eşleşen onaylı özel siparişleri Google Ads çevrimdışı dönüşüm CSV formatında indir"
+          >
+            <Download className="w-3.5 h-3.5 text-primary" />
+            <span>Google Ads CSV</span>
+            {googleAdsReadyCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-bold">
+                {googleAdsReadyCount}
+              </span>
+            )}
+          </a>
+          <form className="relative flex-1 sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              name="query"
+              defaultValue={query}
+              placeholder="Form kodu, müşteri, ürün..."
+              className="w-full h-10 pl-9 pr-4 bg-background border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+            />
+          </form>
+        </div>
       </AdminPageHeader>
 
       {/* Summary KPI Row */}
@@ -238,9 +260,14 @@ export default async function AdminCustomOrdersPage({
                       >
                         {order.order_code}
                       </Link>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground block">
                         {SOURCE_LABELS[order.source] || order.source}
                       </span>
+                      {(order.gclid || order.ad_ref_code) && (
+                        <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold">
+                          Ads{order.ad_ref_code ? `: ${order.ad_ref_code}` : " ✓"}
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell>
                       <p className="font-semibold text-sm text-foreground">

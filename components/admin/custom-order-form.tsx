@@ -106,6 +106,8 @@ export function CustomOrderForm({ initialData }: CustomOrderFormProps) {
     initialData?.delivery_address || ""
   );
   const [billingInfo, setBillingInfo] = useState(initialData?.billing_info || "");
+  const [adRefCode, setAdRefCode] = useState(initialData?.ad_ref_code || "");
+  const [gclid, setGclid] = useState(initialData?.gclid || "");
 
   const [items, setItems] = useState<EditableItem[]>(() =>
     hydrateInitialItems(initialData)
@@ -209,6 +211,8 @@ export function CustomOrderForm({ initialData }: CustomOrderFormProps) {
       payment_method: paymentMethod,
       status,
       notes,
+      ad_ref_code: adRefCode,
+      gclid,
       sendEmail,
     };
 
@@ -366,6 +370,42 @@ export function CustomOrderForm({ initialData }: CustomOrderFormProps) {
               placeholder="Örn: ABC Mimarlık Ltd. Şti. — Kadıköy VD / 1234567890"
               className="h-11 rounded-xl"
             />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border/40">
+            <div className="space-y-1.5">
+              <Label htmlFor="adRefCode">
+                Google Ads Ref Kodu (WhatsApp mesajında varsa)
+              </Label>
+              <Input
+                id="adRefCode"
+                value={adRefCode}
+                onChange={(e) => setAdRefCode(e.target.value)}
+                placeholder="Örn: YA-7K4M"
+                className="h-11 rounded-xl font-mono uppercase"
+              />
+              <p className="text-[11px] text-muted-foreground">
+                Reklamdan gelen WhatsApp mesajının sonundaki <code className="font-mono">[Ref: YA-XXXX]</code> kodunu yazın; GCLID otomatik eşleşir.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="gclid">
+                Eşleşen GCLID (Otomatik veya Manuel)
+              </Label>
+              <Input
+                id="gclid"
+                value={gclid}
+                onChange={(e) => setGclid(e.target.value)}
+                placeholder="Ref kodu girildiğinde otomatik dolar"
+                className="h-11 rounded-xl font-mono text-xs"
+              />
+              {initialData?.gclid && (
+                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                  ✓ Google Ads tıklaması eşleşti
+                  {initialData.utm_campaign ? ` · Kampanya: ${initialData.utm_campaign}` : ""}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 

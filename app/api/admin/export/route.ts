@@ -6,6 +6,19 @@ function csvCell(value: unknown): string {
   return `"${str.replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
 }
 
+function formatIstanbulTimestamp(isoDate: string): string {
+  const date = new Date(isoDate);
+  // Europe/Istanbul is permanently UTC+3 (no DST since 2016)
+  const trDate = new Date(date.getTime() + 3 * 60 * 60 * 1000);
+  const yyyy = trDate.getUTCFullYear();
+  const mm = String(trDate.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(trDate.getUTCDate()).padStart(2, "0");
+  const hh = String(trDate.getUTCHours()).padStart(2, "0");
+  const mi = String(trDate.getUTCMinutes()).padStart(2, "0");
+  const ss = String(trDate.getUTCSeconds()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+}
+
 export async function GET(request: Request) {
   const supabase = await createClient();
   const {
@@ -133,8 +146,110 @@ export async function GET(request: Request) {
     });
   }
 
+  if (type === "google-ads-offline") {
+    const conversionName =
+      searchParams.get("conversion_name")?.trim() || "WhatsApp Özel Sipariş";
+    const ninetyDaysAgo = new Date(
+      Date.now() - 90 * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    const { data: customOrders, error } = await supabase
+      .from("custom_orders")
+      .select(
+        "id, order_code, gclid, total_amount, deposit_amount, status, created_at"
+      )
+      .not("gclid", "is", null)
+      .neq("status", "cancelled")
+      .neq("status", "draft")
+      .gte("created_at", ninetyDaysAgo)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      return NextResponse.json({ error: "Export failed" }, { status: 500 });
+    }
+
+    // Only include confirmed / deposit-paid orders (skip deposit_pending with 0 deposit)
+    const eligibleOrders = (customOrders || []).filter(
+      (o: any) =>
+        Boolean(o.gclid?.trim()) &&
+        (o.status !== "deposit_pending" || Number(o.deposit_amount || 0) > 0)
+    );
+
+    if (eligibleOrders.length > 0) {
+      const exportedIds = eligibleOrders.map((o: any) => o.id);
+      await supabase
+        .from("custom_orders")
+        .update({ google_ads_exported_at: new Date().toISOString() })
+        .in("id", exportedIds);
+    }
+
+    const lines = [
+      "Parameters:TimeZone=+0300",
+      "Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency,Order ID",
+      ...eligibleOrders.map((o: any) =>
+        [
+          csvCell(o.gclid.trim()),
+          csvCell(conversionName),
+          csvCell(formatIstanbulTimestamp(o.created_at)),
+          Number(o.total_amount || 0).toFixed(2),
+          "TRY",
+          csvCell(o.order_code),
+        ].join(",")
+      ),
+    ];
+
+    return new NextResponse(lines.join("\n"), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="google-ads-whatsapp-offline-conversions.csv"`,
+      },
+    });
+  }
+
+  if (type === "google-ads-retractions") {
+    const conversionName =
+      searchParams.get("conversion_name")?.trim() || "Satın alma işlemi";
+    const fiftyFourDaysAgo = new Date(
+      Date.now() - 54 * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    const { data: cancelledOrders, error } = await supabase
+      .from("orders")
+      .select("id, updated_at, created_at")
+      .eq("status", "cancelled")
+      .gte("created_at", fiftyFourDaysAgo)
+      .order("updated_at", { ascending: false });
+
+    if (error) {
+      return NextResponse.json({ error: "Export failed" }, { status: 500 });
+    }
+
+    const lines = [
+      "Parameters:TimeZone=+0300",
+      "Order ID,Conversion Name,Adjustment Time,Adjustment Type",
+      ...(cancelledOrders || []).map((o: any) =>
+        [
+          csvCell(o.id),
+          csvCell(conversionName),
+          csvCell(formatIstanbulTimestamp(o.updated_at || o.created_at)),
+          "RETRACT",
+        ].join(",")
+      ),
+    ];
+
+    return new NextResponse(lines.join("\n"), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="google-ads-order-retractions.csv"`,
+      },
+    });
+  }
+
   return NextResponse.json(
-    { error: "Invalid export type. Use ?type=products or ?type=orders" },
+    {
+      error:
+        "Invalid export type. Use ?type=products, orders, google-ads-offline, or google-ads-retractions",
+    },
     { status: 400 }
   );
 }

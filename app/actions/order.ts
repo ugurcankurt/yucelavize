@@ -33,6 +33,9 @@ export interface CreateOrderInput {
   invoiceInfo?: InvoiceInfoInput;
   acceptedLegal: boolean;
   sendWelcomeEmail?: boolean;
+  gclid?: string | null;
+  gbraid?: string | null;
+  wbraid?: string | null;
 }
 
 export async function createOrder(input: CreateOrderInput) {
@@ -272,6 +275,9 @@ export async function createOrder(input: CreateOrderInput) {
     coupon_code: appliedCouponCode,
     discount_total: discountTotal,
     status: "pending",
+    gclid: input.gclid?.trim() || null,
+    gbraid: input.gbraid?.trim() || null,
+    wbraid: input.wbraid?.trim() || null,
   });
 
   if (orderError) {
