@@ -88,8 +88,8 @@ export default async function sitemap(props: {
     const blogUrls = (blogs || []).map((blog) => ({
       url: `${BASE_URL}/blog/${blog.slug}`,
       lastModified: new Date(blog.updated_at || Date.now()),
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
       ...(blog.cover_image_url ? { images: [blog.cover_image_url] } : {})
     }));
 

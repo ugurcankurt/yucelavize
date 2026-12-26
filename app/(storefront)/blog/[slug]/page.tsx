@@ -76,13 +76,35 @@ function injectHeadingAnchorsAndExtractToc(html: string) {
   return { processedHtml, toc };
 }
 
-function estimateReadingMinutes(html: string | null | undefined): number {
-  const words = (html || "")
+function countWords(html: string | null | undefined): number {
+  return (html || "")
     .replace(/<[^>]*>?/gm, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200));
+}
+
+function estimateReadingMinutes(html: string | null | undefined): number {
+  return Math.max(1, Math.ceil(countWords(html) / 200));
+}
+
+function extractFaqItems(html: string): { question: string; answer: string }[] {
+  const faqSectionMatch = (html || "").match(
+    /<h2[^>]*>[^<]*Sıkça Sorulan Sorular[^<]*<\/h2>([\s\S]*?)(?=<h2\b|$)/i
+  );
+  if (!faqSectionMatch) return [];
+
+  const items: { question: string; answer: string }[] = [];
+  const qaRegex = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = qaRegex.exec(faqSectionMatch[1])) !== null) {
+    const question = match[1].replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim();
+    const answer = match[2].replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim();
+    if (question && answer) {
+      items.push({ question, answer });
+    }
+  }
+  return items;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -161,8 +183,10 @@ export default async function BlogPostPage({ params }: Props) {
     ]);
 
   const canonicalUrl = `https://www.yucelavize.com/blog/${post.slug}`;
+  const wordCount = countWords(post.content);
   const readMinutes = estimateReadingMinutes(post.content);
   const { processedHtml, toc } = injectHeadingAnchorsAndExtractToc(post.content);
+  const faqItems = extractFaqItems(post.content);
   const category = Array.isArray(post.category)
     ? post.category[0]
     : post.category;
@@ -172,6 +196,9 @@ export default async function BlogPostPage({ params }: Props) {
     "@type": "BlogPosting",
     headline: post.seo_title || post.title,
     description: post.seo_description || post.excerpt || "",
+    inLanguage: "tr-TR",
+    wordCount,
+    ...(category?.name ? { articleSection: category.name } : {}),
     image: post.cover_image_url ? [post.cover_image_url] : [],
     datePublished: post.published_at,
     dateModified: post.updated_at || post.published_at,
@@ -194,6 +221,22 @@ export default async function BlogPostPage({ params }: Props) {
     },
   };
 
+  const faqJsonLd =
+    faqItems.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqItems.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <div className="w-full bg-background font-sans min-h-screen pb-16">
       <script
@@ -202,10 +245,26 @@ export default async function BlogPostPage({ params }: Props) {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <BreadcrumbJsonLd
         items={[
           { name: "Ana Sayfa", url: "https://www.yucelavize.com" },
           { name: "Blog", url: "https://www.yucelavize.com/blog" },
+          ...(category?.name
+            ? [
+                {
+                  name: category.name,
+                  url: `https://www.yucelavize.com/blog?category=${category.slug}`,
+                },
+              ]
+            : []),
           { name: post.title, url: canonicalUrl },
         ]}
       />
@@ -261,7 +320,7 @@ export default async function BlogPostPage({ params }: Props) {
           {/* Article Body */}
           <article className="lg:col-span-8 bg-card border border-border rounded-3xl p-6 sm:p-10 shadow-sm">
             <div
-              className="prose prose-base sm:prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:font-semibold prose-a:no-underline hover:prose-a:underline prose-img:rounded-2xl prose-img:shadow-sm prose-blockquote:border-primary prose-blockquote:bg-muted/40 prose-blockquote:py-1 prose-blockquote:px-5 prose-blockquote:rounded-r-2xl"
+              className="prose prose-base sm:prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:font-semibold prose-a:no-underline hover:prose-a:underline prose-img:rounded-2xl prose-img:shadow-sm prose-blockquote:border-primary prose-blockquote:bg-muted/40 prose-blockquote:py-1 prose-blockquote:px-5 prose-blockquote:rounded-r-2xl prose-table:text-sm prose-th:bg-muted/60 prose-th:px-3 prose-th:py-2.5 prose-th:text-left prose-td:px-3 prose-td:py-2.5 prose-tr:border-border"
               dangerouslySetInnerHTML={{ __html: processedHtml }}
             />
           </article>
@@ -311,14 +370,32 @@ export default async function BlogPostPage({ params }: Props) {
                   2027 Avize Koleksiyonunu Keşfedin
                 </p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Tüm Türkiye&apos;ye ücretsiz kargo avantajıyla modern ve lüks avize modellerimizi inceleyin.
+                  Tüm Türkiye&apos;ye ücretsiz kargo avantajıyla modern, lüks ve proje avize modellerimizi inceleyin.
                 </p>
                 <Button
                   nativeButton={false}
                   className="w-full rounded-full font-bold h-11"
-                  render={<Link href="/products" />}
+                  render={<Link href="/" />}
                 >
-                  Tüm Ürünleri Gör <ArrowRight className="w-4 h-4 ml-1.5" />
+                  2027 Avize Modelleri <ArrowRight className="w-4 h-4 ml-1.5" />
+                </Button>
+                <Button
+                  nativeButton={false}
+                  variant="secondary"
+                  className="w-full rounded-full font-semibold h-10"
+                  render={
+                    <Link
+                      href={
+                        category?.slug === "proje-aydinlatma"
+                          ? "/kategori/proje-aydinlatma-urunleri"
+                          : "/products"
+                      }
+                    />
+                  }
+                >
+                  {category?.slug === "proje-aydinlatma"
+                    ? "Proje Aydınlatma Modelleri"
+                    : "Tüm Ürünleri Gör"}
                 </Button>
                 <Button
                   nativeButton={false}

@@ -247,23 +247,64 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 {CATEGORY_SEO_TEXT[slug]?.body ||
                   `${category.name} kategorisindeki modern ve lüks 2027 avize modellerini ücretsiz kargo avantajıyla Yücel Avize'de inceleyebilirsiniz.`}
               </p>
-              <p className="text-sm text-muted-foreground">
-                Doğru ölçü ve stil seçimi için{" "}
-                <Link
-                  href="/blog/2027-avize-modelleri-yeni-sezon-trendleri"
-                  className="text-primary font-semibold hover:underline"
-                >
-                  2027 Avize Modelleri
-                </Link>{" "}
-                ve{" "}
-                <Link
-                  href="/blog/avize-modelleri-rehberi-dogru-avize-secimi"
-                  className="text-primary font-semibold hover:underline"
-                >
-                  Avize Seçim Rehberi
-                </Link>{" "}
-                yazılarımıza göz atabilirsiniz.
-              </p>
+              {slug === "proje-aydinlatma-urunleri" ? (
+                <p className="text-sm text-muted-foreground">
+                  Ticari mekanlara özel teknik ölçü ve seçim detayları için{" "}
+                  <Link
+                    href="/blog/otel-avizesi-ve-otel-lobisi-avize-modelleri"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Otel Avizesi Rehberi
+                  </Link>
+                  ,{" "}
+                  <Link
+                    href="/blog/dugun-salonu-avizesi-ve-balo-salonu-avize-modelleri"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Düğün Salonu Avizesi Rehberi
+                  </Link>{" "}
+                  ve{" "}
+                  <Link
+                    href="/blog/cafe-ve-restoran-avize-modelleri-aydinlatma-rehberi"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Cafe ve Restoran Avize Modelleri
+                  </Link>{" "}
+                  yazılarımıza göz atabilir veya{" "}
+                  <Link
+                    href="/"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Yücel Avize 2027 avize modelleri
+                  </Link>{" "}
+                  ana sayfamızı inceleyebilirsiniz.
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Doğru ölçü ve stil seçimi için{" "}
+                  <Link
+                    href="/blog/2027-avize-modelleri-yeni-sezon-trendleri"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    2027 Avize Modelleri
+                  </Link>{" "}
+                  ve{" "}
+                  <Link
+                    href="/blog/avize-modelleri-rehberi-dogru-avize-secimi"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Avize Seçim Rehberi
+                  </Link>{" "}
+                  yazılarımıza göz atabilir, tüm koleksiyon için{" "}
+                  <Link
+                    href="/"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Yücel Avize ana sayfamızı
+                  </Link>{" "}
+                  ziyaret edebilirsiniz.
+                </p>
+              )}
             </section>
           </div>
         </div>
