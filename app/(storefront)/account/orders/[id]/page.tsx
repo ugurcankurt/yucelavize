@@ -40,7 +40,8 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
         images,
         price,
         slug,
-        sku
+        sku,
+        features
       )
     `)
     .eq("order_id", order.id);
@@ -147,12 +148,21 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             <CardContent className="p-0">
               <div className="divide-y divide-border/40">
                 {orderItems && orderItems.length > 0 ? (
-                  orderItems.map((item: any) => (
+                  orderItems.map((item: any) => {
+                    const mapping =
+                      item.products?.features?.variationMapping ||
+                      item.products?.features?.colorMapping ||
+                      {};
+                    const itemImg =
+                      (item.variation && mapping[item.variation]) ||
+                      item.products?.images?.[0] ||
+                      "https://images.unsplash.com/photo-1543198126-a8ad8e47fb22?q=80&w=200&auto=format&fit=crop";
+                    return (
                     <div key={item.id} className="flex flex-col sm:flex-row gap-5 p-5 sm:p-6 items-start sm:items-center hover:bg-muted/10 transition-colors">
                       {/* Ürün Görseli */}
                       <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-muted border border-border/50 shrink-0">
                         <Image
-                          src={item.products?.images?.[0] || "https://images.unsplash.com/photo-1543198126-a8ad8e47fb22?q=80&w=200&auto=format&fit=crop"}
+                          src={itemImg}
                           alt={item.products?.name || "Ürün Görseli"}
                           fill
                           sizes="(max-width: 640px) 80px, 96px"
@@ -162,11 +172,18 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
 
                       {/* Ürün Bilgileri */}
                       <div className="flex-1 min-w-0 space-y-1">
-                        <Link href={item.products?.slug ? `/products/${item.products.slug}` : "#"} className="group">
+                        <Link href={item.products?.slug ? `/products/${item.products.slug}${item.variation ? `?variation=${encodeURIComponent(item.variation)}` : ""}` : "#"} className="group">
                           <h4 className="font-bold text-base sm:text-lg text-foreground line-clamp-2 group-hover:text-primary transition-colors">
                             {item.products?.name || "Bilinmeyen Ürün"}
                           </h4>
                         </Link>
+                        {item.variation && (
+                          <div className="pt-0.5">
+                            <span className="inline-block px-2.5 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-semibold">
+                              Seçenek: {item.variation}
+                            </span>
+                          </div>
+                        )}
                         {item.products?.sku && (
                           <p className="text-xs text-muted-foreground font-medium">SKU: {item.products.sku}</p>
                         )}
@@ -187,7 +204,8 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
                         <p className="text-lg font-black text-foreground">₺{(item.quantity * item.unit_price).toLocaleString("tr-TR")}</p>
                       </div>
                     </div>
-                  ))
+                    );
+                  })
                 ) : (
                   <div className="p-10 text-center text-muted-foreground font-medium bg-muted/10">
                     Bu siparişte ürün bulunamadı.

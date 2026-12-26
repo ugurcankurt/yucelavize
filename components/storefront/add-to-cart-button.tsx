@@ -10,6 +10,7 @@ import { trackGAEvent } from "@/lib/google-analytics";
 interface AddToCartButtonProps {
   product: ProductType;
   selectedColor?: string;
+  variationImage?: string;
   disabled?: boolean;
   className?: string;
   iconOnly?: boolean;
@@ -18,6 +19,7 @@ interface AddToCartButtonProps {
 export function AddToCartButton({
   product,
   selectedColor,
+  variationImage,
   disabled,
   className,
   iconOnly,
@@ -29,21 +31,21 @@ export function AddToCartButton({
     e.stopPropagation();
     if (disabled) return;
 
-    const currentItem = cart.items.find(item => item.product.id === product.id && item.color === selectedColor);
-    const currentQuantity = currentItem ? currentItem.quantity : 0;
-    
-    if (currentQuantity >= product.stock) {
+    // Check aggregate stock across ALL variations of this product in the cart
+    const totalProductQuantityInCart = cart.getProductTotalQuantity(product.id);
+
+    if (totalProductQuantityInCart >= product.stock) {
       toast.add({
         title: "Stok Yetersiz",
-        description: `Bu üründen en fazla ${product.stock} adet ekleyebilirsiniz.`,
+        description: `Bu üründen tüm seçenekler dahil en fazla ${product.stock} adet ekleyebilirsiniz.`,
         type: "error",
       } as any);
       return;
     }
 
-    cart.addItem(product, 1, selectedColor);
+    cart.addItem(product, 1, selectedColor, variationImage);
     trackMetaEvent("AddToCart", {
-      content_name: product.name,
+      content_name: selectedColor ? `${product.name} (${selectedColor})` : product.name,
       content_ids: [product.id],
       content_type: "product",
       value: product.price,
@@ -56,6 +58,7 @@ export function AddToCartButton({
         {
           item_id: product.id,
           item_name: product.name,
+          ...(selectedColor ? { item_variant: selectedColor } : {}),
           price: product.price,
           quantity: 1,
         }

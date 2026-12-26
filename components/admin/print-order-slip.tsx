@@ -21,6 +21,7 @@ interface PrintOrderSlipProps {
   items: {
     quantity: number;
     unit_price: number;
+    variation?: string | null;
     product?: {
       name?: string;
       sku?: string | null;
@@ -44,7 +45,10 @@ export function PrintOrderSlip({ order, items }: PrintOrderSlipProps) {
       .map(
         (item) => `
       <tr>
-        <td>${escapeHtml(item.product?.name || "Ürün")}</td>
+        <td>
+          <div>${escapeHtml(item.product?.name || "Ürün")}</div>
+          ${item.variation ? `<div style="font-size:11px; color:#555; margin-top:2px;"><strong>Seçenek:</strong> ${escapeHtml(item.variation)}</div>` : ""}
+        </td>
         <td>${escapeHtml(item.product?.sku || "-")}</td>
         <td style="text-align:center;">${item.quantity}</td>
         <td style="text-align:right;">₺${Number(item.unit_price).toLocaleString("tr-TR")}</td>

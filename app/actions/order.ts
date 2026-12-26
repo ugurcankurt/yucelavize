@@ -76,11 +76,11 @@ export async function createOrder(input: CreateOrderInput) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // 1. Fetch authoritative product prices & stock from DB
+  // 1. Fetch authoritative product prices, stock & variations from DB
   const uniqueProductIds = [...new Set(input.items.map((i) => i.productId))];
   const { data: dbProducts, error: productsError } = await supabase
     .from("products")
-    .select("id, name, price, discounted_price, stock, images")
+    .select("id, name, price, discounted_price, stock, images, features")
     .in("id", uniqueProductIds);
 
   if (productsError || !dbProducts) {
@@ -119,6 +119,34 @@ export async function createOrder(input: CreateOrderInput) {
     }
   }
 
+  // 1.5 Validate variations on the server against authoritative product features
+  for (const item of input.items) {
+    const dbProduct = productMap.get(item.productId);
+    if (!dbProduct) {
+      return { error: "Sepetinizdeki bir ürün artık mevcut değil." };
+    }
+    const features = (dbProduct.features || {}) as Record<string, any>;
+    const allowedVariations: string[] = Array.isArray(features.variations)
+      ? features.variations
+      : Array.isArray(features.colors)
+        ? features.colors
+        : [];
+    const requestedVariation = item.color?.trim() || "";
+
+    if (allowedVariations.length > 0) {
+      if (!requestedVariation) {
+        return {
+          error: `"${dbProduct.name}" ürünü için bir seçenek seçmeniz gerekmektedir.`,
+        };
+      }
+      if (!allowedVariations.includes(requestedVariation)) {
+        return {
+          error: `"${dbProduct.name}" ürünü için seçilen "${requestedVariation}" seçeneği artık geçerli değil. Lütfen ürünü yeniden sepete ekleyin.`,
+        };
+      }
+    }
+  }
+
   // 2. Calculate authoritative line prices and subtotal on the server
   let subtotal = 0;
   const verifiedItems = input.items.map((item) => {
@@ -143,16 +171,37 @@ export async function createOrder(input: CreateOrderInput) {
     unitPrice = Math.round(unitPrice * 100) / 100;
     subtotal += unitPrice * item.quantity;
 
+    const features = (dbProduct.features || {}) as Record<string, any>;
+    const allowedVariations: string[] = Array.isArray(features.variations)
+      ? features.variations
+      : Array.isArray(features.colors)
+        ? features.colors
+        : [];
+    const validatedVariation =
+      allowedVariations.length > 0 && item.color?.trim()
+        ? item.color.trim()
+        : undefined;
+
+    const variationMapping = (features.variationMapping ||
+      features.colorMapping ||
+      {}) as Record<string, string>;
+    const mappedImg = validatedVariation
+      ? variationMapping[validatedVariation]
+      : undefined;
+    const itemImages = mappedImg
+      ? [mappedImg, ...(dbProduct.images || []).filter((img: string) => img !== mappedImg)]
+      : dbProduct.images || [];
+
     return {
       product_id: dbProduct.id,
       quantity: item.quantity,
       unit_price: unitPrice,
-      color: item.color?.trim() || undefined,
+      color: validatedVariation,
       product: {
-        name: item.color?.trim()
-          ? `${dbProduct.name} (${item.color.trim()})`
+        name: validatedVariation
+          ? `${dbProduct.name} (${validatedVariation})`
           : dbProduct.name,
-        images: dbProduct.images || [],
+        images: itemImages,
       },
     };
   });
@@ -198,15 +247,8 @@ export async function createOrder(input: CreateOrderInput) {
 
   const finalTotal = Math.max(0, Math.round((subtotal - discountTotal) * 100) / 100);
 
-  // 4. Append variation summary & invoice info cleanly so warehouse/accounting always see them
-  const variationLines = verifiedItems
-    .filter((i) => i.color)
-    .map((i) => `${i.product.name} x${i.quantity}`);
-
-  const finalShippingAddress =
-    variationLines.length > 0
-      ? `${input.shippingAddress.trim()}\n[Seçilen Varyasyonlar: ${variationLines.join(", ")}]`
-      : input.shippingAddress.trim();
+  // 4. Keep shipping address clean (variations are now stored structurally in order_items.variation)
+  const finalShippingAddress = input.shippingAddress.trim();
 
   let finalBillingAddress = (input.billingAddress || input.shippingAddress).trim();
   if (input.invoiceInfo?.type === "corporate") {
@@ -241,6 +283,7 @@ export async function createOrder(input: CreateOrderInput) {
     product_id: item.product_id,
     quantity: item.quantity,
     unit_price: item.unit_price,
+    variation: item.color || null,
   }));
 
   const { error: itemsError } = await supabase

@@ -1130,6 +1130,7 @@ export default function CheckoutPage() {
                     <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-muted border border-border flex-shrink-0">
                       <Image
                         src={
+                          item.variationImage ||
                           item.product.images?.[0] ||
                           "https://images.unsplash.com/photo-1543198126-a8ad8e47fb22?q=80&w=200&auto=format&fit=crop"
                         }
@@ -1147,9 +1148,9 @@ export default function CheckoutPage() {
                         {item.product.name}
                       </h4>
                       {item.color && (
-                        <p className="text-[10px] font-medium text-muted-foreground mt-0.5">
-                          Renk:{" "}
-                          <span className="text-muted-foreground">
+                        <p className="text-[11px] font-medium text-muted-foreground mt-0.5">
+                          Seçenek:{" "}
+                          <span className="text-foreground font-semibold">
                             {item.color}
                           </span>
                         </p>

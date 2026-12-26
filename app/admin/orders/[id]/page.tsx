@@ -28,7 +28,7 @@ export default async function AdminOrderDetailPage({
   }
 
   // Fetch order items with products
-  const { data: orderItems, error: itemsError } = await supabase
+  const { data: orderItems } = await supabase
     .from("order_items")
     .select(`
       *,
@@ -37,7 +37,8 @@ export default async function AdminOrderDetailPage({
         name,
         slug,
         images,
-        sku
+        sku,
+        features
       )
     `)
     .eq("order_id", id);
@@ -69,13 +70,21 @@ export default async function AdminOrderDetailPage({
             </div>
             
             <div className="space-y-4">
-              {orderItems?.map((item) => (
+              {orderItems?.map((item) => {
+                const mapping =
+                  item.product?.features?.variationMapping ||
+                  item.product?.features?.colorMapping ||
+                  {};
+                const itemImg =
+                  (item.variation && mapping[item.variation]) ||
+                  item.product?.images?.[0];
+                return (
                 <div key={item.id} className="flex gap-4 border-b border-border/50 pb-4 last:border-0 last:pb-0">
                   <div className="w-16 h-16 rounded-lg border bg-muted flex-shrink-0 relative overflow-hidden">
-                    {item.product?.images?.[0] ? (
+                    {itemImg ? (
                       <Image 
-                        src={item.product.images[0]} 
-                        alt={item.product.name} 
+                        src={itemImg} 
+                        alt={item.product?.name || "Ürün"} 
                         fill 
                         className="object-cover" 
                       />
@@ -85,17 +94,23 @@ export default async function AdminOrderDetailPage({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-foreground truncate">{item.product?.name || "Bilinmeyen Ürün"}</p>
+                    {item.variation && (
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-semibold">
+                        Seçenek: {item.variation}
+                      </span>
+                    )}
                     {item.product?.sku && (
                       <p className="text-xs text-muted-foreground mt-0.5">SKU: {item.product.sku}</p>
                     )}
                     <p className="text-sm text-muted-foreground mt-0.5">Miktar: {item.quantity}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-primary">₺{item.unit_price}</p>
-                    <p className="text-xs font-semibold text-muted-foreground mt-0.5">Toplam: ₺{item.unit_price * item.quantity}</p>
+                    <p className="font-bold text-primary">₺{Number(item.unit_price).toLocaleString("tr-TR")}</p>
+                    <p className="text-xs font-semibold text-muted-foreground mt-0.5">Toplam: ₺{(Number(item.unit_price) * item.quantity).toLocaleString("tr-TR")}</p>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
           

@@ -396,7 +396,7 @@ export default async function ProductDetailPage({
                   images={images}
                   productName={product.name}
                   productId={product.id}
-                  colorMapping={product.features?.colorMapping}
+                  colorMapping={product.features?.variationMapping || product.features?.colorMapping}
                 />
               </Suspense>
             </div>
@@ -483,6 +483,7 @@ export default async function ProductDetailPage({
                     stock: product.stock,
                   }}
                   variations={product.features?.variations || product.features?.colors}
+                  variationMapping={product.features?.variationMapping || product.features?.colorMapping}
                 />
               </Suspense>
 

@@ -11,7 +11,13 @@ import { ColorSelector } from "./color-selector";
 export function MobileBottomNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { product, variations } = useProductStore();
+  const {
+    product,
+    variations,
+    variationMapping,
+    selectedVariation,
+    setSelectedVariation,
+  } = useProductStore();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(false);
 
@@ -46,18 +52,25 @@ export function MobileBottomNav() {
 
   const isProductPage = pathname.match(/^\/products\/[^/]+$/) || pathname.match(/^\/kategori\/[^/]+\/[^/]+$/);
 
-  const hasVariations = variations && variations.length > 0;
-  const selectedVariation = searchParams.get("variation") || searchParams.get("color") || null;
-  
+  const variationList = variations ?? [];
+  const hasVariations = variationList.length > 0;
+  const selectedVariationImage =
+    selectedVariation && variationMapping?.[selectedVariation]
+      ? variationMapping[selectedVariation]
+      : undefined;
+
   const handleSelectVariation = (variation: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("variation", variation);
-      window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
-      
-      // Scroll to top to see the variation change in the gallery
+    setSelectedVariation(variation);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("variation", variation);
+    params.delete("color");
+    window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
+
+    if (variationMapping?.[variation]) {
       setTimeout(() => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }, 50);
+    }
   };
 
   return (
@@ -121,7 +134,7 @@ export function MobileBottomNav() {
                     <div className="flex flex-col items-center">
                       <span className="text-[9px] font-medium text-primary-foreground/80 mb-1">Seçenek Belirleyin</span>
                       <div className="flex items-center -space-x-1">
-                        {variations.slice(0, 3).map((v, i) => (
+                        {variationList.slice(0, 3).map((v, i) => (
                           <div 
                             key={i} 
                             className={`px-1.5 py-0.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 text-[8px] text-primary-foreground shadow-sm truncate max-w-[40px]`} 
@@ -129,8 +142,8 @@ export function MobileBottomNav() {
                             {v}
                           </div>
                         ))}
-                        {variations.length > 3 && (
-                          <span className="text-[9px] font-medium text-primary-foreground/80 pl-1.5">+{variations.length - 3}</span>
+                        {variationList.length > 3 && (
+                          <span className="text-[9px] font-medium text-primary-foreground/80 pl-1.5">+{variationList.length - 3}</span>
                         )}
                       </div>
                     </div>
@@ -157,6 +170,7 @@ export function MobileBottomNav() {
                     <AddToCartButton 
                       product={product}
                       selectedColor={selectedVariation || undefined}
+                      variationImage={selectedVariationImage}
                       disabled={Boolean(hasVariations && !selectedVariation) || product.stock <= 0}
                       iconOnly={true}
                       className="w-12 h-12 shadow-md bg-primary-foreground text-primary hover:bg-primary-foreground/90"
@@ -188,7 +202,7 @@ export function MobileBottomNav() {
               {hasVariations && (
                 <div className="px-1 -mt-1 scale-[0.95] origin-left">
                   <ColorSelector
-                    colors={variations}
+                    colors={variationList}
                     selectedColor={selectedVariation}
                     onSelectColor={handleSelectVariation}
                     variant="navbar"
@@ -200,6 +214,7 @@ export function MobileBottomNav() {
                 <AddToCartButton 
                   product={product}
                   selectedColor={selectedVariation || undefined}
+                  variationImage={selectedVariationImage}
                   disabled={Boolean(hasVariations && !selectedVariation) || product.stock <= 0}
                   className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 w-full font-bold shadow-lg"
                   onAdded={() => setIsExpanded(false)}

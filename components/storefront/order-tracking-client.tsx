@@ -219,6 +219,11 @@ export function OrderTrackingClient() {
                       <p className="font-bold text-sm text-foreground truncate">
                         {item.name}
                       </p>
+                      {item.variation && (
+                        <p className="text-xs font-semibold text-primary mt-0.5">
+                          Seçenek: {item.variation}
+                        </p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         {item.quantity} adet × ₺
                         {item.unitPrice.toLocaleString("tr-TR")}

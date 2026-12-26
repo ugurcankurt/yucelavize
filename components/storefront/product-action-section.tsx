@@ -1,6 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Truck, RotateCcw } from "lucide-react";
 import { ColorSelector } from "./color-selector";
 import { AddToCartButton } from "./add-to-cart-button";
@@ -13,55 +13,80 @@ import { StockAlertForm } from "./stock-alert-form";
 interface ProductActionSectionProps {
   product: ProductType;
   variations?: string[];
+  variationMapping?: Record<string, string>;
 }
 
 export function ProductActionSection({
   product,
   variations,
+  variationMapping,
 }: ProductActionSectionProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { setProductContext, clearProductContext } = useProductStore();
+  const {
+    product: storeProduct,
+    selectedVariation: storeSelectedVariation,
+    setProductContext,
+    setSelectedVariation,
+    clearProductContext,
+  } = useProductStore();
 
-  // Read variation from URL if exists, else null
-  const urlVariation = searchParams.get("variation") || searchParams.get("color");
-  const [selectedVariation, setSelectedVariation] = useState<string | null>(
-    urlVariation || null,
-  );
-  const hasVariations = variations && variations.length > 0;
+  const hasVariations = Boolean(variations && variations.length > 0);
+
+  // Only accept URL variation if it actually exists in this product's variations list
+  const rawUrlVariation = searchParams.get("variation") || searchParams.get("color");
+  const validUrlVariation =
+    rawUrlVariation && variations?.includes(rawUrlVariation)
+      ? rawUrlVariation
+      : null;
 
   useEffect(() => {
-    setProductContext(product, variations);
+    setProductContext(product, variations, variationMapping, validUrlVariation);
     return () => clearProductContext();
-  }, [product, variations, setProductContext, clearProductContext]);
+  }, [
+    product,
+    variations,
+    variationMapping,
+    validUrlVariation,
+    setProductContext,
+    clearProductContext,
+  ]);
 
-  // Sync state when user clicks a variation
+  const selectedVariation =
+    storeProduct?.id === product.id ? storeSelectedVariation : validUrlVariation;
+
+  const selectedVariationImage =
+    selectedVariation && variationMapping?.[selectedVariation]
+      ? variationMapping[selectedVariation]
+      : undefined;
+
+  // Sync shared store & URL when user clicks a variation
   const handleSelectVariation = (variation: string) => {
     setSelectedVariation(variation);
-    // Update URL without server roundtrip (Next.js supports this natively)
     const params = new URLSearchParams(searchParams.toString());
     params.set("variation", variation);
+    params.delete("color");
     window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
-    
-    // Scroll up to the top to see the variation change
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 50);
+
+    // Scroll up to the gallery on mobile/tablet so the variation photo change is visible
+    if (variationMapping?.[variation]) {
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 50);
+    }
   };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     if (hasVariations && !selectedVariation) {
       e.preventDefault();
-      // Stop add to cart
       toast.add({
-        title: "Varyasyon Seçimi Zorunlu",
+        title: "Seçenek Belirleme Zorunlu",
         description: "Lütfen sepete eklemeden önce bir seçenek seçiniz.",
         type: "error",
       } as any);
       return false;
     }
-    return true; // Allow add to cart
+    return true;
   };
 
   return (
@@ -77,13 +102,15 @@ export function ProductActionSection({
         <AddToCartButton
           product={product}
           selectedColor={selectedVariation || undefined}
+          variationImage={selectedVariationImage}
           disabled={(hasVariations && !selectedVariation) || product.stock <= 0}
         />
       </div>
-      
+
       {/* WhatsApp Hızlı Sipariş Butonu */}
-      <WhatsAppOrderButton 
-        productName={product.name} 
+      <WhatsAppOrderButton
+        productName={product.name}
+        selectedVariation={selectedVariation || undefined}
         disabled={(hasVariations && !selectedVariation) || product.stock <= 0}
       />
 

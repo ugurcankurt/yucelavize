@@ -65,16 +65,16 @@ function RemoveItemDialog({
   const productPreviewNode = (
     <div className="flex gap-4 p-4 mt-6 mb-2 border border-border rounded-2xl bg-muted/30 shadow-sm items-center text-left">
       <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-border shrink-0">
-        {item.product.images?.[0] ? (
-          <Image src={item.product.images[0]} alt={item.product.name} fill className="object-cover" sizes="64px" />
+        {item.variationImage || item.product.images?.[0] ? (
+          <Image src={item.variationImage || item.product.images[0]} alt={item.product.name} fill className="object-cover" sizes="64px" />
         ) : (
           <ShoppingCart className="w-6 h-6 text-muted-foreground m-auto mt-5" />
         )}
       </div>
       <div className="flex flex-col flex-1 min-w-0">
         <span className="font-bold text-foreground text-sm line-clamp-1">{item.product.name}</span>
-        {item.color && <span className="text-xs text-muted-foreground mt-0.5">Renk: {item.color}</span>}
-        <span className="font-bold text-primary mt-1">₺{item.product.price}</span>
+        {item.color && <span className="text-xs text-muted-foreground mt-0.5">Seçenek: {item.color}</span>}
+        <span className="font-bold text-primary mt-1">₺{item.product.price.toLocaleString("tr-TR")}</span>
       </div>
     </div>
   );
@@ -310,13 +310,13 @@ export function CartIcon({ className, iconClassName, badgeClassName, hideDrawer 
                 >
                   {" "}
                   <Link
-                    href={`/products/${item.product.slug}`}
+                    href={`/products/${item.product.slug}${item.color ? `?variation=${encodeURIComponent(item.color)}` : ""}`}
                     className="relative w-20 h-20 rounded-lg overflow-hidden border border-border flex-shrink-0 bg-muted"
                   >
                     {" "}
-                    {item.product.images?.[0] ? (
+                    {item.variationImage || item.product.images?.[0] ? (
                       <Image
-                        src={item.product.images[0]}
+                        src={item.variationImage || item.product.images[0]}
                         alt={item.product.name}
                         fill
                         className="object-cover"
@@ -332,7 +332,7 @@ export function CartIcon({ className, iconClassName, badgeClassName, hideDrawer 
                   <div className="flex-1 flex flex-col min-w-0">
                     {" "}
                     <Link
-                      href={`/products/${item.product.slug}`}
+                      href={`/products/${item.product.slug}${item.color ? `?variation=${encodeURIComponent(item.color)}` : ""}`}
                       className="text-sm font-semibold text-foreground truncate hover:text-primary transition-colors"
                     >
                       {" "}
@@ -341,12 +341,12 @@ export function CartIcon({ className, iconClassName, badgeClassName, hideDrawer 
                     {item.color && (
                       <p className="text-[11px] font-medium text-muted-foreground mt-0.5">
                         {" "}
-                        Renk:{" "}
-                        <span className="text-muted-foreground">{item.color}</span>{" "}
+                        Seçenek:{" "}
+                        <span className="text-foreground font-semibold">{item.color}</span>{" "}
                       </p>
                     )}{" "}
                     <p className="text-sm font-bold text-primary mt-1">
-                      ₺{item.product.price}
+                      ₺{item.product.price.toLocaleString("tr-TR")}
                     </p>{" "}
                     <div className="flex items-center justify-between mt-auto pt-2">
                       {" "}
@@ -378,7 +378,10 @@ export function CartIcon({ className, iconClassName, badgeClassName, hideDrawer 
                               item.color,
                             )
                           }
-                          disabled={item.quantity >= item.product.stock}
+                          disabled={
+                            cart.getProductTotalQuantity(item.product.id) >=
+                            item.product.stock
+                          }
                           className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:text-primary transition-colors disabled:opacity-30 disabled:hover:text-muted-foreground disabled:cursor-not-allowed"
                         >
                           {" "}

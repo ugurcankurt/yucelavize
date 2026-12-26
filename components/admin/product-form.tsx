@@ -76,13 +76,38 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
     }
   };
   const removeNewImage = (index: number) => {
+    const removedPreview = images[index]?.preview;
     setImages((prev) => prev.filter((_, i) => i !== index));
+    if (removedPreview) {
+      setVariationMapping((prev) => {
+        const next = { ...prev };
+        for (const key of Object.keys(next)) {
+          if (next[key] === removedPreview) delete next[key];
+        }
+        return next;
+      });
+    }
   };
   const removeExistingImage = (index: number) => {
+    const removedUrl = existingImages[index];
     setExistingImages((prev) => prev.filter((_, i) => i !== index));
+    if (removedUrl) {
+      setVariationMapping((prev) => {
+        const next = { ...prev };
+        for (const key of Object.keys(next)) {
+          if (next[key] === removedUrl) delete next[key];
+        }
+        return next;
+      });
+    }
   };
   const removeVariation = (varId: string) => {
     setSelectedVariations((prev) => prev.filter((c) => c !== varId));
+    setVariationMapping((prev) => {
+      const next = { ...prev };
+      delete next[varId];
+      return next;
+    });
   };
   const handleAddVariation = () => {
     if (newVariation.trim() && !selectedVariations.includes(newVariation.trim())) {
@@ -164,14 +189,23 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
       }
     }
     const allImages = [...existingImages, ...newImageUrls];
-    // Build final variation mapping
+    // Build final variation mapping (keep only URLs that still exist in allImages)
     const finalVariationMapping: Record<string, string> = {};
     for (const variation of selectedVariations) {
       const mappedVal = variationMapping[variation];
       if (mappedVal) {
-        finalVariationMapping[variation] = previewToFinalUrlMap[mappedVal] || mappedVal;
+        const resolvedUrl = previewToFinalUrlMap[mappedVal] || mappedVal;
+        if (allImages.includes(resolvedUrl)) {
+          finalVariationMapping[variation] = resolvedUrl;
+        }
       }
     }
+    const {
+      colors: _legacyColors,
+      colorMapping: _legacyColorMapping,
+      ...restFeatures
+    } = (initialData?.features || {}) as Record<string, any>;
+
     // 2. Prepare payload
     const payload = {
       name: formData.get("name") as string,
@@ -184,7 +218,7 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
       images: allImages,
       category_id: formData.get("category_id") as string,
       features: {
-        ...(initialData?.features || {}),
+        ...restFeatures,
         variations: selectedVariations,
         variationMapping: finalVariationMapping,
         dimensions: {

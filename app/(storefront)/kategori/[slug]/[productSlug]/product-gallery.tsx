@@ -20,6 +20,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
+import { useProductStore } from "@/hooks/use-product-store";
 interface ProductGalleryProps {
   images: string[];
   productName: string;
@@ -52,20 +53,24 @@ export function ProductGallery({
     };
   }, [mainApi, thumbApi]);
 
-  // Sync Carousel with URL Variation parameter
-  const color = searchParams.get("variation") || searchParams.get("color");
-  useEffect(() => {
-    if (!mainApi || !colorMapping || !color) return;
+  // Sync Carousel with shared variation store or URL parameter
+  const storeVariation = useProductStore((state) =>
+    state.product?.id === productId ? state.selectedVariation : null
+  );
+  const urlVariation = searchParams.get("variation") || searchParams.get("color");
+  const activeVariation = storeVariation || urlVariation;
 
-    if (colorMapping[color]) {
-      const mappedImageUrl = colorMapping[color];
-      // Find index of this URL in images array
+  useEffect(() => {
+    if (!mainApi || !colorMapping || !activeVariation) return;
+
+    const mappedImageUrl = colorMapping[activeVariation];
+    if (mappedImageUrl) {
       const index = images.findIndex((img) => img === mappedImageUrl);
       if (index !== -1) {
         mainApi.scrollTo(index);
       }
     }
-  }, [color, mainApi, colorMapping, images]);
+  }, [activeVariation, mainApi, colorMapping, images]);
 
   const onThumbHover = (index: number) => {
     if (!mainApi) return;

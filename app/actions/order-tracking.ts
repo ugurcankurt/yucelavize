@@ -17,6 +17,7 @@ export interface TrackedOrderResult {
     items: {
       quantity: number;
       unitPrice: number;
+      variation?: string | null;
       name: string;
       image: string | null;
     }[];

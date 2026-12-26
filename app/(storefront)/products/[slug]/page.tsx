@@ -12,10 +12,15 @@ export async function generateStaticParams() {
 
 export default async function RedirectOldProductPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const resolvedParams = await params;
+  const [resolvedParams, resolvedSearchParams] = await Promise.all([
+    params,
+    searchParams,
+  ]);
   const supabase = publicSupabase;
 
   const { data: product } = await supabase
@@ -34,6 +39,17 @@ export default async function RedirectOldProductPage({
       : (product.category as any).slug
     : "kategorisiz";
 
+  const variationParam =
+    typeof resolvedSearchParams.variation === "string"
+      ? resolvedSearchParams.variation
+      : typeof resolvedSearchParams.color === "string"
+        ? resolvedSearchParams.color
+        : null;
+
+  const targetUrl = variationParam
+    ? `/kategori/${categorySlug}/${product.slug}?variation=${encodeURIComponent(variationParam)}`
+    : `/kategori/${categorySlug}/${product.slug}`;
+
   // SEO 301 Permanent Redirect to programmatic SEO URL
-  permanentRedirect(`/kategori/${categorySlug}/${product.slug}`);
+  permanentRedirect(targetUrl);
 }
