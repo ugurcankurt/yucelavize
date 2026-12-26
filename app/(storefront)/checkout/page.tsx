@@ -15,7 +15,7 @@ import { createOrder } from "@/app/actions/order";
 import { PageHero } from "@/components/storefront/page-hero";
 import { getCities, getDistricts } from "@/lib/data/turkey";
 import { trackMetaEvent } from "@/lib/meta-pixel";
-import { trackGAEvent } from "@/lib/google-analytics";
+import { trackGAEvent, trackPurchaseConversion } from "@/lib/google-analytics";
 
 export default function CheckoutPage() {
   const cart = useCart();
@@ -55,6 +55,7 @@ export default function CheckoutPage() {
   const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [legalError, setLegalError] = useState(false);
   const legalConsentRef = useRef<HTMLDivElement>(null);
+  const beginCheckoutTrackedRef = useRef(false);
 
   // Checkout Coupon Input
   const [showCouponInput, setShowCouponInput] = useState(false);
@@ -105,23 +106,6 @@ export default function CheckoutPage() {
   useEffect(() => {
     setMounted(true);
 
-    if (cart.items.length > 0) {
-      trackMetaEvent("InitiateCheckout", {
-        value: cart.getFinalTotal(),
-        currency: "TRY"
-      });
-      trackGAEvent("begin_checkout", {
-        currency: "TRY",
-        value: cart.getFinalTotal(),
-        items: cart.items.map((item) => ({
-          item_id: item.product.id,
-          item_name: item.product.name,
-          price: item.product.price,
-          quantity: item.quantity,
-        })),
-      });
-    }
-
     async function fetchData() {
       const { data: settingsData } = await supabase
         .from("settings")
@@ -165,6 +149,35 @@ export default function CheckoutPage() {
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Track begin_checkout once persisted Zustand cart hydrates with items
+  useEffect(() => {
+    if (!mounted || beginCheckoutTrackedRef.current || cart.items.length === 0) {
+      return;
+    }
+    beginCheckoutTrackedRef.current = true;
+    const finalTotal = cart.getFinalTotal();
+    trackMetaEvent("InitiateCheckout", {
+      value: finalTotal,
+      currency: "TRY",
+      content_ids: cart.items.map((item) => item.product.id),
+      content_type: "product",
+      num_items: cart.getItemCount(),
+    });
+    trackGAEvent("begin_checkout", {
+      currency: "TRY",
+      value: finalTotal,
+      ...(cart.appliedCoupon?.code ? { coupon: cart.appliedCoupon.code } : {}),
+      items: cart.items.map((item) => ({
+        item_id: item.product.sku || item.product.id,
+        item_name: item.product.name,
+        item_brand: "Yücel Avize",
+        ...(item.color ? { item_variant: item.color } : {}),
+        price: item.product.price,
+        quantity: item.quantity,
+      })),
+    });
+  }, [mounted, cart]);
 
   if (!mounted) return null;
 
@@ -373,17 +386,54 @@ export default function CheckoutPage() {
       return;
     }
 
-    // 6. Track purchase with server-verified values
+    // 6. Track purchase with server-verified values + Google Ads Enhanced Conversions
+    const finalCustomerEmail = formData.email || user?.email || "";
+    const nameParts = finalCustomerName.trim().split(/\s+/);
+    const ecFirstName =
+      user && !isAddingNewAddress && selectedAddress
+        ? nameParts[0] || ""
+        : formData.firstName;
+    const ecLastName =
+      user && !isAddingNewAddress && selectedAddress
+        ? nameParts.slice(1).join(" ")
+        : formData.lastName;
+    const ecStreet =
+      user && !isAddingNewAddress && selectedAddress
+        ? selectedAddress.address_line
+        : formData.address;
+    const ecCity =
+      user && !isAddingNewAddress && selectedAddress
+        ? (selectedAddress.city || "").split("/")[0]?.trim()
+        : formData.city;
+    const ecPostalCode =
+      user && !isAddingNewAddress && selectedAddress
+        ? selectedAddress.zip_code
+        : formData.zip;
+
     trackMetaEvent("Purchase", {
       value: result.totalAmount,
       currency: "TRY",
+      content_ids: cart.items.map((item) => item.product.id),
+      content_type: "product",
+      num_items: cart.getItemCount(),
     });
-    trackGAEvent("purchase", {
-      transaction_id: result.orderId,
-      value: result.totalAmount,
+    trackPurchaseConversion({
+      transactionId: result.orderId!,
+      value: result.totalAmount!,
       currency: "TRY",
+      discount: result.discountTotal,
       coupon: result.couponCode || undefined,
       items: result.items,
+      userData: {
+        email: finalCustomerEmail,
+        phone: finalCustomerPhone,
+        firstName: ecFirstName,
+        lastName: ecLastName,
+        street: ecStreet,
+        city: ecCity,
+        postalCode: ecPostalCode,
+        country: "TR",
+      },
     });
 
     setCompletedOrder({
@@ -1106,6 +1156,12 @@ export default function CheckoutPage() {
                   href="https://wa.me/905431543457"
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-tracked-link="true"
+                  onClick={() =>
+                    trackGAEvent("whatsapp_click", {
+                      location: "checkout_trust_bar",
+                    })
+                  }
                   className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/60 hover:border-primary/50 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 text-primary shrink-0" />

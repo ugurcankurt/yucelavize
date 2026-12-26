@@ -80,7 +80,7 @@ export async function createOrder(input: CreateOrderInput) {
   const uniqueProductIds = [...new Set(input.items.map((i) => i.productId))];
   const { data: dbProducts, error: productsError } = await supabase
     .from("products")
-    .select("id, name, price, discounted_price, stock, images, features")
+    .select("id, sku, name, price, discounted_price, stock, images, features")
     .in("id", uniqueProductIds);
 
   if (productsError || !dbProducts) {
@@ -194,6 +194,7 @@ export async function createOrder(input: CreateOrderInput) {
 
     return {
       product_id: dbProduct.id,
+      sku: dbProduct.sku as string | null,
       quantity: item.quantity,
       unit_price: unitPrice,
       color: validatedVariation,
@@ -391,8 +392,10 @@ export async function createOrder(input: CreateOrderInput) {
     discountTotal,
     couponCode: appliedCouponCode,
     items: verifiedItems.map((i) => ({
-      item_id: i.product_id,
+      item_id: i.sku || i.product_id,
       item_name: i.product.name,
+      item_brand: "Yücel Avize",
+      ...(i.color ? { item_variant: i.color } : {}),
       price: i.unit_price,
       quantity: i.quantity,
     })),

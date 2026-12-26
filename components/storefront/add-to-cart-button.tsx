@@ -56,8 +56,9 @@ export function AddToCartButton({
       value: product.price,
       items: [
         {
-          item_id: product.id,
+          item_id: product.sku || product.id,
           item_name: product.name,
+          item_brand: "Yücel Avize",
           ...(selectedColor ? { item_variant: selectedColor } : {}),
           price: product.price,
           quantity: 1,

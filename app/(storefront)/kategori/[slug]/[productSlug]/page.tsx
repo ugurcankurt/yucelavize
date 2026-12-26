@@ -322,7 +322,15 @@ export default async function ProductDetailPage({
   const categorySlug = Array.isArray(product.category) ? product.category[0]?.slug : product.category?.slug;
   return (
     <>
-      <PixelViewContent product={{ id: product.id, name: product.name, price: finalPrice }} />
+      <PixelViewContent
+        product={{
+          id: product.id,
+          sku: product.sku,
+          name: product.name,
+          price: finalPrice,
+          category: categoryName,
+        }}
+      />
       <BreadcrumbJsonLd 
         items={[
           { name: "Ana Sayfa", url: "https://www.yucelavize.com" },
@@ -468,6 +476,7 @@ export default async function ProductDetailPage({
                 <ProductActionSection
                   product={{
                     id: product.id,
+                    sku: product.sku,
                     name: product.name,
                     slug: product.slug,
                     price: finalPrice,

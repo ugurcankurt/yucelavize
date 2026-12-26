@@ -4,6 +4,7 @@ import { resend } from "@/lib/resend";
 
 export interface ContactFormState {
   success?: boolean;
+  suppressed?: boolean;
   error?: string;
 }
 
@@ -18,9 +19,9 @@ export async function submitContactForm(
   const message = (formData.get("message") as string || "").trim();
   const honeypot = (formData.get("website") as string || "").trim();
 
-  // Bot trap
+  // Bot trap (show success UI to bot, suppress conversion tracking on client)
   if (honeypot) {
-    return { success: true };
+    return { success: true, suppressed: true };
   }
 
   if (!email || !phone || !message) {

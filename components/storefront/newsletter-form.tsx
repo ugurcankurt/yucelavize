@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { subscribeNewsletter, NewsletterState } from "@/app/actions/newsletter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { trackGAEvent } from "@/lib/google-analytics";
+import { trackGAEvent, setGoogleUserData } from "@/lib/google-analytics";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const initialState: NewsletterState = {};
@@ -15,11 +15,20 @@ export function NewsletterForm() {
 
   useEffect(() => {
     if (state.success) {
+      if (!state.suppressed) {
+        const form = formRef.current;
+        if (form) {
+          const fd = new FormData(form);
+          setGoogleUserData({
+            email: (fd.get("email") as string) || undefined,
+          });
+        }
+        trackGAEvent("newsletter_signup", { location: "footer" });
+        trackMetaEvent("Lead", { content_category: "Newsletter" });
+      }
       formRef.current?.reset();
-      trackGAEvent("newsletter_signup", { location: "footer" });
-      trackMetaEvent("Lead", { content_category: "Newsletter" });
     }
-  }, [state.success]);
+  }, [state.success, state.suppressed]);
 
   return (
     <div className="w-full">

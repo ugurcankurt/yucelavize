@@ -23,14 +23,13 @@ export function WhatsAppOrderButton({
       ? `${productName} (${selectedVariation})`
       : productName;
 
-    // Track Lead generation (WhatsApp Click)
+    // Track WhatsApp intent separately from confirmed form leads
     trackMetaEvent("Lead", {
       content_name: displayName,
       content_category: "WhatsApp Order"
     });
-    trackGAEvent("generate_lead", {
-      currency: "TRY",
-      lead_source: "whatsapp",
+    trackGAEvent("whatsapp_click", {
+      location: "product_page",
       item_name: displayName,
     });
 

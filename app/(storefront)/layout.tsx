@@ -6,7 +6,10 @@ import { ScrollToTop } from "@/components/storefront/scroll-to-top";
 import { getCachedCategories, getCachedCollections } from "@/lib/services/public-data";
 import { FavoritesInitializer } from "@/components/storefront/favorites-initializer";
 import Link from "next/link";
+import Script from "next/script";
 import { Truck } from "lucide-react";
+import { TrackingProvider } from "@/components/storefront/tracking-provider";
+import { CookieConsent } from "@/components/storefront/cookie-consent";
 
 export default async function StorefrontLayout({
   children,
@@ -20,6 +23,24 @@ export default async function StorefrontLayout({
   
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      {/* Google Tag (GA4 + Google Ads with Enhanced Conversions) — Storefront only (excludes /admin) */}
+      <Script
+        src="https://www.googletagmanager.com/gtag/js?id=G-BWR4LR7D1T"
+        strategy="afterInteractive"
+      />
+      <Script id="google-analytics" strategy="afterInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          if (!window.gtag) {
+            window.gtag = function(){window.dataLayer.push(arguments);};
+          }
+          window.gtag('js', new Date());
+          window.gtag('config', 'G-BWR4LR7D1T');
+          window.gtag('config', 'AW-18395561367', { allow_enhanced_conversions: true });
+        `}
+      </Script>
+      <TrackingProvider />
+      <CookieConsent />
       <ScrollToTop />
       <FavoritesInitializer />
 

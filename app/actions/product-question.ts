@@ -4,6 +4,7 @@ import { resend } from "@/lib/resend";
 
 export interface ProductQuestionState {
   success?: boolean;
+  suppressed?: boolean;
   error?: string;
 }
 
@@ -19,7 +20,7 @@ export async function submitProductQuestion(
   const question = (formData.get("question") as string || "").trim();
   const honeypot = (formData.get("hp") as string || "").trim();
 
-  if (honeypot) return { success: true };
+  if (honeypot) return { success: true, suppressed: true };
 
   if (!contact || !question) {
     return { error: "Lütfen iletişim bilginizi ve sorunuzu yazın." };

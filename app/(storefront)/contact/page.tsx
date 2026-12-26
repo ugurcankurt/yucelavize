@@ -64,9 +64,12 @@ export default function ContactPage() {
                   <Phone className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                   <div className="flex flex-col">
                     <h4 className="text-sm font-medium text-foreground mb-1">Telefon</h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
+                    <a
+                      href="tel:+905431543457"
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors leading-relaxed"
+                    >
                       +90 543 154 34 57
-                    </p>
+                    </a>
                   </div>
                 </div>
 
@@ -74,9 +77,12 @@ export default function ContactPage() {
                   <Mail className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                   <div className="flex flex-col">
                     <h4 className="text-sm font-medium text-foreground mb-1">E-Posta</h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
+                    <a
+                      href="mailto:info@yucelavize.com"
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors leading-relaxed"
+                    >
                       info@yucelavize.com
-                    </p>
+                    </a>
                   </div>
                 </div>
               </CardContent>

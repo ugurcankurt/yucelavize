@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
+import { trackGAEvent } from "@/lib/google-analytics";
 
 export function TrackingProvider() {
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export function TrackingProvider() {
 
   useEffect(() => {
     if (consentGranted) {
-      // @ts-ignore - Library lacks typescript definitions
+      // @ts-expect-error - Library lacks typescript definitions
       import("meta-capi-param-builder-clientjs")
         .then((clientParamBuilder) => {
           // Process and collect fbc, fbp, and client ip parameters into cookies
@@ -36,6 +37,32 @@ export function TrackingProvider() {
         .catch(console.error);
     }
   }, [consentGranted]);
+
+  // Delegated click listener for tel:, wa.me, and mailto: contact links across storefront
+  useEffect(() => {
+    const handleContactLinkClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor || anchor.dataset.trackedLink === "true") return;
+
+      const href = anchor.getAttribute("href") || "";
+      if (href.startsWith("tel:")) {
+        trackGAEvent("phone_click", { link_location: pathname || "/" });
+      } else if (
+        href.includes("wa.me/") ||
+        href.includes("api.whatsapp.com/")
+      ) {
+        trackGAEvent("whatsapp_click", { link_location: pathname || "/" });
+      } else if (href.startsWith("mailto:")) {
+        trackGAEvent("email_click", { link_location: pathname || "/" });
+      }
+    };
+
+    document.addEventListener("click", handleContactLinkClick);
+    return () => {
+      document.removeEventListener("click", handleContactLinkClick);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!consentGranted) return;

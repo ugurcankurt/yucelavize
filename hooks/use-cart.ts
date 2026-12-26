@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 
 export interface ProductType {
   id: string;
+  sku?: string | null;
   name: string;
   slug: string;
   price: number;

@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { trackGAEvent } from "@/lib/google-analytics";
+import { trackGAEvent, setGoogleUserData } from "@/lib/google-analytics";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const initialState: ContactFormState = {};
@@ -18,11 +18,25 @@ export function ContactForm() {
 
   useEffect(() => {
     if (state.success) {
+      if (!state.suppressed) {
+        const form = formRef.current;
+        if (form) {
+          const fd = new FormData(form);
+          const fullName = ((fd.get("name") as string) || "").trim();
+          const nameParts = fullName.split(/\s+/).filter(Boolean);
+          setGoogleUserData({
+            email: (fd.get("email") as string) || undefined,
+            phone: (fd.get("phone") as string) || undefined,
+            firstName: nameParts[0],
+            lastName: nameParts.slice(1).join(" ") || undefined,
+          });
+        }
+        trackGAEvent("contact_form_submit", { lead_source: "contact_form" });
+        trackMetaEvent("Lead", { content_category: "Contact Form" });
+      }
       formRef.current?.reset();
-      trackGAEvent("generate_lead", { lead_source: "contact_form" });
-      trackMetaEvent("Lead", { content_category: "Contact Form" });
     }
-  }, [state.success]);
+  }, [state.success, state.suppressed]);
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6">

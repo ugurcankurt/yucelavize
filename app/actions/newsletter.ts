@@ -4,6 +4,7 @@ import { resend } from "@/lib/resend";
 
 export interface NewsletterState {
   success?: boolean;
+  suppressed?: boolean;
   error?: string;
 }
 
@@ -15,7 +16,7 @@ export async function subscribeNewsletter(
   const honeypot = (formData.get("company") as string || "").trim();
 
   if (honeypot) {
-    return { success: true };
+    return { success: true, suppressed: true };
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

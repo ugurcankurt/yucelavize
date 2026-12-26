@@ -5,6 +5,8 @@ import { requestStockAlert, StockAlertState } from "@/app/actions/stock-alert";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Bell, CheckCircle2 } from "lucide-react";
+import { trackGAEvent, setGoogleUserData } from "@/lib/google-analytics";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const initialState: StockAlertState = {};
 
@@ -23,9 +25,29 @@ export function StockAlertForm({
 
   useEffect(() => {
     if (state.success) {
+      if (!state.suppressed) {
+        const form = formRef.current;
+        if (form) {
+          const fd = new FormData(form);
+          const contact = ((fd.get("contact") as string) || "").trim();
+          const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+          setGoogleUserData({
+            email: isEmail ? contact : undefined,
+            phone: !isEmail ? contact : undefined,
+          });
+        }
+        trackGAEvent("stock_alert_submit", {
+          item_name: productName,
+          item_slug: productSlug,
+        });
+        trackMetaEvent("Lead", {
+          content_name: productName,
+          content_category: "Stock Alert",
+        });
+      }
       formRef.current?.reset();
     }
-  }, [state.success]);
+  }, [state.success, state.suppressed, productName, productSlug]);
 
   if (state.success) {
     return (

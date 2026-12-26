@@ -6,8 +6,6 @@ import { Toaster } from "@/components/ui/toast";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
-import { TrackingProvider } from "@/components/storefront/tracking-provider";
-import { CookieConsent } from "@/components/storefront/cookie-consent";
 const ralewayHeading = Raleway({ subsets: ['latin'], variable: '--font-heading' });
 
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-sans' });
@@ -155,7 +153,7 @@ export default function RootLayout({
             }).replace(/</g, '\\u003c')
           }}
         />
-        {/* Google Consent Mode V2 Default State (syncs prior granted consent before gtag config) */}
+        {/* Google Consent Mode V2 Default State (runs in head before any storefront tags) */}
         <Script id="consent-mode-default" strategy="beforeInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
@@ -171,28 +169,11 @@ export default function RootLayout({
               'analytics_storage': defaultState,
               'wait_for_update': 500
             });
+            gtag('set', 'url_passthrough', true);
+            gtag('set', 'ads_data_redaction', true);
           `}
         </Script>
 
-        {/* Google Analytics GA4 */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-BWR4LR7D1T"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            if (!window.gtag) {
-              window.gtag = function(){window.dataLayer.push(arguments);};
-            }
-            window.gtag('js', new Date());
-            window.gtag('config', 'G-BWR4LR7D1T');
-            window.gtag('config', 'AW-18395561367');
-          `}
-        </Script>
-
-        <TrackingProvider />
-        <CookieConsent />
         {children}
         <Toaster />
         <Analytics />

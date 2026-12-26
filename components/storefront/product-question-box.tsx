@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { HelpCircle, CheckCircle2, ChevronDown } from "lucide-react";
-import { trackGAEvent } from "@/lib/google-analytics";
+import { trackGAEvent, setGoogleUserData } from "@/lib/google-analytics";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const initialState: ProductQuestionState = {};
@@ -32,17 +32,33 @@ export function ProductQuestionBox({
 
   useEffect(() => {
     if (state.success) {
+      if (!state.suppressed) {
+        const form = formRef.current;
+        if (form) {
+          const fd = new FormData(form);
+          const contact = ((fd.get("contact") as string) || "").trim();
+          const name = ((fd.get("name") as string) || "").trim();
+          const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+          const nameParts = name.split(/\s+/).filter(Boolean);
+          setGoogleUserData({
+            email: isEmail ? contact : undefined,
+            phone: !isEmail ? contact : undefined,
+            firstName: nameParts[0],
+            lastName: nameParts.slice(1).join(" ") || undefined,
+          });
+        }
+        trackGAEvent("product_question_submit", {
+          lead_source: "product_question",
+          item_name: productName,
+        });
+        trackMetaEvent("Lead", {
+          content_name: productName,
+          content_category: "Product Question",
+        });
+      }
       formRef.current?.reset();
-      trackGAEvent("generate_lead", {
-        lead_source: "product_question",
-        item_name: productName,
-      });
-      trackMetaEvent("Lead", {
-        content_name: productName,
-        content_category: "Product Question",
-      });
     }
-  }, [state.success, productName]);
+  }, [state.success, state.suppressed, productName]);
 
   return (
     <div className="mt-6 rounded-2xl border border-border/70 bg-card overflow-hidden">

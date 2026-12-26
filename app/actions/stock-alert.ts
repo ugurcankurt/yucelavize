@@ -4,6 +4,7 @@ import { resend } from "@/lib/resend";
 
 export interface StockAlertState {
   success?: boolean;
+  suppressed?: boolean;
   error?: string;
 }
 
@@ -16,7 +17,7 @@ export async function requestStockAlert(
   const productSlug = (formData.get("productSlug") as string || "").trim();
   const honeypot = (formData.get("hp") as string || "").trim();
 
-  if (honeypot) return { success: true };
+  if (honeypot) return { success: true, suppressed: true };
 
   if (!contact || contact.length < 5) {
     return { error: "Lütfen geçerli bir e-posta adresi veya telefon numarası girin." };
