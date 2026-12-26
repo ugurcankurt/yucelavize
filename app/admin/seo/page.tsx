@@ -99,7 +99,7 @@ const STATIC_SITE_PAGES = [
       "Yücel Avize sipariş, Havale/EFT ödeme, kargo, montaj ve iade süreçleri hakkında sıkça sorulan sorular.",
     focusKeyphrase: "sıkça sorulan sorular",
     content:
-      "<h1>Sıkça Sorulan Sorular</h1><p>Ödeme, ücretsiz kargo, teslimat süresi, ampul uyumu, boy ayarlama ve 14 gün iade koşulları hakkında tüm cevaplar.</p>",
+      "<h1>Sıkça Sorulan Sorular</h1><p>Ödeme, ücretsiz kargo, teslimat süresi, ampul uyumu, boy ayarlama ve showroom destek süreçleri hakkında tüm cevaplar.</p>",
   },
   {
     id: "order-tracking",
@@ -135,9 +135,9 @@ const STATIC_SITE_PAGES = [
     name: "İade & Değişim Politikası",
     publicHref: "/refund-policy",
     title: "İade ve Değişim Politikası | Yücel Avize",
-    description: "Yücel Avize 14 gün koşulsuz iade ve değişim koşulları.",
+    description: "Yücel Avize iade ve değişim koşulları hakkında bilgilendirme.",
     focusKeyphrase: "iade ve değişim",
-    content: "<h1>İade ve Değişim Politikası</h1><p>Teslimattan itibaren 14 gün içerisinde iade ve değişim süreçlerimiz hakkında detaylı bilgiler.</p>",
+    content: "<h1>İade ve Değişim Politikası</h1><p>İade ve değişim süreçlerimiz, hasarlı teslimat ve koşullar hakkında detaylı bilgiler.</p>",
   },
   {
     id: "shipping-policy",

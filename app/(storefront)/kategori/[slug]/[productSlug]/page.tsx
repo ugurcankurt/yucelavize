@@ -281,14 +281,6 @@ export default async function ProductDetailPage({
         "@type": "Organization",
         name: "Yücel Avize"
       },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "TR",
-        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 14,
-        returnMethod: "https://schema.org/ReturnByMail",
-        returnFees: "https://schema.org/FreeReturn"
-      },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: {

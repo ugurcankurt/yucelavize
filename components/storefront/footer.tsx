@@ -93,7 +93,7 @@ export function Footer() {
               <li><Link href="/blog" className="hover:text-foreground transition">Blog &amp; Rehber</Link></li>
               <li><Link href="/contact" className="hover:text-foreground transition">İletişim</Link></li>
               <li><Link href="/siparis-takip" className="hover:text-foreground transition">Sipariş Takibi</Link></li>
-              <li><Link href="/refund-policy" className="hover:text-foreground transition">Koşulsuz İade ve Değişim</Link></li>
+              <li><Link href="/refund-policy" className="hover:text-foreground transition">İade ve Değişim Koşulları</Link></li>
               <li><Link href="/faq" className="hover:text-foreground transition">Sıkça Sorulan Sorular</Link></li>
             </ul>
           </div>

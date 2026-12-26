@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Truck, RotateCcw } from "lucide-react";
+import { Truck, MapPin } from "lucide-react";
 import { ColorSelector } from "./color-selector";
 import { AddToCartButton } from "./add-to-cart-button";
 import { ProductType } from "@/hooks/use-cart";
@@ -121,8 +121,8 @@ export function ProductActionSection({
           <span className="font-medium text-foreground">Ücretsiz Kargo (1–4 Gün)</span>
         </div>
         <div className="flex items-center justify-center sm:justify-start gap-1.5">
-          <RotateCcw className="w-3.5 h-3.5 text-primary shrink-0" />
-          <span className="font-medium text-foreground">14 Gün İade · 2 Showroom</span>
+          <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+          <span className="font-medium text-foreground">2 İstanbul Showroom</span>
         </div>
       </div>
 

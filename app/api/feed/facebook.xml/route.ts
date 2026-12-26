@@ -147,7 +147,6 @@ export async function GET() {
       <g:product_type><![CDATA[${productType}]]></g:product_type>
       <g:google_product_category><![CDATA[Ev ve Yaşam > Aydınlatma > Avizeler]]></g:google_product_category>
       <g:inventory>${product.stock}</g:inventory>
-      <g:return_policy_label><![CDATA[14 Gün İade]]></g:return_policy_label>
       <g:shipping>
         <g:country>TR</g:country>
         <g:price>0.00 TRY</g:price>

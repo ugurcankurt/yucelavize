@@ -1100,7 +1100,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/60">
                   <Truck className="w-4 h-4 text-primary shrink-0" />
-                  <span>Ücretsiz Kargo · 14 Gün İade</span>
+                  <span>Tüm Türkiye&apos;ye Ücretsiz Kargo</span>
                 </div>
                 <a
                   href="https://wa.me/905431543457"

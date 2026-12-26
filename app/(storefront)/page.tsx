@@ -7,7 +7,7 @@ import {
   LayoutGrid,
   Truck,
   MapPin,
-  RotateCcw,
+  MessageCircle,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -72,10 +72,10 @@ export default async function Home() {
               </div>
             </div>
             <div className="flex items-center justify-center gap-2.5">
-              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+              <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
               <div className="text-xs sm:text-sm">
-                <p className="font-bold text-foreground leading-tight">14 Gün Kolay İade</p>
-                <p className="text-[11px] text-muted-foreground">WhatsApp uzman desteği</p>
+                <p className="font-bold text-foreground leading-tight">WhatsApp Uzman Desteği</p>
+                <p className="text-[11px] text-muted-foreground">Ölçü ve model danışmanlığı</p>
               </div>
             </div>
           </div>
@@ -490,7 +490,7 @@ export default async function Home() {
                 <p>
                   İstanbul Sefaköy ve İstoç showroomlarımızda sunduğumuz{" "}
                   <strong className="text-foreground">2027 avize modelleri</strong> koleksiyonunu tüm Türkiye&apos;ye ücretsiz
-                  kargo ve 14 gün iade imkanıyla gönderiyoruz. Ayarlanabilir kablo boylu gold dokulu cam sarkıtlardan mat
+                  ve korumalı kargo ile gönderiyoruz. Ayarlanabilir kablo boylu gold dokulu cam sarkıtlardan mat
                   siyah LED tasarımlara, villa ve dubleksler için özel ölçü galeri boşluğu projelerine kadar her tavan
                   yüksekliğine uygun{" "}
                   <Link href="/products" className="text-primary font-semibold hover:underline underline-offset-4">

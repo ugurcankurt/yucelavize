@@ -24,10 +24,7 @@ export default function RefundPolicyPage() {
           </p>
 
           <p>
-            14 günlük iade politikamız olduğundan ürününüzü teslim aldıktan sonra iade talebinde bulunmak için 14 gününüz vardır.
-          </p>
-          <p>
-            İade edebilmeniz için, ürününüzün size ulaştığı zamanki durumunda, yani tekrar kullanılabilir veya kullanılmamış olması, etiketli ve orijinal ambalajında olması gerekir. Ayrıca, makbuza veya satın alma belgesine sahip olmanız gerekir.
+            İade veya değişim taleplerinizde, ürünün size ulaştığı zamanki durumunda yani kullanılmamış, montajı yapılmamış, etiketli ve orijinal ambalajında olması gerekir. Ayrıca makbuz veya satın alma belgesinin ibraz edilmesi zorunludur.
           </p>
 
           <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">İade Sürecini Başlatma</h2>
@@ -62,11 +59,6 @@ export default function RefundPolicyPage() {
           <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">Değişimler</h2>
           <p>
             İstediğiniz ürüne ulaşmanın en hızlı yolu, sahip olduğunuz ürünü iade etmek ve iade kabul edildikten sonra yeni ürün için ayrı bir satın alma işlemi yapmaktır.
-          </p>
-
-          <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">Avrupa Birliği'ndeki 14 Günlük Cayma Süresi</h2>
-          <p>
-            Yukarıda belirtilenlere karşın, ürünün Avrupa Birliği'ne gönderilmesi durumunda siparişinizi herhangi bir nedenle ve herhangi bir gerekçe göstermeksizin 14 gün içinde iptal veya iade etme hakkınız vardır. Yukarıda da belirtildiği gibi, ürününüzün size ulaştığı zamanki durumunda, yani giyilmemiş veya kullanılmamış olması, etiketli ve orijinal ambalajında olması gerekir. Ayrıca, makbuza veya satın alma belgesine sahip olmanız gerekir.
           </p>
 
           <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">Para İadeleri</h2>

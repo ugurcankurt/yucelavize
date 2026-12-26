@@ -43,7 +43,7 @@ const faqs = [
   {
     question: "İade ve değişim koşulları nelerdir?",
     answer:
-      "Ürünü teslim aldığınız tarihten itibaren 14 gün içerisinde, montajı yapılmamış ve orijinal ambalajı bozulmamış olması koşuluyla iade veya değişim talebinde bulunabilirsiniz. Detaylı bilgi için İade ve Değişim Politikamızı inceleyebilirsiniz.",
+      "Montajı yapılmamış, kullanılmamış ve orijinal ambalajı bozulmamış ürünlerdeki hasar, kusur veya değişim talepleriniz için WhatsApp destek hattımızdan ya da İade ve Değişim Politikamız sayfasından bilgi alabilirsiniz.",
   },
   {
     question: "Mağazalarınızı ziyaret edebilir miyim?",

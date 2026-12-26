@@ -1,4 +1,4 @@
-import { Truck, RotateCcw, ListChecks } from "lucide-react";
+import { Truck, MapPin, ListChecks } from "lucide-react";
 
 interface ProductSpecsAndTrustProps {
   sku?: string | null;
@@ -69,12 +69,12 @@ export function ProductSpecsAndTrust({
           </span>
         </div>
         <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/60 flex flex-col items-center text-center gap-1.5">
-          <RotateCcw className="w-5 h-5 text-primary" />
+          <MapPin className="w-5 h-5 text-primary" />
           <span className="text-xs font-bold text-foreground leading-tight">
-            14 Gün İade
+            2 İstanbul Showroom
           </span>
           <span className="text-[11px] text-muted-foreground leading-tight hidden sm:inline">
-            Kolay değişim
+            Sefaköy &amp; İstoç
           </span>
         </div>
       </div>

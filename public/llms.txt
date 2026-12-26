@@ -16,7 +16,6 @@
 - Kargo: Tüm Türkiye'ye ücretsiz kargo.
 - Teslimat Süresi: Ödeme onayı sonrası 1–4 iş günü içinde kargoya teslim.
 - Ödeme Yöntemi: Banka Havalesi / EFT (sipariş sonrası IBAN bilgisi ekranda ve e-postada paylaşılır).
-- İade ve Değişim: Teslimattan itibaren 14 gün içinde, montajı yapılmamış ve orijinal ambalajı bozulmamış ürünlerde iade/değişim imkanı.
 - Özel Ölçü & Proje Desteği: Villa, dubleks galeri boşluğu, otel ve restoran projeleri için özel ölçü avize üretimi ve WhatsApp üzerinden danışmanlık.
 
 ## Ana Kategoriler

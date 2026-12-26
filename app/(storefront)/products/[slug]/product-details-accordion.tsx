@@ -89,10 +89,6 @@ export function ProductDetailsAccordion({
                   Taşıma esnasında oluşabilecek hasarlara karşı siparişiniz %100
                   sigortalıdır.
                 </li>{" "}
-                <li>
-                  Teslimat tarihinden itibaren 14 gün içerisinde koşulsuz iade
-                  ve değişim hakkınız bulunmaktadır.
-                </li>{" "}
               </ul>{" "}
             </div>{" "}
           </div>{" "}

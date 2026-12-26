@@ -33,13 +33,10 @@ export default function ShippingPolicyPage() {
           <p>Kargo firması kaynaklı gecikmelerden firmamız sorumlu tutulamaz; ancak sürecin takibi tarafımızca sağlanır.</p>
           <p>Teslimat sırasında paketin hasarlı olması durumunda, kargo görevlisine hasar tespit tutanağı tutturulması ve ürünün teslim alınmaması gerekmektedir.</p>
 
-          <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">2. Cayma Hakkı ve İade Koşulları</h2>
-          <p>6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca;</p>
+          <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">2. İade ve Değişim Koşulları</h2>
           <ul className="list-disc pl-6 space-y-2 mt-4">
-            <li>Tüketici, ürünü teslim aldığı tarihten itibaren 14 gün içerisinde, herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin cayma hakkına sahiptir.</li>
-            <li>Cayma hakkı kapsamında yapılan iadeler ücretsizdir.</li>
-            <li>İade edilecek ürünlerin; kullanılmamış, montajı yapılmamış, orijinal ambalajı bozulmamış ve tekrar satılabilir durumda olması gerekmektedir.</li>
-            <li>Ürünle birlikte gönderilen tüm aksesuarlar, montaj parçaları ve faturanın iade edilmesi zorunludur.</li>
+            <li>İade veya değişim talebi oluşturulan ürünlerin; kullanılmamış, montajı yapılmamış, orijinal ambalajı bozulmamış ve tekrar satılabilir durumda olması gerekmektedir.</li>
+            <li>Ürünle birlikte gönderilen tüm aksesuarlar, montaj parçaları ve faturanın eksiksiz şekilde gönderilmesi zorunludur.</li>
           </ul>
 
           <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">3. İade Süreci</h2>
@@ -48,7 +45,7 @@ export default function ShippingPolicyPage() {
             <li>İade talebinizi, web sitemizde yer alan iletişim kanalları üzerinden tarafımıza bildiriniz.</li>
             <li>Ürünü, anlaşmalı kargo firmamız ile tarafımızdan alacağınız iade kodunu kullanarak ücretsiz şekilde gönderebilirsiniz.</li>
             <li>Kargo firması tarafından tarafımıza ulaştırılan ürün, iade koşullarına uygunluk açısından kontrol edilir.</li>
-            <li>İade onayının ardından, ürün bedeli en geç 14 gün içerisinde ödeme yapılan yöntemle iade edilir.</li>
+            <li>İade onayının ardından, ürün bedeli ödeme yapılan yöntemle tarafınıza iade edilir.</li>
           </ul>
 
           <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">4. Cayma Hakkı Kapsamı Dışında Kalan Ürünler</h2>

@@ -45,7 +45,7 @@ export default function AboutPage() {
                 İstanbul Sefaköy ve İstoç Toptancılar Çarşısı&apos;ndaki mağazalarımızda hem ev kullanıcılarına hem de mimari projelere aydınlatma çözümleri sunuyoruz. Modern LED sarkıtlardan dokulu cam salon avizelerine, yatak odası apliklerinden yüksek tavanlı galeri boşluğu projelerine kadar her ürünü ölçü, tavan yüksekliği ve oda metrekaresine göre öneriyoruz.
               </p>
               <p>
-                İstanbul&apos;da yaşıyorsanız modelleri showroomlarımızda canlı görüp ışık rengini yerinde test edebilir; Türkiye&apos;nin diğer şehirlerindeyseniz ücretsiz kargo ve 14 gün iade imkanıyla güvenle sipariş verebilirsiniz.
+                İstanbul&apos;da yaşıyorsanız modelleri showroomlarımızda canlı görüp ışık rengini yerinde test edebilir; Türkiye&apos;nin diğer şehirlerindeyseniz ücretsiz ve korumalı kargo ile güvenle sipariş verebilirsiniz.
               </p>
             </div>
 
@@ -84,9 +84,9 @@ export default function AboutPage() {
               <div className="w-16 h-16 rounded-full bg-background flex items-center justify-center mb-6 shadow-sm border border-border">
                 <ShieldCheck className="w-8 h-8 text-primary" />
               </div>
-              <h3 className="text-lg font-bold text-foreground mb-3">14 Gün Kolay İade</h3>
+              <h3 className="text-lg font-bold text-foreground mb-3">Özel Ölçü &amp; Proje Desteği</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Montajı yapılmamış ve orijinal ambalajı bozulmamış ürünlerde teslimattan itibaren 14 gün içinde iade ve değişim imkanı.
+                Villa, dubleks galeri boşluğu, otel ve restoran projeleri için tavan yüksekliğinize özel ölçü ve proje danışmanlığı.
               </p>
             </div>
             <div className="flex flex-col items-center text-center">
