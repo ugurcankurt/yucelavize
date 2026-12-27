@@ -600,7 +600,7 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
             </div>{" "}
             <div className="space-y-2">
               {" "}
-              <Label htmlFor="depth">Derinlik (cm)</Label>{" "}
+              <Label htmlFor="depth">Uzunluk (cm)</Label>{" "}
               <Input
                 id="depth"
                 name="depth"

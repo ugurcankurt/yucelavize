@@ -89,7 +89,7 @@ function buildSmartLightingDescription({
   const dimParts: string[] = [];
   if (width && String(width).trim() && String(width) !== "?") dimParts.push(`${width} cm en`);
   if (height && String(height).trim() && String(height) !== "?") dimParts.push(`${height} cm yükseklik`);
-  if (depth && String(depth).trim() && String(depth) !== "?") dimParts.push(`${depth} cm derinlik`);
+  if (depth && String(depth).trim() && String(depth) !== "?") dimParts.push(`${depth} cm uzunluk`);
 
   const dimensionSentence =
     dimParts.length > 0
@@ -183,7 +183,7 @@ Aşağıdaki ürün için sade, somut, müşterinin karar vermesini kolaylaştı
 
 Ürün Adı: ${productName}
 Kategori: ${categoryName}
-Ölçüler: En: ${width || "?"} cm, Boy/Yükseklik: ${height || "?"} cm, Derinlik: ${depth || "?"} cm
+Ölçüler: En: ${width || "?"} cm, Boy/Yükseklik: ${height || "?"} cm, Uzunluk: ${depth || "?"} cm
 
 Kurallar:
 1. Çıktı sadece HTML formatında olsun (markdown kod bloğu kullanma, <p> ile başla).

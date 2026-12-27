@@ -46,7 +46,7 @@ export function ProductDimensions({
             <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-border shadow-sm">
               {" "}
               <span className="text-sm font-medium text-muted-foreground">
-                Derinlik
+                Uzunluk
               </span>{" "}
               <span className="font-bold text-foreground">{depth} cm</span>{" "}
             </div>

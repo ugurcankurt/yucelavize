@@ -17,7 +17,7 @@ export function ProductSpecsAndTrust({
   const dimensionParts: string[] = [];
   if (dimensions?.width) dimensionParts.push(`En: ${dimensions.width} cm`);
   if (dimensions?.height) dimensionParts.push(`Boy: ${dimensions.height} cm`);
-  if (dimensions?.depth) dimensionParts.push(`Derinlik: ${dimensions.depth} cm`);
+  if (dimensions?.depth) dimensionParts.push(`Uzunluk: ${dimensions.depth} cm`);
 
   const variations: string[] =
     features?.variations || features?.colors || [];
