@@ -212,3 +212,23 @@ export async function updateOrderCargo(
   revalidatePath("/admin/orders");
   return { success: true };
 }
+
+export async function revalidateProductStorefront(
+  productSlug?: string,
+  categorySlug?: string
+) {
+  const { error: authError } = await requireAdmin();
+  if (authError) {
+    return { error: authError };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/kategori", "layout");
+  revalidatePath("/collections", "layout");
+  if (productSlug && categorySlug) {
+    revalidatePath(`/kategori/${categorySlug}/${productSlug}`);
+  }
+  revalidatePath("/admin/products");
+  return { success: true };
+}

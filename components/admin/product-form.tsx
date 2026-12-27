@@ -6,21 +6,44 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
-import { UploadCloud, X, Sparkles, Check } from "lucide-react";
+import {
+  UploadCloud,
+  X,
+  Sparkles,
+  Plus,
+  GripVertical,
+  ChevronLeft,
+  ChevronRight,
+  Star,
+} from "lucide-react";
 import Image from "next/image";
-import { Loader2, Plus, GripVertical } from "lucide-react";
 import { convertToWebP } from "@/lib/utils/image";
 import { SeoAnalyzerPanel } from "@/components/admin/seo-analyzer-panel";
+import { revalidateProductStorefront } from "@/app/actions/admin";
+
+type GalleryImageItem =
+  | { id: string; kind: "existing"; url: string }
+  | { id: string; kind: "new"; file: File; preview: string };
+
+function getGalleryItemSrc(item: GalleryImageItem): string {
+  return item.kind === "existing" ? item.url : item.preview;
+}
 
 export function ProductForm({ initialData = null }: { initialData?: any }) {
   const router = useRouter();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
-  const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
-  const [existingImages, setExistingImages] = useState<string[]>(
-    initialData?.images || [],
+  const [galleryItems, setGalleryItems] = useState<GalleryImageItem[]>(() =>
+    (initialData?.images || []).map((url: string, idx: number) => ({
+      id: `existing-${idx}-${url}`,
+      kind: "existing" as const,
+      url,
+    })),
   );
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>(
     [],
   );
@@ -55,51 +78,150 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
     }
     fetchCategories();
   }, [supabase]);
+  const processImageFiles = async (fileList: FileList | File[]) => {
+    const files = Array.from(fileList).filter((file) =>
+      file.type.startsWith("image/"),
+    );
+    if (files.length === 0) return;
+
+    setLoading(true);
+    const newItems: GalleryImageItem[] = [];
+    for (const file of files) {
+      try {
+        const webpFile = await convertToWebP(file, {
+          maxWidth: 1200,
+          maxHeight: 1200,
+          quality: 0.8,
+        });
+        newItems.push({
+          id: `new-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          kind: "new",
+          file: webpFile,
+          preview: URL.createObjectURL(webpFile),
+        });
+      } catch (error) {
+        console.error("WebP dönüşüm hatası:", error);
+      }
+    }
+    setGalleryItems((prev) => [...prev, ...newItems]);
+    setLoading(false);
+  };
+
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setLoading(true);
-      const newImages: { file: File; preview: string }[] = [];
-      for (let i = 0; i < e.target.files.length; i++) {
-        const file = e.target.files[i];
-        try {
-          const webpFile = await convertToWebP(file, { maxWidth: 1200, maxHeight: 1200, quality: 0.8 });
-          newImages.push({
-            file: webpFile,
-            preview: URL.createObjectURL(webpFile),
-          });
-        } catch (error) {
-          console.error("WebP dönüşüm hatası:", error);
-        }
+      await processImageFiles(e.target.files);
+      e.target.value = "";
+    }
+  };
+
+  const handleDropzoneDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (draggedIndex !== null) return;
+    if (e.dataTransfer.types.includes("Files")) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      setIsDraggingFiles(true);
+    }
+  };
+
+  const handleDropzoneDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setIsDraggingFiles(false);
+    }
+  };
+
+  const handleDropzoneDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    setIsDraggingFiles(false);
+    if (draggedIndex !== null) return;
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      e.preventDefault();
+      await processImageFiles(e.dataTransfer.files);
+    }
+  };
+
+  const removeGalleryImage = (index: number) => {
+    const target = galleryItems[index];
+    if (!target) return;
+    const removedSrc = getGalleryItemSrc(target);
+    if (target.kind === "new") {
+      URL.revokeObjectURL(target.preview);
+    }
+    setGalleryItems((prev) => prev.filter((_, i) => i !== index));
+    setVariationMapping((prev) => {
+      const next = { ...prev };
+      for (const key of Object.keys(next)) {
+        if (next[key] === removedSrc) delete next[key];
       }
-      setImages((prev) => [...prev, ...newImages]);
-      setLoading(false);
+      return next;
+    });
+  };
+
+  const reorderGalleryImage = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= galleryItems.length ||
+      toIndex >= galleryItems.length
+    ) {
+      return;
+    }
+    setGalleryItems((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
+  };
+
+  const handleCardDragStart = (
+    e: React.DragEvent<HTMLDivElement>,
+    index: number,
+  ) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(index));
+  };
+
+  const handleCardDragEnter = (
+    e: React.DragEvent<HTMLDivElement>,
+    index: number,
+  ) => {
+    if (draggedIndex === null) return;
+    e.preventDefault();
+    setDragOverIndex(index);
+  };
+
+  const handleCardDragOver = (
+    e: React.DragEvent<HTMLDivElement>,
+    index: number,
+  ) => {
+    if (draggedIndex === null) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dragOverIndex !== index) {
+      setDragOverIndex(index);
     }
   };
-  const removeNewImage = (index: number) => {
-    const removedPreview = images[index]?.preview;
-    setImages((prev) => prev.filter((_, i) => i !== index));
-    if (removedPreview) {
-      setVariationMapping((prev) => {
-        const next = { ...prev };
-        for (const key of Object.keys(next)) {
-          if (next[key] === removedPreview) delete next[key];
-        }
-        return next;
-      });
+
+  const handleCardDrop = (
+    e: React.DragEvent<HTMLDivElement>,
+    toIndex: number,
+  ) => {
+    e.preventDefault();
+    const fromIndex =
+      draggedIndex !== null
+        ? draggedIndex
+        : Number.parseInt(e.dataTransfer.getData("text/plain"), 10);
+    if (!Number.isNaN(fromIndex)) {
+      reorderGalleryImage(fromIndex, toIndex);
     }
+    setDraggedIndex(null);
+    setDragOverIndex(null);
   };
-  const removeExistingImage = (index: number) => {
-    const removedUrl = existingImages[index];
-    setExistingImages((prev) => prev.filter((_, i) => i !== index));
-    if (removedUrl) {
-      setVariationMapping((prev) => {
-        const next = { ...prev };
-        for (const key of Object.keys(next)) {
-          if (next[key] === removedUrl) delete next[key];
-        }
-        return next;
-      });
-    }
+
+  const handleCardDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
   };
   const removeVariation = (varId: string) => {
     setSelectedVariations((prev) => prev.filter((c) => c !== varId));
@@ -168,27 +290,30 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
       (initialData ? "" : "-" + Date.now().toString().slice(-4));
     // add random suffix for new products to avoid collision
 
-    // 1. Upload new images to Supabase Storage
-    const newImageUrls: string[] = [];
+    // 1. Upload new images in-place to preserve exact gallery order
+    const allImages: string[] = [];
     const previewToFinalUrlMap: Record<string, string> = {};
-    for (const img of images) {
-      const fileName = `${slug}-${Date.now()}-${Math.random().toString(36).substring(7)}.webp`;
-      const { data, error: uploadError } = await supabase.storage
-        .from("product-images")
-        .upload(fileName, img.file, { cacheControl: "3600", upsert: false });
-      if (uploadError) {
-        console.error("Görsel yüklenemedi:", uploadError);
-        continue;
-      }
-      if (data) {
-        const { data: publicUrlData } = supabase.storage
+    for (const item of galleryItems) {
+      if (item.kind === "existing") {
+        allImages.push(item.url);
+      } else {
+        const fileName = `${slug}-${Date.now()}-${Math.random().toString(36).substring(7)}.webp`;
+        const { data, error: uploadError } = await supabase.storage
           .from("product-images")
-          .getPublicUrl(data.path);
-        newImageUrls.push(publicUrlData.publicUrl);
-        previewToFinalUrlMap[img.preview] = publicUrlData.publicUrl;
+          .upload(fileName, item.file, { cacheControl: "3600", upsert: false });
+        if (uploadError) {
+          console.error("Görsel yüklenemedi:", uploadError);
+          continue;
+        }
+        if (data) {
+          const { data: publicUrlData } = supabase.storage
+            .from("product-images")
+            .getPublicUrl(data.path);
+          allImages.push(publicUrlData.publicUrl);
+          previewToFinalUrlMap[item.preview] = publicUrlData.publicUrl;
+        }
       }
     }
-    const allImages = [...existingImages, ...newImageUrls];
     // Build final variation mapping (keep only URLs that still exist in allImages)
     const finalVariationMapping: Record<string, string> = {};
     for (const variation of selectedVariations) {
@@ -241,10 +366,19 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
         .insert(payload);
       error = insertError;
     }
-    setLoading(false);
     if (error) {
+      setLoading(false);
       alert("Hata oluştu:" + error.message);
     } else {
+      const selectedCategorySlug = categories.find(
+        (c) => c.id === payload.category_id,
+      )?.slug;
+      try {
+        await revalidateProductStorefront(payload.slug, selectedCategorySlug);
+      } catch (revalidateErr) {
+        console.error("Storefront revalidation failed:", revalidateErr);
+      }
+      setLoading(false);
       alert("Ürün başarıyla kaydedildi!");
       router.push("/admin/products");
       router.refresh();
@@ -262,9 +396,18 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
       <div className="space-y-4">
         {" "}
         <Label>Ürün Görselleri (Sınırsız - Otomatik WebP Dönüşümü)</Label>{" "}
-        <div className="border-2 border-dashed border-border rounded-lg p-8 flex flex-col items-center justify-center gap-4 transition-colors hover:border-border bg-muted">
+        <div
+          onDragOver={handleDropzoneDragOver}
+          onDragLeave={handleDropzoneDragLeave}
+          onDrop={handleDropzoneDrop}
+          className={`border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center gap-4 transition-colors bg-muted ${
+            isDraggingFiles
+              ? "border-primary bg-primary/5"
+              : "border-border hover:border-primary/50"
+          }`}
+        >
           {" "}
-          <div className="rounded-full bg-muted p-3 shadow-sm">
+          <div className="rounded-full bg-background p-3 shadow-sm">
             {" "}
             <UploadCloud className="w-6 h-6 text-muted-foreground" />{" "}
           </div>{" "}
@@ -295,64 +438,154 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
             Fotoğraf Seç{" "}
           </Button>{" "}
         </div>{" "}
-        {/* Preview grid */}{" "}
-        {(existingImages.length > 0 || images.length > 0) && (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-4">
-            {" "}
-            {existingImages.map((img, index) => (
-              <div
-                key={`existing-${index}`}
-                className="relative group aspect-square rounded-lg overflow-hidden border border-border shadow-sm"
-              >
-                {" "}
-                <Image
-                  src={img}
-                  alt="Preview"
-                  fill
-                  sizes="(max-width: 768px) 50vw, 20vw"
-                  className="object-cover"
-                />{" "}
-                <button
-                  type="button"
-                  onClick={() => removeExistingImage(index)}
-                  className="absolute top-1 right-1 bg-background/60 text-destructive-foreground p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-destructive"
-                >
-                  {" "}
-                  <X className="w-4 h-4" />{" "}
-                </button>{" "}
-                <div className="absolute bottom-1 left-1 bg-primary/90 text-primary-foreground text-[10px] px-1.5 py-0.5 rounded shadow-sm">
-                  {" "}
-                  Mevcut{" "}
-                </div>{" "}
-              </div>
-            ))}{" "}
-            {images.map((img, index) => (
-              <div
-                key={`new-${index}`}
-                className="relative group aspect-square rounded-lg overflow-hidden border border-border shadow-sm"
-              >
-                {" "}
-                <Image
-                  src={img.preview}
-                  alt="Preview"
-                  fill
-                  sizes="(max-width: 768px) 50vw, 20vw"
-                  className="object-cover"
-                />{" "}
-                <button
-                  type="button"
-                  onClick={() => removeNewImage(index)}
-                  className="absolute top-1 right-1 bg-background/60 text-destructive-foreground p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-destructive"
-                >
-                  {" "}
-                  <X className="w-4 h-4" />{" "}
-                </button>{" "}
-                <div className="absolute bottom-1 left-1 bg-success/90 text-success-foreground text-[10px] px-1.5 py-0.5 rounded shadow-sm">
-                  {" "}
-                  Yeni ({(img.file.size / 1024).toFixed(0)} KB){" "}
-                </div>{" "}
-              </div>
-            ))}{" "}
+        {/* Sortable preview grid */}{" "}
+        {galleryItems.length > 0 && (
+          <div className="space-y-3 mt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <GripVertical className="w-3.5 h-3.5 text-primary" />
+                Fotoğrafları sürükleyip bırakarak veya ok butonlarıyla
+                sıralayabilirsiniz.
+              </span>
+              <span>1. fotoğraf kapak görseli olarak kullanılır.</span>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              {galleryItems.map((item, index) => {
+                const src = getGalleryItemSrc(item);
+                const isCover = index === 0;
+                const isDragging = draggedIndex === index;
+                const isDropTarget =
+                  dragOverIndex === index &&
+                  draggedIndex !== null &&
+                  draggedIndex !== index;
+
+                return (
+                  <div
+                    key={item.id}
+                    draggable
+                    onDragStart={(e) => handleCardDragStart(e, index)}
+                    onDragEnter={(e) => handleCardDragEnter(e, index)}
+                    onDragOver={(e) => handleCardDragOver(e, index)}
+                    onDrop={(e) => handleCardDrop(e, index)}
+                    onDragEnd={handleCardDragEnd}
+                    className={`relative group aspect-square rounded-lg overflow-hidden border shadow-sm cursor-grab active:cursor-grabbing select-none transition-all ${
+                      isDropTarget
+                        ? "border-primary ring-2 ring-primary ring-offset-2 scale-[1.02]"
+                        : isCover
+                          ? "border-primary ring-1 ring-primary/30"
+                          : "border-border hover:border-primary/50"
+                    } ${isDragging ? "opacity-40 scale-95" : "opacity-100"}`}
+                  >
+                    <Image
+                      src={src}
+                      alt={`Ürün görseli ${index + 1}`}
+                      fill
+                      sizes="(max-width: 768px) 50vw, 20vw"
+                      className="object-cover pointer-events-none select-none"
+                      draggable={false}
+                    />
+
+                    {/* Top-left order / cover badge */}
+                    <div
+                      className={`absolute top-1.5 left-1.5 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm ${
+                        isCover
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-background/90 text-foreground border border-border/70 backdrop-blur-xs"
+                      }`}
+                    >
+                      {isCover ? (
+                        <>
+                          <Star className="w-3 h-3 fill-current" />
+                          <span>1 · Kapak</span>
+                        </>
+                      ) : (
+                        <>
+                          <GripVertical className="w-3 h-3 text-muted-foreground" />
+                          <span>{index + 1}</span>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Top-right remove button */}
+                    <button
+                      type="button"
+                      draggable={false}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeGalleryImage(index);
+                      }}
+                      title="Görseli kaldır"
+                      aria-label={`Görsel ${index + 1} kaldır`}
+                      className="absolute top-1.5 right-1.5 bg-background/85 text-foreground p-1 rounded-full shadow-sm transition-colors hover:bg-destructive hover:text-destructive-foreground"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+
+                    {/* Bottom status & reorder bar */}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent pt-6 pb-1.5 px-1.5 flex items-center justify-between gap-1">
+                      <span
+                        className={`text-[10px] font-medium px-1.5 py-0.5 rounded shadow-sm truncate ${
+                          item.kind === "existing"
+                            ? "bg-black/55 text-white"
+                            : "bg-emerald-600/90 text-white"
+                        }`}
+                      >
+                        {item.kind === "existing"
+                          ? "Mevcut"
+                          : `Yeni (${(item.file.size / 1024).toFixed(0)} KB)`}
+                      </span>
+
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        {!isCover && (
+                          <button
+                            type="button"
+                            draggable={false}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              reorderGalleryImage(index, 0);
+                            }}
+                            title="Kapak fotoğrafı yap"
+                            aria-label="Kapak fotoğrafı yap"
+                            className="p-1 rounded bg-background/90 text-foreground hover:bg-primary hover:text-primary-foreground transition-colors shadow-sm"
+                          >
+                            <Star className="w-3 h-3" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          draggable={false}
+                          disabled={index === 0}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            reorderGalleryImage(index, index - 1);
+                          }}
+                          title="Sola taşı"
+                          aria-label="Sola taşı"
+                          className="p-1 rounded bg-background/90 text-foreground hover:bg-primary hover:text-primary-foreground disabled:opacity-35 disabled:pointer-events-none transition-colors shadow-sm"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          draggable={false}
+                          disabled={index === galleryItems.length - 1}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            reorderGalleryImage(index, index + 1);
+                          }}
+                          title="Sağa taşı"
+                          aria-label="Sağa taşı"
+                          className="p-1 rounded bg-background/90 text-foreground hover:bg-primary hover:text-primary-foreground disabled:opacity-35 disabled:pointer-events-none transition-colors shadow-sm"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}{" "}
       </div>{" "}
@@ -437,8 +670,7 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
           <p className="text-xs text-muted-foreground mt-2">
             Müşterileriniz ürün detay sayfasında bu varyasyonları seçebilecektir. (Enter'a basarak ekleyebilirsiniz)
           </p>
-          {selectedVariations.length > 0 &&
-            (existingImages.length > 0 || images.length > 0) && (
+          {selectedVariations.length > 0 && galleryItems.length > 0 && (
               <div className="mt-4 p-4 bg-muted rounded-lg border border-border space-y-4">
                 <div>
                   <h4 className="text-sm font-semibold text-foreground">
@@ -466,17 +698,14 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
                             [variationId]: e.target.value,
                           }))
                         }
-                        className="text-sm border border-border rounded-md bg-muted px-2 py-1.5 w-[140px] focus:outline-none focus:ring-1 focus:ring-primary"
+                        className="text-sm border border-border rounded-md bg-muted px-2 py-1.5 w-[160px] focus:outline-none focus:ring-1 focus:ring-primary"
                       >
                         <option value="">Görsel Seçin</option>
-                        {existingImages.map((img, idx) => (
-                          <option key={`ext-${idx}`} value={img}>
-                            Mevcut Görsel {idx + 1}
-                          </option>
-                        ))}
-                        {images.map((img, idx) => (
-                          <option key={`new-${idx}`} value={img.preview}>
-                            Yeni Görsel {idx + 1}
+                        {galleryItems.map((item, idx) => (
+                          <option key={item.id} value={getGalleryItemSrc(item)}>
+                            Görsel {idx + 1}
+                            {idx === 0 ? " (Kapak)" : ""}
+                            {item.kind === "new" ? " · Yeni" : ""}
                           </option>
                         ))}
                       </select>
@@ -634,10 +863,10 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
                   }/${initialData.slug}`
                 : undefined
             }
-            images={[
-              ...existingImages.map((src) => ({ src, alt: liveName })),
-              ...images.map((img) => ({ src: img.preview, alt: liveName })),
-            ]}
+            images={galleryItems.map((item) => ({
+              src: getGalleryItemSrc(item),
+              alt: liveName,
+            }))}
             contentType="product"
           />
         </div>
