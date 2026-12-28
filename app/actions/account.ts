@@ -15,11 +15,18 @@ export async function addAddress(formData: FormData) {
   const fullName = formData.get("fullName") as string;
   const addressLine = formData.get("addressLine") as string;
   const city = formData.get("city") as string;
-  const zipCode = formData.get("zipCode") as string;
+  const state = (formData.get("state") as string | null)?.trim() || null;
+  const zipCode = (formData.get("zipCode") as string | null)?.trim() || "";
   const phone = formData.get("phone") as string;
+  const rawCountry = (formData.get("country") as string | null)?.trim().toUpperCase() || "TR";
+  const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : "TR";
 
   if (!title || !fullName || !addressLine || !city || !phone) {
     return { error: "Lütfen tüm zorunlu alanları doldurun." };
+  }
+
+  if (country !== "TR" && !zipCode) {
+    return { error: "Yurt dışı adreslerde posta kodu zorunludur." };
   }
 
   const { error } = await supabase.from("addresses").insert({
@@ -28,6 +35,8 @@ export async function addAddress(formData: FormData) {
     full_name: fullName,
     address_line: addressLine,
     city,
+    state,
+    country,
     zip_code: zipCode,
     phone,
   });

@@ -18,6 +18,11 @@ interface AdminNewOrderEmailProps {
   customerName: string;
   customerEmail: string;
   totalAmount: number;
+  shippingCost?: number | null;
+  customsTax?: number | null;
+  customsVatRate?: number | null;
+  shippingCountry?: string | null;
+  shippingCarrierTitle?: string | null;
   couponCode?: string | null;
   discountTotal?: number | null;
   items?: OrderItem[];
@@ -28,12 +33,22 @@ export const AdminNewOrderEmail = ({
   customerName,
   customerEmail,
   totalAmount,
+  shippingCost = 0,
+  customsTax = 0,
+  customsVatRate = 0,
+  shippingCountry = "TR",
+  shippingCarrierTitle,
   couponCode,
   discountTotal,
   items = [],
 }: AdminNewOrderEmailProps) => {
   const shortOrderId = orderId.split("-")[0].toUpperCase();
-  const subTotal = totalAmount + (discountTotal || 0);
+  const safeShippingCost = Number(shippingCost || 0);
+  const safeCustomsTax = Number(customsTax || 0);
+  const subTotal = Math.max(
+    0,
+    totalAmount - safeShippingCost - safeCustomsTax + (discountTotal || 0)
+  );
 
   return (
     <BaseEmailLayout previewText={`Yeni Sipariş Alındı: #${shortOrderId}`} theme="admin">
@@ -113,6 +128,26 @@ export const AdminNewOrderEmail = ({
               <span style={sharedStyles.value}>₺{subTotal.toLocaleString("tr-TR")}</span>
             </Text>
             <Text style={sharedStyles.textRow}>
+              <span style={sharedStyles.label}>
+                {shippingCountry && shippingCountry !== "TR"
+                  ? `Yurt Dışı Kargo (${shippingCountry}${shippingCarrierTitle ? ` · ${shippingCarrierTitle}` : ""}):`
+                  : "Kargo:"}
+              </span>
+              <span style={sharedStyles.value}>
+                {safeShippingCost > 0
+                  ? `₺${safeShippingCost.toLocaleString("tr-TR")}`
+                  : "Ücretsiz"}
+              </span>
+            </Text>
+            {safeCustomsTax > 0 && (
+              <Text style={sharedStyles.textRow}>
+                <span style={sharedStyles.label}>
+                  Gümrük &amp; KDV ({customsVatRate ? `%${customsVatRate} · ` : ""}DDP):
+                </span>
+                <span style={sharedStyles.value}>₺{safeCustomsTax.toLocaleString("tr-TR")}</span>
+              </Text>
+            )}
+            <Text style={sharedStyles.textRow}>
               <span style={sharedStyles.label}>İndirim ({couponCode}):</span> 
               <span style={sharedStyles.valueDiscount}>-₺{discountTotal.toLocaleString("tr-TR")}</span>
             </Text>
@@ -122,10 +157,37 @@ export const AdminNewOrderEmail = ({
             </Text>
           </>
         ) : (
-          <Text style={sharedStyles.textRow}>
-            <span style={sharedStyles.label}>Ödenen Toplam Tutar:</span> 
-            <span style={sharedStyles.valueTotalAdmin}>₺{totalAmount.toLocaleString("tr-TR")}</span>
-          </Text>
+          <>
+            {(safeShippingCost > 0 || safeCustomsTax > 0) && (
+              <>
+                <Text style={sharedStyles.textRow}>
+                  <span style={sharedStyles.label}>Ara Toplam:</span>
+                  <span style={sharedStyles.value}>₺{subTotal.toLocaleString("tr-TR")}</span>
+                </Text>
+                {safeShippingCost > 0 && (
+                  <Text style={sharedStyles.textRow}>
+                    <span style={sharedStyles.label}>
+                      Yurt Dışı Kargo ({shippingCountry || "INT"}
+                      {shippingCarrierTitle ? ` · ${shippingCarrierTitle}` : ""}):
+                    </span>
+                    <span style={sharedStyles.value}>₺{safeShippingCost.toLocaleString("tr-TR")}</span>
+                  </Text>
+                )}
+                {safeCustomsTax > 0 && (
+                  <Text style={sharedStyles.textRow}>
+                    <span style={sharedStyles.label}>
+                      Gümrük &amp; KDV ({customsVatRate ? `%${customsVatRate} · ` : ""}DDP):
+                    </span>
+                    <span style={sharedStyles.value}>₺{safeCustomsTax.toLocaleString("tr-TR")}</span>
+                  </Text>
+                )}
+              </>
+            )}
+            <Text style={sharedStyles.textRow}>
+              <span style={sharedStyles.label}>Ödenen Toplam Tutar:</span> 
+              <span style={sharedStyles.valueTotalAdmin}>₺{totalAmount.toLocaleString("tr-TR")}</span>
+            </Text>
+          </>
         )}
       </Section>
     </BaseEmailLayout>

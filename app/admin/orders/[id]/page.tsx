@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { OrderStatusSelect } from "@/components/admin/order-status-select";
 import { OrderCargoUpdate } from "@/components/admin/order-cargo-update";
 import { PrintOrderSlip } from "@/components/admin/print-order-slip";
+import { ShipEntegraOrderPanel } from "@/components/admin/shipentegra-order-panel";
+import { estimateOrderPackage } from "@/lib/shipentegra";
 import { ArrowLeft, Package, User, MapPin, Receipt, CreditCard, Truck } from "lucide-react";
 import Image from "next/image";
 
@@ -42,6 +44,26 @@ export default async function AdminOrderDetailPage({
       )
     `)
     .eq("order_id", id);
+
+  const estimatedPkg = estimateOrderPackage(
+    (orderItems || []).map((item: any) => ({
+      quantity: item.quantity,
+      features: item.product?.features || null,
+    }))
+  );
+  const firstHsCode =
+    (orderItems || []).find((i: any) => i.product?.features?.shipping?.hsCode)
+      ?.product?.features?.shipping?.hsCode || "940511";
+  const shippingCost = Number(order.shipping_cost || 0);
+  const customsTax = Number(order.customs_tax || 0);
+  const customsVatRate = Number(order.shipping_metadata?.vatRate || 0);
+  const itemsSubtotal = Math.max(
+    0,
+    Number(order.total_amount) -
+      shippingCost -
+      customsTax +
+      Number(order.discount_total || 0)
+  );
 
   return (
     <div className="space-y-6 pb-10">
@@ -135,6 +157,18 @@ export default async function AdminOrderDetailPage({
             </div>
           </div>
 
+          {/* ShipEntegra International Shipping Panel */}
+          <ShipEntegraOrderPanel
+            order={order}
+            defaultPackage={{
+              width: estimatedPkg.width,
+              height: estimatedPkg.height,
+              length: estimatedPkg.length,
+              weight: estimatedPkg.weight,
+              hsCode: String(firstHsCode),
+            }}
+          />
+
         </div>
 
         {/* Sidebar Column */}
@@ -194,22 +228,42 @@ export default async function AdminOrderDetailPage({
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Ara Toplam</span>
                 <span className="font-medium">
-                  ₺{order.total_amount + (order.discount_total || 0)}
+                  ₺{itemsSubtotal.toLocaleString("tr-TR")}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Kargo</span>
-                <span className="font-medium text-success text-xs bg-success/10 px-2 py-0.5 rounded uppercase">Ücretsiz</span>
+                <span className="text-muted-foreground">
+                  {order.shipping_country && order.shipping_country !== "TR"
+                    ? `Yurt Dışı Kargo (${order.shipping_country})`
+                    : "Kargo"}
+                </span>
+                {shippingCost > 0 ? (
+                  <span className="font-bold text-foreground">
+                    ₺{shippingCost.toLocaleString("tr-TR")}
+                  </span>
+                ) : (
+                  <span className="font-medium text-success text-xs bg-success/10 px-2 py-0.5 rounded uppercase">Ücretsiz</span>
+                )}
               </div>
+              {customsTax > 0 && (
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">
+                    Gümrük &amp; KDV ({customsVatRate ? `%${customsVatRate} · ` : ""}DDP)
+                  </span>
+                  <span className="font-bold text-foreground">
+                    ₺{customsTax.toLocaleString("tr-TR")}
+                  </span>
+                </div>
+              )}
               {order.coupon_code && (
                  <div className="flex justify-between items-center text-success">
                   <span className="font-medium">İndirim ({order.coupon_code})</span>
-                  <span className="font-bold">-₺{order.discount_total || 0}</span>
+                  <span className="font-bold">-₺{Number(order.discount_total || 0).toLocaleString("tr-TR")}</span>
                 </div>
               )}
               <div className="pt-3 mt-3 border-t flex justify-between items-center">
                 <span className="font-bold">Genel Toplam</span>
-                <span className="font-black text-xl text-primary">₺{order.total_amount}</span>
+                <span className="font-black text-xl text-primary">₺{Number(order.total_amount).toLocaleString("tr-TR")}</span>
               </div>
             </div>
           </div>

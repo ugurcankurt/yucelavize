@@ -192,6 +192,43 @@ export function OrderTrackingClient() {
             </div>
           )}
 
+          {/* Live International ShipEntegra Cargo Timeline */}
+          {state.order.shipEntegraTracking && (
+            <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                  Canlı Yurt Dışı Kargo Hareketleri (ShipEntegra)
+                </p>
+                {state.order.shipEntegraTracking.lastMileTrackingNumber && (
+                  <span className="text-xs font-mono font-semibold text-foreground bg-background px-2 py-0.5 rounded border">
+                    {state.order.shipEntegraTracking.lastMileCarrier || "Yerel Kargo"}:{" "}
+                    {state.order.shipEntegraTracking.lastMileTrackingNumber}
+                  </span>
+                )}
+              </div>
+              {state.order.shipEntegraTracking.summary && (
+                <p className="text-sm font-semibold text-foreground">
+                  {state.order.shipEntegraTracking.summary}
+                </p>
+              )}
+              {state.order.shipEntegraTracking.activities.length > 0 && (
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  {state.order.shipEntegraTracking.activities.map((act, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-start justify-between gap-3 text-xs bg-background rounded-xl px-3.5 py-2.5 border border-border/60"
+                    >
+                      <span className="font-medium text-foreground">{act.event}</span>
+                      <span className="text-muted-foreground font-mono text-[11px] shrink-0">
+                        {act.date}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Items */}
           {state.order.items.length > 0 && (
             <div className="space-y-3 pt-2">

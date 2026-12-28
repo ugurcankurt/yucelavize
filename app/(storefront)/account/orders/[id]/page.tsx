@@ -66,6 +66,16 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   const statusInfo = getStatusDisplay(order.status);
   const StatusIcon = statusInfo.icon;
   const shortOrderId = order.id.split("-")[0].toUpperCase();
+  const shippingCost = Number(order.shipping_cost || 0);
+  const customsTax = Number(order.customs_tax || 0);
+  const customsVatRate = Number(order.shipping_metadata?.vatRate || 0);
+  const itemsSubtotal = Math.max(
+    0,
+    Number(order.total_amount) -
+      shippingCost -
+      customsTax +
+      Number(order.discount_total || 0)
+  );
 
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6 lg:space-y-8 animate-in fade-in duration-500 pb-12">
@@ -233,13 +243,34 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
 
                   <div className="flex justify-between items-center text-muted-foreground">
                     <span>Ara Toplam</span>
-                    <span className="text-foreground">₺{order.total_amount.toLocaleString("tr-TR")}</span>
+                    <span className="text-foreground">₺{itemsSubtotal.toLocaleString("tr-TR")}</span>
                   </div>
 
                   <div className="flex justify-between items-center text-muted-foreground">
-                    <span>Kargo Ücreti</span>
-                    <span className="text-primary font-bold">Ücretsiz</span>
+                    <span>
+                      {order.shipping_country && order.shipping_country !== "TR"
+                        ? `Yurt Dışı Kargo (${order.shipping_country})`
+                        : "Kargo Ücreti"}
+                    </span>
+                    {shippingCost > 0 ? (
+                      <span className="text-foreground font-bold">
+                        ₺{shippingCost.toLocaleString("tr-TR")}
+                      </span>
+                    ) : (
+                      <span className="text-primary font-bold">Ücretsiz</span>
+                    )}
                   </div>
+
+                  {customsTax > 0 && (
+                    <div className="flex justify-between items-center text-muted-foreground">
+                      <span>
+                        Gümrük &amp; KDV ({customsVatRate ? `%${customsVatRate} · ` : ""}DDP)
+                      </span>
+                      <span className="text-foreground font-bold">
+                        ₺{customsTax.toLocaleString("tr-TR")}
+                      </span>
+                    </div>
+                  )}
 
                   {order.coupon_code && (
                     <div className="flex justify-between items-center text-success">

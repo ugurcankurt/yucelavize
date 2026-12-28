@@ -118,6 +118,7 @@ export interface GoogleAdsPurchaseParams {
   transactionId: string;
   value: number;
   currency?: string;
+  shipping?: number;
   discount?: number;
   coupon?: string;
   items?: GoogleEcommerceItem[];
@@ -133,6 +134,7 @@ export const trackPurchaseConversion = ({
   transactionId,
   value,
   currency = "TRY",
+  shipping = 0,
   discount,
   coupon,
   items = [],
@@ -179,7 +181,7 @@ export const trackPurchaseConversion = ({
     currency,
     ...(coupon ? { coupon } : {}),
     ...(typeof discount === "number" && discount > 0 ? { discount } : {}),
-    shipping: 0,
+    shipping,
     items,
   });
 };

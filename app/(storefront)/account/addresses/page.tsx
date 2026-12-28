@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MapPin, Edit2, Trash2, Plus } from "lucide-react";
 import { AddressDialog } from "@/components/storefront/address-dialog";
 import { deleteAddress } from "@/app/actions/account";
+import { getCountryByCode } from "@/lib/data/countries";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -70,9 +71,15 @@ export default async function AddressesPage() {
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
-                    <CardTitle className="text-base font-black text-foreground tracking-wide">
-                      {address.title}
-                    </CardTitle>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <CardTitle className="text-base font-black text-foreground tracking-wide">
+                        {address.title}
+                      </CardTitle>
+                      <Badge variant="outline" className="text-[11px] font-semibold">
+                        {getCountryByCode(address.country).flag}{" "}
+                        {getCountryByCode(address.country).name.split(" (")[0]}
+                      </Badge>
+                    </div>
                     {address.is_default && (
                       <Badge variant="default" className="mt-1 px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider">
                         Varsayılan

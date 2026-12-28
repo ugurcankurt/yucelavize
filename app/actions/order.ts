@@ -6,6 +6,11 @@ import { resend } from "@/lib/resend";
 import OrderConfirmationEmail from "@/components/emails/order-confirmation";
 import AdminNewOrderEmail from "@/components/emails/admin-new-order";
 import { WelcomeEmail } from "@/components/emails/welcome-email";
+import {
+  calculateShipEntegraRates,
+  estimateOrderPackage,
+} from "@/lib/shipentegra";
+import { calculateCustomsVat } from "@/lib/data/countries";
 import * as React from "react";
 
 export interface CreateOrderItemInput {
@@ -22,6 +27,18 @@ export interface InvoiceInfoInput {
   taxNumber?: string;
 }
 
+export interface ShippingRecipientInput {
+  name: string;
+  address1: string;
+  address2?: string;
+  city: string;
+  state?: string;
+  zipCode: string;
+  country: string;
+  phone?: string;
+  email?: string;
+}
+
 export interface CreateOrderInput {
   items: CreateOrderItemInput[];
   couponCode?: string | null;
@@ -30,6 +47,9 @@ export interface CreateOrderInput {
   customerPhone: string;
   shippingAddress: string;
   billingAddress: string;
+  shippingCountry?: string;
+  shippingCarrier?: string | null;
+  shippingRecipient?: ShippingRecipientInput;
   invoiceInfo?: InvoiceInfoInput;
   acceptedLegal: boolean;
   sendWelcomeEmail?: boolean;
@@ -249,7 +269,89 @@ export async function createOrder(input: CreateOrderInput) {
     discountTotal = Math.round(discountTotal * 100) / 100;
   }
 
-  const finalTotal = Math.max(0, Math.round((subtotal - discountTotal) * 100) / 100);
+  // 3.5 Calculate authoritative international shipping cost via ShipEntegra when country !== TR
+  const shippingCountry = (input.shippingCountry || "TR").trim().toUpperCase();
+  let shippingCost = 0;
+  let customsTax = 0;
+  let customsVatRate = 0;
+  let shippingService: string | null = null;
+  let shippingMetadata: Record<string, any> | null = null;
+
+  if (shippingCountry !== "TR") {
+    if (!/^[A-Z]{2}$/.test(shippingCountry)) {
+      return { error: "Geçersiz teslimat ülkesi seçimi." };
+    }
+
+    const packageEstimate = estimateOrderPackage(
+      input.items.map((item) => ({
+        quantity: item.quantity,
+        features: productMap.get(item.productId)?.features || null,
+      }))
+    );
+
+    try {
+      const { quotes, usdToTry, eurToTry } = await calculateShipEntegraRates(
+        shippingCountry,
+        packageEstimate.kgDesi
+      );
+
+      if (quotes.length === 0) {
+        return {
+          error:
+            "Seçilen ülke için şu anda uygun yurt dışı kargo seçeneği bulunamadı. Lütfen WhatsApp hattımızdan destek alın.",
+        };
+      }
+
+      const selectedQuote = input.shippingCarrier
+        ? quotes.find((q) => q.carrier === input.shippingCarrier)
+        : quotes[0];
+
+      if (!selectedQuote) {
+        return {
+          error:
+            "Seçilen yurt dışı kargo servisi doğrulanamadı. Lütfen kargo seçeneğinizi yenileyin.",
+        };
+      }
+
+      shippingCost = selectedQuote.totalTry;
+      shippingService = selectedQuote.carrier;
+      const vatCalc = calculateCustomsVat({
+        countryCode: shippingCountry,
+        itemsNetTotal: Math.max(0, subtotal - discountTotal),
+        shippingCost,
+      });
+      customsTax = vatCalc.customsTax;
+      customsVatRate = vatCalc.vatRate;
+
+      shippingMetadata = {
+        carrierTitle: selectedQuote.title,
+        serviceType: selectedQuote.serviceType,
+        shippingUsd: selectedQuote.totalUsd,
+        shippingEur: selectedQuote.totalEur,
+        usdToTry,
+        eurToTry,
+        packageEstimate,
+        shippingType: 1, // ShipEntegra DDP (destination VAT collected upfront)
+        vatRate: customsVatRate,
+        customsTax,
+        ...(input.shippingRecipient ? { recipient: input.shippingRecipient } : {}),
+      };
+    } catch (shipErr: any) {
+      console.error("Server ShipEntegra rate verification failed:", shipErr);
+      return {
+        error:
+          shipErr?.message ||
+          "Yurt dışı kargo ücreti hesaplanamadı. Lütfen tekrar deneyin.",
+      };
+    }
+  } else if (input.shippingRecipient) {
+    shippingMetadata = { recipient: input.shippingRecipient };
+  }
+
+  const finalTotal = Math.max(
+    0,
+    Math.round((subtotal - discountTotal + shippingCost + customsTax) * 100) / 100
+  );
 
   // 4. Keep shipping address clean (variations are now stored structurally in order_items.variation)
   const finalShippingAddress = input.shippingAddress.trim();
@@ -271,6 +373,11 @@ export async function createOrder(input: CreateOrderInput) {
     customer_phone: input.customerPhone.trim() || "0",
     shipping_address: finalShippingAddress,
     billing_address: finalBillingAddress,
+    shipping_country: shippingCountry,
+    shipping_cost: shippingCost,
+    customs_tax: customsTax,
+    shipping_service: shippingService,
+    shipping_metadata: shippingMetadata,
     total_amount: finalTotal,
     coupon_code: appliedCouponCode,
     discount_total: discountTotal,
@@ -349,6 +456,10 @@ export async function createOrder(input: CreateOrderInput) {
           orderId,
           customerName: input.customerName.trim(),
           totalAmount: finalTotal,
+          shippingCost,
+          customsTax,
+          customsVatRate,
+          shippingCountry,
           couponCode: appliedCouponCode,
           discountTotal,
           paymentMethod: "Havale / EFT",
@@ -359,12 +470,20 @@ export async function createOrder(input: CreateOrderInput) {
       resend.emails.send({
         from: `Yücel Avize Sistem <${fromEmail}>`,
         to: adminEmail,
-        subject: `Yeni Sipariş: #${shortOrderId}`,
+        subject:
+          shippingCountry !== "TR"
+            ? `Yeni Yurt Dışı Sipariş (${shippingCountry}): #${shortOrderId}`
+            : `Yeni Sipariş: #${shortOrderId}`,
         react: React.createElement(AdminNewOrderEmail, {
           orderId,
           customerName: input.customerName.trim(),
           customerEmail: input.customerEmail.trim(),
           totalAmount: finalTotal,
+          shippingCost,
+          customsTax,
+          customsVatRate,
+          shippingCountry,
+          shippingCarrierTitle: shippingMetadata?.carrierTitle || null,
           couponCode: appliedCouponCode,
           discountTotal,
           items: verifiedItems,
@@ -395,6 +514,10 @@ export async function createOrder(input: CreateOrderInput) {
     orderId,
     shortOrderId,
     totalAmount: finalTotal,
+    shippingCost,
+    customsTax,
+    customsVatRate,
+    shippingCountry,
     discountTotal,
     couponCode: appliedCouponCode,
     items: verifiedItems.map((i) => ({

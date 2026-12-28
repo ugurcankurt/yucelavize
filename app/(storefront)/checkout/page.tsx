@@ -8,12 +8,17 @@ import { toast } from "@/components/ui/toast";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, Building, Info, MapPin, Plus, Check, ChevronDown, Copy, Tag, X, FileText, ShieldCheck, Truck, MessageCircle, ShoppingBag } from "lucide-react";
+import { CheckCircle2, Building, Info, MapPin, Plus, Check, ChevronDown, Copy, Tag, X, FileText, ShieldCheck, Truck, MessageCircle, ShoppingBag, Globe, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { validateCoupon } from "@/app/actions/coupon";
 import { createOrder } from "@/app/actions/order";
 import { PageHero } from "@/components/storefront/page-hero";
 import { getCities, getDistricts } from "@/lib/data/turkey";
+import {
+  SHIPPING_COUNTRIES,
+  getCountryByCode,
+  calculateCustomsVat,
+} from "@/lib/data/countries";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { trackGAEvent, trackPurchaseConversion } from "@/lib/google-analytics";
 import { getStoredAdAttribution } from "@/lib/ad-attribution";
@@ -21,6 +26,16 @@ import {
   GoogleCustomerReviewsOptIn,
   getEstimatedDeliveryDate,
 } from "@/components/storefront/google-customer-reviews-optin";
+
+interface CheckoutShippingQuote {
+  carrier: string;
+  title: string;
+  serviceType: "EXPRESS" | "ECO" | "ROAD";
+  totalUsd: number;
+  totalTry: number;
+  totalEur: number;
+  estimatedDays: string;
+}
 
 export default function CheckoutPage() {
   const cart = useCart();
@@ -47,8 +62,18 @@ export default function CheckoutPage() {
     totalAmount: number;
     customerEmail: string;
     estimatedDeliveryDate: string;
+    shippingCountry: string;
   } | null>(null);
   const [copiedIban, setCopiedIban] = useState<string | null>(null);
+
+  // International Shipping (ShipEntegra)
+  const [shippingCountry, setShippingCountry] = useState<string>("TR");
+  const [internationalQuotes, setInternationalQuotes] = useState<CheckoutShippingQuote[]>([]);
+  const [selectedCarrier, setSelectedCarrier] = useState<string>("");
+  const [ratesLoading, setRatesLoading] = useState<boolean>(false);
+  const [ratesError, setRatesError] = useState<string | null>(null);
+  const [eurToTry, setEurToTry] = useState<number>(0);
+  const [estimatedKgDesi, setEstimatedKgDesi] = useState<number | null>(null);
 
   // Invoice Type (Bireysel / Kurumsal)
   const [invoiceType, setInvoiceType] = useState<"individual" | "corporate">("individual");
@@ -75,23 +100,27 @@ export default function CheckoutPage() {
     firstName: "",
     lastName: "",
     address: "",
+    address2: "",
     city: "",
     district: "",
+    state: "",
     zip: "",
     email: "",
     phone: "",
-    title: "Teslimat Adresim",
+    title: "Teslimat Adresi",
   });
 
   const [billingFormData, setBillingFormData] = useState({
     firstName: "",
     lastName: "",
     address: "",
+    address2: "",
     city: "",
     district: "",
+    state: "",
     zip: "",
     phone: "",
-    title: "Fatura Adresim",
+    title: "Fatura Adresi",
   });
 
   const [banks, setBanks] = useState<any[]>([]);
@@ -144,6 +173,9 @@ export default function CheckoutPage() {
           setAddresses(addrData);
           setSelectedAddressId(addrData[0].id);
           setSelectedBillingAddressId(addrData[0].id);
+          if (addrData[0].country) {
+            setShippingCountry(addrData[0].country);
+          }
         } else {
           setIsAddingNewAddress(true);
           setIsAddingBillingAddress(true);
@@ -187,11 +219,104 @@ export default function CheckoutPage() {
     });
   }, [mounted, cart]);
 
+  // Fetch live ShipEntegra shipping quotes when an international country is selected
+  const cartItemsSignature = cart.items
+    .map((i) => `${i.product.id}:${i.quantity}`)
+    .join(",");
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    if (shippingCountry === "TR") {
+      setInternationalQuotes([]);
+      setSelectedCarrier("");
+      setRatesError(null);
+      setRatesLoading(false);
+      setEstimatedKgDesi(null);
+      return;
+    }
+
+    if (cart.items.length === 0) return;
+
+    let cancelled = false;
+    async function fetchRates() {
+      setRatesLoading(true);
+      setRatesError(null);
+      try {
+        const res = await fetch("/api/shipping/rates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            country: shippingCountry,
+            items: cart.items.map((item) => ({
+              productId: item.product.id,
+              quantity: item.quantity,
+            })),
+          }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+
+        if (!res.ok || data.error) {
+          setRatesError(data.error || "Kargo fiyatları hesaplanamadı.");
+          setInternationalQuotes([]);
+          setSelectedCarrier("");
+        } else {
+          const quotes: CheckoutShippingQuote[] = data.quotes || [];
+          setInternationalQuotes(quotes);
+          setEurToTry(Number(data.eurToTry || 0));
+          setEstimatedKgDesi(data.packageEstimate?.kgDesi ?? null);
+          setSelectedCarrier((prev) =>
+            quotes.some((q) => q.carrier === prev)
+              ? prev
+              : quotes[0]?.carrier || ""
+          );
+          if (quotes.length === 0) {
+            setRatesError(
+              "Bu ülke için çevrimiçi kargo teklifi bulunamadı. WhatsApp hattımızdan özel teklif alabilirsiniz."
+            );
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          setRatesError("Yurt dışı kargo fiyatları alınırken bağlantı hatası oluştu.");
+          setInternationalQuotes([]);
+          setSelectedCarrier("");
+        }
+      } finally {
+        if (!cancelled) setRatesLoading(false);
+      }
+    }
+
+    fetchRates();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, shippingCountry, cartItemsSignature]);
+
   if (!mounted) return null;
+
+  const isInternational = shippingCountry !== "TR";
+  const selectedCountryInfo = getCountryByCode(shippingCountry);
+  const selectedQuote = isInternational
+    ? internationalQuotes.find((q) => q.carrier === selectedCarrier) || null
+    : null;
+  const activeShippingCost = selectedQuote ? selectedQuote.totalTry : 0;
+  const { vatRate: customsVatRate, customsTax } = calculateCustomsVat({
+    countryCode: shippingCountry,
+    itemsNetTotal: cart.getFinalTotal(),
+    shippingCost: activeShippingCost,
+  });
+  const grandTotal = cart.getFinalTotal() + activeShippingCost + customsTax;
 
   const formatAddressString = (addrObj: any) => {
     if (!addrObj) return "";
-    return `${addrObj.title} - ${addrObj.full_name} - ${addrObj.address_line}, ${addrObj.city} ${addrObj.zip_code} - Tel: ${addrObj.phone}`;
+    const cInfo = getCountryByCode(addrObj.country);
+    const countrySuffix =
+      cInfo.code !== "TR" ? `, ${cInfo.name.split(" (")[0]} (${cInfo.code})` : "";
+    const statePart = addrObj.state ? `, ${addrObj.state}` : "";
+    return `${addrObj.title} - ${addrObj.full_name} - ${addrObj.address_line}, ${addrObj.city}${statePart} ${addrObj.zip_code || ""}${countrySuffix} - Tel: ${addrObj.phone}`;
   };
 
   const handleCopyIban = (iban: string) => {
@@ -244,6 +369,16 @@ export default function CheckoutPage() {
     }
     setLegalError(false);
 
+    if (isInternational && (!selectedCarrier || !selectedQuote)) {
+      toast.add({
+        title: "Kargo Seçimi Gerekli",
+        description:
+          "Yurt dışı siparişlerde lütfen bir ShipEntegra kargo seçeneği seçin.",
+        type: "error",
+      } as any);
+      return;
+    }
+
     setIsSubmitting(true);
 
     let finalUserId = user?.id;
@@ -292,8 +427,14 @@ export default function CheckoutPage() {
             user_id: finalUserId,
             title: formData.title || "Teslimat Adresi",
             full_name: `${formData.firstName} ${formData.lastName}`,
-            address_line: formData.address,
-            city: `${formData.city} / ${formData.district}`,
+            address_line: isInternational && formData.address2
+              ? `${formData.address}, ${formData.address2}`
+              : formData.address,
+            city: isInternational
+              ? formData.city
+              : `${formData.city} / ${formData.district}`,
+            state: isInternational ? formData.state || null : null,
+            country: shippingCountry,
             zip_code: formData.zip,
             phone: formData.phone || "000",
           })
@@ -335,9 +476,11 @@ export default function CheckoutPage() {
 
     // 4. Prepare address and customer strings
     const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
-    const shippingString =
-      user && !isAddingNewAddress
-        ? formatAddressString(selectedAddress)
+    const useSavedShippingAddress = Boolean(user && !isAddingNewAddress && selectedAddress);
+    const shippingString = useSavedShippingAddress
+      ? formatAddressString(selectedAddress)
+      : isInternational
+        ? `${formData.title} - ${formData.firstName} ${formData.lastName} - ${formData.address}${formData.address2 ? `, ${formData.address2}` : ""}, ${formData.city}${formData.state ? `, ${formData.state}` : ""} ${formData.zip}, ${selectedCountryInfo.name} (${shippingCountry}) - Tel: ${formData.phone}`
         : `${formData.title} - ${formData.firstName} ${formData.lastName} - ${formData.address}, ${formData.city} / ${formData.district} ${formData.zip} - Tel: ${formData.phone}`;
 
     let billingString = shippingString;
@@ -345,13 +488,13 @@ export default function CheckoutPage() {
       billingString =
         user && !isAddingBillingAddress
           ? formatAddressString(addresses.find((a) => a.id === selectedBillingAddressId))
-          : `${billingFormData.title} - ${billingFormData.firstName} ${billingFormData.lastName} - ${billingFormData.address}, ${billingFormData.city} / ${billingFormData.district} ${billingFormData.zip} - Tel: ${billingFormData.phone}`;
+          : `${billingFormData.title} - ${billingFormData.firstName} ${billingFormData.lastName} - ${billingFormData.address}, ${billingFormData.city}${billingFormData.district ? ` / ${billingFormData.district}` : ""} ${billingFormData.zip} - Tel: ${billingFormData.phone}`;
     }
 
     let finalCustomerName = `${formData.firstName} ${formData.lastName}`.trim();
     let finalCustomerPhone = formData.phone;
 
-    if (user && !isAddingNewAddress && selectedAddress) {
+    if (useSavedShippingAddress && selectedAddress) {
       finalCustomerName = selectedAddress.full_name;
       finalCustomerPhone = selectedAddress.phone;
     }
@@ -374,6 +517,30 @@ export default function CheckoutPage() {
       customerPhone: finalCustomerPhone || "0",
       shippingAddress: shippingString,
       billingAddress: billingString,
+      shippingCountry,
+      shippingCarrier: isInternational ? selectedCarrier : null,
+      shippingRecipient: useSavedShippingAddress && selectedAddress
+        ? {
+            name: selectedAddress.full_name || finalCustomerName,
+            address1: selectedAddress.address_line || "",
+            city: (selectedAddress.city || "").split("/")[0]?.trim() || selectedAddress.city || "",
+            state: selectedAddress.state || undefined,
+            zipCode: selectedAddress.zip_code || (isInternational ? "00000" : "34000"),
+            country: selectedAddress.country || shippingCountry,
+            phone: selectedAddress.phone || finalCustomerPhone || undefined,
+            email: formData.email || user?.email || undefined,
+          }
+        : {
+            name: finalCustomerName,
+            address1: formData.address,
+            address2: formData.address2 || undefined,
+            city: formData.city,
+            state: isInternational ? formData.state || undefined : formData.district || undefined,
+            zipCode: formData.zip || (isInternational ? "00000" : "34000"),
+            country: shippingCountry,
+            phone: finalCustomerPhone || undefined,
+            email: formData.email || user?.email || undefined,
+          },
       invoiceInfo: {
         type: invoiceType,
         tcNo: invoiceType === "individual" ? invoiceDetails.tcNo : undefined,
@@ -433,6 +600,7 @@ export default function CheckoutPage() {
       transactionId: result.orderId!,
       value: result.totalAmount!,
       currency: "TRY",
+      shipping: result.shippingCost || 0,
       discount: result.discountTotal,
       coupon: result.couponCode || undefined,
       items: result.items,
@@ -444,7 +612,7 @@ export default function CheckoutPage() {
         street: ecStreet,
         city: ecCity,
         postalCode: ecPostalCode,
-        country: "TR",
+        country: shippingCountry,
       },
     });
 
@@ -453,7 +621,8 @@ export default function CheckoutPage() {
       shortOrderId: result.shortOrderId!,
       totalAmount: result.totalAmount!,
       customerEmail: finalCustomerEmail,
-      estimatedDeliveryDate: getEstimatedDeliveryDate(4),
+      estimatedDeliveryDate: getEstimatedDeliveryDate(isInternational ? 7 : 4),
+      shippingCountry,
     });
     setIsSubmitting(false);
     setIsSuccess(true);
@@ -468,7 +637,7 @@ export default function CheckoutPage() {
             orderId={completedOrder.orderId}
             email={completedOrder.customerEmail}
             estimatedDeliveryDate={completedOrder.estimatedDeliveryDate}
-            deliveryCountry="TR"
+            deliveryCountry={completedOrder.shippingCountry || "TR"}
           />
         )}
         <div className="max-w-xl w-full bg-background border border-border rounded-[32px] p-8 sm:p-10 text-center shadow-xl shadow-gray-100 dark:shadow-none">
@@ -585,7 +754,12 @@ export default function CheckoutPage() {
   }
 
   // Helper to render address form
-  const renderAddressForm = (data: any, setData: any, required: boolean) => (
+  const renderAddressForm = (
+    data: any,
+    setData: any,
+    required: boolean,
+    internationalMode = false
+  ) => (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
@@ -618,7 +792,11 @@ export default function CheckoutPage() {
             value={data.phone}
             onChange={(e) => setData({ ...data, phone: e.target.value })}
             required={required}
-            placeholder="05XX XXX XX XX"
+            placeholder={
+              internationalMode
+                ? selectedCountryInfo.phonePlaceholder
+                : "05XX XXX XX XX"
+            }
             className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
           />
         </div>
@@ -636,61 +814,123 @@ export default function CheckoutPage() {
       </div>
 
       <div className="space-y-2">
-        <Label className="text-muted-foreground font-semibold text-sm">Adres</Label>
+        <Label className="text-muted-foreground font-semibold text-sm">
+          {internationalMode ? "Sokak / Cadde & Bina No (Adres Satırı 1)" : "Adres"}
+        </Label>
         <Input
           value={data.address}
           onChange={(e) => setData({ ...data, address: e.target.value })}
           required={required}
-          placeholder="Mahalle, sokak, bina no..."
+          minLength={5}
+          placeholder={
+            internationalMode
+              ? "Örn: Musterstrasse 12"
+              : "Mahalle, sokak, bina no..."
+          }
           className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {internationalMode && (
         <div className="space-y-2">
-          <Label className="text-muted-foreground font-semibold text-sm">İl</Label>
-          <div className="relative">
-            <select
+          <Label className="text-muted-foreground font-semibold text-sm">
+            Apartman / Daire No (İsteğe Bağlı)
+          </Label>
+          <Input
+            value={data.address2 || ""}
+            onChange={(e) => setData({ ...data, address2: e.target.value })}
+            placeholder="Örn: Apt 4, 2. Kat"
+            className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
+          />
+        </div>
+      )}
+
+      {internationalMode ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label className="text-muted-foreground font-semibold text-sm">Şehir (City)</Label>
+            <Input
               value={data.city}
-              onChange={(e) => setData({ ...data, city: e.target.value, district: "" })}
+              onChange={(e) => setData({ ...data, city: e.target.value })}
               required={required}
-              className="h-12 w-full appearance-none bg-muted border border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl px-3 text-sm"
-            >
-              <option value="" disabled>İl Seçiniz</option>
-              {getCities().map(c => (
-                <option key={c.plate} value={c.name}>{c.name}</option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              minLength={2}
+              placeholder="Örn: Berlin, Amsterdam, Paris..."
+              className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-muted-foreground font-semibold text-sm">
+              {selectedCountryInfo.requiresState
+                ? "Eyalet / State *"
+                : "Eyalet / Bölge (İsteğe Bağlı)"}
+            </Label>
+            <Input
+              value={data.state || ""}
+              onChange={(e) => setData({ ...data, state: e.target.value })}
+              required={Boolean(required && selectedCountryInfo.requiresState)}
+              placeholder={selectedCountryInfo.requiresState ? "Örn: NY, CA, ON" : "Örn: NRW, Bayern"}
+              className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
+            />
           </div>
         </div>
-        <div className="space-y-2">
-          <Label className="text-muted-foreground font-semibold text-sm">İlçe</Label>
-          <div className="relative">
-            <select
-              value={data.district}
-              onChange={(e) => setData({ ...data, district: e.target.value })}
-              required={required}
-              disabled={!data.city}
-              className="h-12 w-full appearance-none bg-muted border border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl px-3 text-sm disabled:opacity-50"
-            >
-              <option value="" disabled>İlçe Seçiniz</option>
-              {data.city && getDistricts(data.city).map(d => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label className="text-muted-foreground font-semibold text-sm">İl</Label>
+            <div className="relative">
+              <select
+                value={data.city}
+                onChange={(e) => setData({ ...data, city: e.target.value, district: "" })}
+                required={required}
+                className="h-12 w-full appearance-none bg-muted border border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl px-3 text-sm"
+              >
+                <option value="" disabled>İl Seçiniz</option>
+                {getCities().map(c => (
+                  <option key={c.plate} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-muted-foreground font-semibold text-sm">İlçe</Label>
+            <div className="relative">
+              <select
+                value={data.district}
+                onChange={(e) => setData({ ...data, district: e.target.value })}
+                required={required}
+                disabled={!data.city}
+                className="h-12 w-full appearance-none bg-muted border border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl px-3 text-sm disabled:opacity-50"
+              >
+                <option value="" disabled>İlçe Seçiniz</option>
+                {data.city && getDistricts(data.city).map(d => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            </div>
           </div>
         </div>
-      </div>
+      )}
+
       <div className="space-y-2">
-        <Label className="text-muted-foreground font-semibold text-sm">Posta Kodu (İsteğe Bağlı)</Label>
+        <Label className="text-muted-foreground font-semibold text-sm">
+          {internationalMode ? "Posta Kodu (Postal / ZIP Code) *" : "Posta Kodu (İsteğe Bağlı)"}
+        </Label>
         <Input
-          inputMode="numeric"
+          inputMode={internationalMode ? "text" : "numeric"}
           autoComplete="postal-code"
+          required={Boolean(required && internationalMode)}
           value={data.zip}
-          onChange={(e) => setData({ ...data, zip: e.target.value.replace(/\D/g, "").slice(0, 5) })}
-          placeholder="Örn: 34295"
+          onChange={(e) =>
+            setData({
+              ...data,
+              zip: internationalMode
+                ? e.target.value.toUpperCase().slice(0, 15)
+                : e.target.value.replace(/\D/g, "").slice(0, 5),
+            })
+          }
+          placeholder={`Örn: ${internationalMode ? selectedCountryInfo.postalPlaceholder : "34295"}`}
           className="h-12 bg-muted border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl"
         />
       </div>
@@ -729,10 +969,14 @@ export default function CheckoutPage() {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
-                  Ücretsiz Kargo
+                  {isInternational
+                    ? activeShippingCost > 0
+                      ? `+₺${activeShippingCost.toLocaleString("tr-TR")} Kargo`
+                      : "Yurt Dışı"
+                    : "Ücretsiz Kargo"}
                 </span>
                 <span className="text-base font-black text-foreground">
-                  ₺{cart.getFinalTotal().toLocaleString("tr-TR")}
+                  ₺{grandTotal.toLocaleString("tr-TR")}
                 </span>
               </div>
             </button>
@@ -749,6 +993,28 @@ export default function CheckoutPage() {
                     </span>
                   </div>
                 ))}
+                {isInternational && selectedQuote && (
+                  <>
+                    <div className="flex items-center justify-between gap-3 text-xs pt-2 border-t border-border/60">
+                      <span className="text-muted-foreground font-medium">
+                        Yurt Dışı Kargo ({selectedQuote.title})
+                      </span>
+                      <span className="font-bold text-foreground shrink-0">
+                        +₺{activeShippingCost.toLocaleString("tr-TR")}
+                      </span>
+                    </div>
+                    {customsTax > 0 && (
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <span className="text-muted-foreground font-medium">
+                          Gümrük &amp; İthalat KDV (%{customsVatRate} · DDP)
+                        </span>
+                        <span className="font-bold text-primary shrink-0">
+                          +₺{customsTax.toLocaleString("tr-TR")}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -824,38 +1090,91 @@ export default function CheckoutPage() {
 
               {/* Teslimat */}
               <div className="space-y-4 pt-4 border-t border-border">
-                <h2 className="text-lg font-bold text-foreground">
-                  Teslimat Adresi
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg font-bold text-foreground">
+                    Teslimat Adresi
+                  </h2>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
+                    <Globe className="w-3.5 h-3.5" />
+                    Türkiye &amp; Avrupa Teslimat
+                  </span>
+                </div>
+
+                {/* Teslimat Ülkesi Seçimi (Yeni Adres / Misafir modunda) */}
+                {(!user || isAddingNewAddress) && (
+                  <div className="space-y-2">
+                    <Label htmlFor="shipping-country" className="text-muted-foreground font-semibold text-sm">
+                      Teslimat Ülkesi
+                    </Label>
+                    <div className="relative">
+                      <select
+                        id="shipping-country"
+                        value={shippingCountry}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          setShippingCountry(next);
+                          setFormData((prev) => ({
+                            ...prev,
+                            city: "",
+                            district: "",
+                            state: "",
+                            zip: "",
+                          }));
+                        }}
+                        className="h-12 w-full appearance-none bg-muted border border-border focus-visible:ring-primary focus-visible:border-primary rounded-xl px-3.5 pr-10 text-sm font-semibold"
+                      >
+                        {SHIPPING_COUNTRIES.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {country.flag} {country.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    </div>
+                  </div>
+                )}
 
                 {user && !isAddingNewAddress ? (
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {addresses.map((address) => (
-                        <div
-                          key={address.id}
-                          onClick={() => setSelectedAddressId(address.id)}
-                          className={`relative cursor-pointer border rounded-2xl p-5 transition-all ${selectedAddressId === address.id
-                            ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                            : 'border-border bg-background hover:border-primary/50'
-                            }`}
-                        >
-                          {selectedAddressId === address.id && (
-                            <div className="absolute top-4 right-4 text-primary">
-                              <Check className="w-5 h-5" />
+                      {addresses.map((address) => {
+                        const addrCountry = getCountryByCode(address.country);
+                        return (
+                          <div
+                            key={address.id}
+                            onClick={() => {
+                              setSelectedAddressId(address.id);
+                              setShippingCountry(addrCountry.code);
+                            }}
+                            className={`relative cursor-pointer border rounded-2xl p-5 transition-all ${selectedAddressId === address.id
+                              ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                              : 'border-border bg-background hover:border-primary/50'
+                              }`}
+                          >
+                            {selectedAddressId === address.id && (
+                              <div className="absolute top-4 right-4 text-primary">
+                                <Check className="w-5 h-5" />
+                              </div>
+                            )}
+                            <div className="flex items-center gap-2 mb-2 flex-wrap pr-6">
+                              <MapPin className="w-4 h-4 text-primary shrink-0" />
+                              <h3 className="font-bold text-foreground text-sm">{address.title}</h3>
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-muted text-foreground">
+                                {addrCountry.flag} {addrCountry.code}
+                              </span>
                             </div>
-                          )}
-                          <div className="flex items-center gap-2 mb-2">
-                            <MapPin className="w-4 h-4 text-primary" />
-                            <h3 className="font-bold text-foreground text-sm">{address.title}</h3>
+                            <div className="space-y-1 text-xs text-muted-foreground">
+                              <p className="font-semibold text-foreground">{address.full_name}</p>
+                              <p className="line-clamp-2">{address.address_line}</p>
+                              <p>
+                                {address.city}
+                                {address.state ? `, ${address.state}` : ""}
+                                {address.zip_code ? `, ${address.zip_code}` : ""}
+                              </p>
+                            </div>
                           </div>
-                          <div className="space-y-1 text-xs text-muted-foreground">
-                            <p className="font-semibold text-foreground">{address.full_name}</p>
-                            <p className="line-clamp-2">{address.address_line}</p>
-                            <p>{address.city} {address.zip_code && `, ${address.zip_code}`}</p>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                     <Button
                       type="button"
@@ -863,22 +1182,127 @@ export default function CheckoutPage() {
                       className="w-full rounded-xl border-dashed h-12"
                       onClick={() => setIsAddingNewAddress(true)}
                     >
-                      <Plus className="w-4 h-4 mr-2" /> Yeni Adres Ekle
+                      <Plus className="w-4 h-4 mr-2" /> Yeni Adres Ekle (Türkiye veya Avrupa)
                     </Button>
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {renderAddressForm(formData, setFormData, isAddingNewAddress)}
+                    {renderAddressForm(
+                      formData,
+                      setFormData,
+                      isAddingNewAddress || isInternational,
+                      isInternational
+                    )}
                     {user && addresses.length > 0 && (
                       <Button
                         type="button"
                         variant="ghost"
                         className="w-full h-12 text-muted-foreground"
-                        onClick={() => setIsAddingNewAddress(false)}
+                        onClick={() => {
+                          setIsAddingNewAddress(false);
+                          const currentSaved = addresses.find(
+                            (a) => a.id === selectedAddressId
+                          );
+                          setShippingCountry(currentSaved?.country || "TR");
+                        }}
                       >
                         Vazgeç ve Kayıtlı Adreslerimden Seç
                       </Button>
                     )}
+                  </div>
+                )}
+
+                {/* Canlı ShipEntegra Yurt Dışı Kargo Seçenekleri */}
+                {isInternational && (
+                  <div className="mt-4 p-5 rounded-2xl bg-muted/40 border border-border space-y-4 animate-in fade-in duration-300">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Truck className="w-4 h-4 text-primary" />
+                        <h3 className="text-sm font-bold text-foreground">
+                          Yurt Dışı Kargo Seçenekleri ({selectedCountryInfo.flag} {selectedCountryInfo.code})
+                        </h3>
+                      </div>
+                      {estimatedKgDesi && (
+                        <span className="text-[11px] font-medium text-muted-foreground">
+                          Tahmini Hacim: {estimatedKgDesi} desi/kg
+                        </span>
+                      )}
+                    </div>
+
+                    {ratesLoading ? (
+                      <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+                        <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                        <span>ShipEntegra canlı kargo fiyatları hesaplanıyor...</span>
+                      </div>
+                    ) : ratesError ? (
+                      <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+                        {ratesError}
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {internationalQuotes.map((quote) => {
+                          const isSelected = selectedCarrier === quote.carrier;
+                          const badgeLabel =
+                            quote.serviceType === "EXPRESS"
+                              ? "Express"
+                              : quote.serviceType === "ROAD"
+                                ? "Karayolu"
+                                : "Ekonomik";
+                          return (
+                            <button
+                              key={quote.carrier}
+                              type="button"
+                              onClick={() => setSelectedCarrier(quote.carrier)}
+                              className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                                isSelected
+                                  ? "border-primary bg-primary/5 ring-1 ring-primary"
+                                  : "border-border bg-background hover:border-primary/40"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div
+                                  className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                                    isSelected
+                                      ? "border-primary bg-primary"
+                                      : "border-muted-foreground/50"
+                                  }`}
+                                >
+                                  {isSelected && (
+                                    <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                                  )}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="text-sm font-bold text-foreground truncate">
+                                      {quote.title}
+                                    </span>
+                                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                                      {badgeLabel}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground mt-0.5">
+                                    Tahmini teslimat: {quote.estimatedDays}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <p className="text-sm font-black text-foreground">
+                                  ₺{quote.totalTry.toLocaleString("tr-TR")}
+                                </p>
+                                <p className="text-[11px] text-muted-foreground font-medium">
+                                  ≈ €{quote.totalEur.toFixed(2)}
+                                </p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                      <ShieldCheck className="w-4 h-4 inline mr-1.5 -mt-0.5 text-emerald-600 dark:text-emerald-400" />
+                      <strong>Gümrük &amp; İthalat KDV&apos;si (%{customsVatRate} · DDP)</strong> toplam tutara dahildir — kargonuz <strong>ShipEntegra</strong> ile gönderilir ve teslimatta <strong>kapıda ekstra vergi ödemezsiniz</strong>.
+                    </div>
                   </div>
                 )}
 
@@ -946,7 +1370,7 @@ export default function CheckoutPage() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {renderAddressForm(billingFormData, setBillingFormData, !useSameAddressForBilling && isAddingBillingAddress)}
+                      {renderAddressForm(billingFormData, setBillingFormData, !useSameAddressForBilling && isAddingBillingAddress, isInternational)}
                       {user && addresses.length > 0 && (
                         <Button
                           type="button"
@@ -1157,12 +1581,18 @@ export default function CheckoutPage() {
 
               <Button
                 type="submit"
-                disabled={isSubmitting || cart.items.length === 0}
+                disabled={
+                  isSubmitting ||
+                  cart.items.length === 0 ||
+                  (isInternational && (ratesLoading || !selectedQuote))
+                }
                 className="w-full h-14 rounded-full font-bold text-base bg-foreground hover:bg-foreground/90 text-background shadow-lg transition-all hover:scale-[1.01] disabled:opacity-50 mt-4"
               >
                 {isSubmitting
                   ? "Siparişiniz Oluşturuluyor..."
-                  : `Siparişi Oluştur ve IBAN Bilgilerini Gör (₺${cart.getFinalTotal().toLocaleString("tr-TR")})`}
+                  : isInternational && ratesLoading
+                    ? "Yurt Dışı Kargo Hesaplanıyor..."
+                    : `Siparişi Oluştur ve IBAN Bilgilerini Gör (₺${grandTotal.toLocaleString("tr-TR")})`}
               </Button>
 
               {/* Güven & İtiraz Giderme Şeridi */}
@@ -1173,7 +1603,11 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/60">
                   <Truck className="w-4 h-4 text-primary shrink-0" />
-                  <span>Tüm Türkiye&apos;ye Ücretsiz Kargo</span>
+                  <span>
+                    {isInternational
+                      ? "Avrupa'ya ShipEntegra Takipli Kargo"
+                      : "Tüm Türkiye'ye Ücretsiz Kargo"}
+                  </span>
                 </div>
                 <a
                   href="https://wa.me/905431543457"
@@ -1302,11 +1736,38 @@ export default function CheckoutPage() {
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-muted-foreground">
-                  <span className="font-medium text-sm">Kargo Tutarı</span>
-                  <span className="font-bold text-primary bg-primary/10 px-2 py-1 rounded-md text-[10px] uppercase tracking-wide">
-                    Ücretsiz
+                  <span className="font-medium text-sm">
+                    {isInternational
+                      ? `Yurt Dışı Kargo (${selectedCountryInfo.code})`
+                      : "Kargo Tutarı"}
                   </span>
+                  {isInternational ? (
+                    ratesLoading ? (
+                      <span className="text-xs text-muted-foreground">Hesaplanıyor...</span>
+                    ) : selectedQuote ? (
+                      <span className="font-bold text-foreground text-sm">
+                        ₺{activeShippingCost.toLocaleString("tr-TR")}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Seçiniz</span>
+                    )
+                  ) : (
+                    <span className="font-bold text-primary bg-primary/10 px-2 py-1 rounded-md text-[10px] uppercase tracking-wide">
+                      Ücretsiz
+                    </span>
+                  )}
                 </div>
+
+                {isInternational && customsTax > 0 && (
+                  <div className="flex justify-between items-center text-muted-foreground">
+                    <span className="font-medium text-sm">
+                      Gümrük &amp; KDV (%{customsVatRate} · DDP)
+                    </span>
+                    <span className="font-bold text-foreground text-sm">
+                      ₺{customsTax.toLocaleString("tr-TR")}
+                    </span>
+                  </div>
+                )}
 
                 {cart.appliedCoupon && (
                   <div className="flex justify-between items-center text-success">
@@ -1317,13 +1778,20 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                <div className="pt-4 mt-2 border-t border-border flex justify-between items-center">
+                <div className="pt-4 mt-2 border-t border-border flex justify-between items-end">
                   <span className="text-lg font-bold text-foreground">
                     Toplam
                   </span>
-                  <span className="text-3xl font-black text-foreground">
-                    ₺{cart.getFinalTotal().toLocaleString("tr-TR")}
-                  </span>
+                  <div className="text-right">
+                    <span className="text-3xl font-black text-foreground block leading-none">
+                      ₺{grandTotal.toLocaleString("tr-TR")}
+                    </span>
+                    {isInternational && eurToTry > 0 && (
+                      <span className="text-xs font-semibold text-muted-foreground mt-1 block">
+                        ≈ €{(grandTotal / eurToTry).toFixed(2)} (Güncel Kur)
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

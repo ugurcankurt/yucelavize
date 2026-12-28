@@ -67,6 +67,11 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
   const widthRef = useRef<HTMLInputElement>(null);
   const heightRef = useRef<HTMLInputElement>(null);
   const depthRef = useRef<HTMLInputElement>(null);
+  const boxWidthRef = useRef<HTMLInputElement>(null);
+  const boxHeightRef = useRef<HTMLInputElement>(null);
+  const boxLengthRef = useRef<HTMLInputElement>(null);
+  const weightKgRef = useRef<HTMLInputElement>(null);
+  const hsCodeRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     async function fetchCategories() {
       const { data } = await supabase
@@ -350,6 +355,21 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
           width: widthRef.current?.value || null,
           height: heightRef.current?.value || null,
           depth: depthRef.current?.value || null,
+        },
+        shipping: {
+          boxWidth: boxWidthRef.current?.value
+            ? Number(boxWidthRef.current.value)
+            : null,
+          boxHeight: boxHeightRef.current?.value
+            ? Number(boxHeightRef.current.value)
+            : null,
+          boxLength: boxLengthRef.current?.value
+            ? Number(boxLengthRef.current.value)
+            : null,
+          weightKg: weightKgRef.current?.value
+            ? Number(weightKgRef.current.value)
+            : null,
+          hsCode: hsCodeRef.current?.value?.trim() || "940511",
         },
       },
     };
@@ -847,6 +867,85 @@ export function ProductForm({ initialData = null }: { initialData?: any }) {
             gösterilecektir.{" "}
           </p>{" "}
         </div>{" "}
+
+        <div className="pt-6 border-t border-border">
+          <h3 className="text-lg font-semibold mb-1 text-foreground">
+            Yurt Dışı Kargo / Koli Bilgileri (ShipEntegra — Opsiyonel)
+          </h3>
+          <p className="text-xs text-muted-foreground mb-4">
+            Avrupa ve yurt dışı siparişlerde canlı kargo hesaplaması (desi) ve gümrük beyanı (GTİP) için ambalajlı koli ölçülerini girebilirsiniz. Boş bırakılırsa ürün ölçülerinden otomatik tahmini koli hesaplanır.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 bg-muted p-4 rounded-lg border border-border">
+            <div className="space-y-2">
+              <Label htmlFor="boxWidth" className="text-xs">Koli En (cm)</Label>
+              <Input
+                id="boxWidth"
+                name="boxWidth"
+                ref={boxWidthRef}
+                defaultValue={initialData?.features?.shipping?.boxWidth || ""}
+                type="number"
+                min={1}
+                max={300}
+                placeholder="Örn: 50"
+                className="bg-background"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="boxHeight" className="text-xs">Koli Boy (cm)</Label>
+              <Input
+                id="boxHeight"
+                name="boxHeight"
+                ref={boxHeightRef}
+                defaultValue={initialData?.features?.shipping?.boxHeight || ""}
+                type="number"
+                min={1}
+                max={300}
+                placeholder="Örn: 22"
+                className="bg-background"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="boxLength" className="text-xs">Koli Uzunluk (cm)</Label>
+              <Input
+                id="boxLength"
+                name="boxLength"
+                ref={boxLengthRef}
+                defaultValue={initialData?.features?.shipping?.boxLength || ""}
+                type="number"
+                min={1}
+                max={300}
+                placeholder="Örn: 50"
+                className="bg-background"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="weightKg" className="text-xs">Brüt Ağırlık (kg)</Label>
+              <Input
+                id="weightKg"
+                name="weightKg"
+                ref={weightKgRef}
+                defaultValue={initialData?.features?.shipping?.weightKg || ""}
+                type="number"
+                step="0.1"
+                min={0.1}
+                max={1000}
+                placeholder="Örn: 4.5"
+                className="bg-background"
+              />
+            </div>
+            <div className="space-y-2 col-span-2 md:col-span-1">
+              <Label htmlFor="hsCode" className="text-xs">GTİP / HS Kodu</Label>
+              <Input
+                id="hsCode"
+                name="hsCode"
+                ref={hsCodeRef}
+                defaultValue={initialData?.features?.shipping?.hsCode || "940511"}
+                placeholder="940511"
+                className="bg-background font-mono text-xs"
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Canlı SEO Analizi */}
         <div className="pt-6 border-t border-border">

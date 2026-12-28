@@ -2,6 +2,11 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { buildProductReviewUrl } from "@/lib/review-token";
+import {
+  getShipEntegraCargoActivities,
+  isShipEntegraConfigured,
+  type ShipEntegraTrackingResult,
+} from "@/lib/shipentegra";
 
 export interface TrackedOrderResult {
   error?: string;
@@ -15,6 +20,9 @@ export interface TrackedOrderResult {
     shippingCompany: string | null;
     trackingNumber: string | null;
     trackingUrl: string | null;
+    shippingCountry?: string;
+    shippingCost?: number;
+    shipEntegraTracking?: ShipEntegraTrackingResult | null;
     items: {
       quantity: number;
       unitPrice: number;
@@ -74,6 +82,9 @@ export async function trackOrder(
     shippingCompany: string | null;
     trackingNumber: string | null;
     trackingUrl: string | null;
+    shippingCountry?: string | null;
+    shippingCost?: number | null;
+    shipentegraOrderId?: number | null;
     items: {
       productId?: string | null;
       productSlug?: string | null;
@@ -86,6 +97,20 @@ export async function trackOrder(
     }[];
   };
 
+  let shipEntegraTracking: ShipEntegraTrackingResult | null = null;
+  const isInternationalOrSe =
+    Boolean(rawOrder.shipentegraOrderId) ||
+    (rawOrder.shippingCountry && rawOrder.shippingCountry !== "TR");
+  if (
+    isInternationalOrSe &&
+    rawOrder.trackingNumber &&
+    isShipEntegraConfigured()
+  ) {
+    shipEntegraTracking = await getShipEntegraCargoActivities(
+      rawOrder.trackingNumber
+    );
+  }
+
   return {
     order: {
       shortId: rawOrder.shortId,
@@ -97,6 +122,9 @@ export async function trackOrder(
       shippingCompany: rawOrder.shippingCompany,
       trackingNumber: rawOrder.trackingNumber,
       trackingUrl: rawOrder.trackingUrl,
+      shippingCountry: rawOrder.shippingCountry || "TR",
+      shippingCost: Number(rawOrder.shippingCost || 0),
+      shipEntegraTracking,
       items: (rawOrder.items || []).map((item) => ({
         quantity: item.quantity,
         unitPrice: item.unitPrice,
