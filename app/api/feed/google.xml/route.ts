@@ -3,10 +3,11 @@ import { createClient } from "@supabase/supabase-js";
 import {
   estimateOrderPackage,
   getCheapestShipEntegraQuote,
+  getShipEntegraExchangeRates,
   isShipEntegraConfigured,
   type ShipEntegraRateQuote,
 } from "@/lib/shipentegra";
-import { calculateCustomsVat } from "@/lib/data/countries";
+import { calculateCustomsVat, FALLBACK_TRY_RATES } from "@/lib/data/countries";
 
 export const revalidate = 21600; // Cache for 6 hours
 export const maxDuration = 30;
@@ -76,7 +77,14 @@ export async function GET() {
 
   // Fetch live ShipEntegra rates per unique (country, kgDesi bucket) in parallel batches
   const quoteMatrix = new Map<string, ShipEntegraRateQuote | null>();
+  let currencyRates: Record<string, number> = { ...FALLBACK_TRY_RATES };
   if (isShipEntegraConfigured()) {
+    try {
+      const liveRates = await getShipEntegraExchangeRates();
+      currencyRates = { ...FALLBACK_TRY_RATES, ...liveRates };
+    } catch {
+      // Fallback rates already initialized
+    }
     const pairs: Array<{ country: string; kg: number }> = [];
     for (const country of GMC_INTERNATIONAL_COUNTRIES) {
       for (const kg of uniqueKgBuckets) {
@@ -131,7 +139,7 @@ export async function GET() {
         .replace(/\s+/g, " ")
         .trim();
       if (!description) {
-        description = `${product.name} — Yücel Avize güvencesi ile Türkiye'ye ücretsiz kargo ve Avrupa'ya takipli gönderim.`;
+        description = `${product.name} — Yücel Avize güvencesi ile Türkiye'ye ücretsiz kargo, İngiltere ve Avrupa'ya DDP takipli gönderim.`;
       }
       if (description.length > 5000) {
         description = description.substring(0, 4997) + "...";
@@ -210,6 +218,8 @@ export async function GET() {
           countryCode: country,
           itemsNetTotal: finalPrice,
           shippingCost: quote.totalTry,
+          currencyRates,
+          distinctHsCount: 1,
         });
         // Include DDP customs/VAT in shipping cost so Google's checkout check matches exact payable total
         const totalDdpShippingTry = quote.totalTry + customsTax;

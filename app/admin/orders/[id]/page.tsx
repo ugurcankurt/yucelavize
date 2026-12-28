@@ -57,6 +57,12 @@ export default async function AdminOrderDetailPage({
   const shippingCost = Number(order.shipping_cost || 0);
   const customsTax = Number(order.customs_tax || 0);
   const customsVatRate = Number(order.shipping_metadata?.vatRate || 0);
+  const customsSummaryLabel =
+    order.shipping_metadata?.customsSummaryLabel ||
+    `Gümrük & KDV (${customsVatRate ? `%${customsVatRate} · ` : ""}DDP)`;
+  const customsDuty = Number(order.shipping_metadata?.customsDuty || 0);
+  const importVat = Number(order.shipping_metadata?.importVat || 0);
+  const handlingFee = Number(order.shipping_metadata?.handlingFee || 0);
   const itemsSubtotal = Math.max(
     0,
     Number(order.total_amount) -
@@ -246,13 +252,22 @@ export default async function AdminOrderDetailPage({
                 )}
               </div>
               {customsTax > 0 && (
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">
-                    Gümrük &amp; KDV ({customsVatRate ? `%${customsVatRate} · ` : ""}DDP)
-                  </span>
-                  <span className="font-bold text-foreground">
-                    ₺{customsTax.toLocaleString("tr-TR")}
-                  </span>
+                <div className="space-y-1">
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="text-muted-foreground">
+                      {customsSummaryLabel}
+                    </span>
+                    <span className="font-bold text-foreground shrink-0">
+                      ₺{customsTax.toLocaleString("tr-TR")}
+                    </span>
+                  </div>
+                  {(customsDuty > 0 || handlingFee > 0) && importVat > 0 && (
+                    <p className="text-[11px] text-muted-foreground">
+                      KDV: ₺{importVat.toLocaleString("tr-TR")}
+                      {customsDuty > 0 ? ` · Gümrük: ₺${customsDuty.toLocaleString("tr-TR")}` : ""}
+                      {handlingFee > 0 ? ` · AB Harç: ₺${handlingFee.toLocaleString("tr-TR")}` : ""}
+                    </p>
+                  )}
                 </div>
               )}
               {order.coupon_code && (

@@ -281,33 +281,57 @@ export default async function ProductDetailPage({
         "@type": "Organization",
         name: "Yücel Avize"
       },
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingRate: {
-          "@type": "MonetaryAmount",
-          value: 0,
-          currency: "TRY"
-        },
-        shippingDestination: {
-          "@type": "DefinedRegion",
-          addressCountry: "TR"
-        },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          handlingTime: {
-            "@type": "QuantitativeValue",
-            minValue: 0,
-            maxValue: 2,
-            unitCode: "d"
+      shippingDetails: [
+        {
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: 0,
+            currency: "TRY"
           },
-          transitTime: {
-            "@type": "QuantitativeValue",
-            minValue: 1,
-            maxValue: 4,
-            unitCode: "d"
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "TR"
+          },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: {
+              "@type": "QuantitativeValue",
+              minValue: 0,
+              maxValue: 2,
+              unitCode: "d"
+            },
+            transitTime: {
+              "@type": "QuantitativeValue",
+              minValue: 1,
+              maxValue: 4,
+              unitCode: "d"
+            }
+          }
+        },
+        {
+          "@type": "OfferShippingDetails",
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: ["GB", "DE", "NL", "FR", "BE", "AT", "CH"]
+          },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: {
+              "@type": "QuantitativeValue",
+              minValue: 1,
+              maxValue: 3,
+              unitCode: "d"
+            },
+            transitTime: {
+              "@type": "QuantitativeValue",
+              minValue: 2,
+              maxValue: 10,
+              unitCode: "d"
+            }
           }
         }
-      }
+      ]
     },
     ...(aggregateRating ? { aggregateRating } : {}),
     ...(jsonLdReviews ? { review: jsonLdReviews } : {})

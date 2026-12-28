@@ -101,7 +101,7 @@ export default function RootLayout({
                     "@type": "ContactPoint",
                     "telephone": "+90-543-154-3457",
                     "contactType": "customer service",
-                    "areaServed": "TR",
+                    "areaServed": ["TR", "GB", "DE", "NL", "FR", "BE", "AT", "CH"],
                     "availableLanguage": "Turkish"
                   },
                   "sameAs": [

@@ -27,10 +27,17 @@ export default function ShippingPolicyPage() {
             Bu sayfa, <strong>Yücel Avize</strong> markası üzerinden gerçekleştirilen satışlarda teslimat ve iade süreçlerine ilişkin şartları düzenler. Tüm işlemler, YÜCEL AVİZE tarafından yürütülmektedir.
           </p>
 
-          <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">1. Teslimat Koşulları</h2>
-          <p>Siparişler, ödeme onayının ardından stok durumuna bağlı olarak 1–5 iş günü içerisinde kargoya teslim edilir.</p>
-          <p>Teslimatlar, anlaşmalı kargo firmaları aracılığıyla Türkiye sınırları içerisinde yapılmaktadır.</p>
-          <p>Kargo firması kaynaklı gecikmelerden firmamız sorumlu tutulamaz; ancak sürecin takibi tarafımızca sağlanır.</p>
+          <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">1. Teslimat Koşulları (Türkiye, İngiltere &amp; Avrupa)</h2>
+          <p>Siparişler, ödeme onayının ardından stok durumuna bağlı olarak 1–4 iş günü içerisinde özenle paketlenerek kargoya teslim edilir.</p>
+          <p><strong>Yurt İçi Teslimat (Türkiye):</strong> Türkiye sınırları içerisindeki tüm siparişlerde kargo tamamen ücretsizdir.</p>
+          <p><strong>Yurt Dışı Teslimat (İngiltere / Birleşik Krallık, Avrupa Birliği, İsviçre, Norveç, ABD, Kanada ve Avustralya):</strong> Uluslararası siparişler anlaşmalı lojistik partnerimiz <strong>ShipEntegra</strong> (İngiltere Eko Plus, Karayolu, Widect, Express, UPS) aracılığıyla <strong>DDP (Delivered Duty Paid — Gümrük Vergisi ve İthalat KDV&apos;si Ödenmiş)</strong> modeliyle gönderilir.</p>
+          <ul className="list-disc pl-6 space-y-2 mt-4">
+            <li><strong>İngiltere (Birleşik Krallık — GB):</strong> İngiltere–Türkiye Serbest Ticaret Anlaşması ve UK Global Tariff (HS 9405.11) kapsamında aydınlatma ürünlerinde gümrük vergisi %0&apos;dır. %20 UK İthalat KDV&apos;si (UK VAT) ödeme ekranında DDP olarak hesaplanır; teslimatta kapıda ekstra vergi çıkmaz.</li>
+            <li><strong>Avrupa Birliği (AB):</strong> 1 Temmuz 2026 ve 1 Kasım 2026 AB gümrük düzenlemeleri uyarınca 150€ altı siparişlerde kalem başına 3€ sabit gümrük vergisi + 2€ AB işlem harcı ve hedef ülke KDV&apos;si; 150€ üzeri siparişlerde %2,7 standart aydınlatma gümrük vergisi + 2€ işlem harcı ve hedef ülke KDV&apos;si DDP kapsamında ödeme anında tahsil edilir.</li>
+            <li><strong>İsviçre (CH):</strong> 2024 sanayi tarifesi muafiyeti kapsamında gümrük vergisi %0&apos;dır; %8,1 İsviçre KDV&apos;si (5 CHF altı vergi muafiyeti dikkate alınarak) DDP olarak hesaplanır.</li>
+            <li><strong>Teslimat Süreleri:</strong> Express servislerde 2–4 iş günü, İngiltere Eko Plus / Ekonomik hava servislerinde 4–7 iş günü, Karayolu servislerinde 6–10 iş günüdür.</li>
+          </ul>
+          <p className="mt-4">Kargo firması kaynaklı gecikmelerden firmamız sorumlu tutulamaz; ancak sürecin takibi tarafımızca sağlanır.</p>
           <p>Teslimat sırasında paketin hasarlı olması durumunda, kargo görevlisine hasar tespit tutanağı tutturulması ve ürünün teslim alınmaması gerekmektedir.</p>
 
           <h2 className="text-2xl font-bold mt-10 mb-4 text-foreground">2. İade ve Değişim Koşulları</h2>

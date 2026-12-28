@@ -36,7 +36,10 @@ export function ProductSpecsAndTrust({
       label: "Stok Durumu",
       value: stock > 0 ? "Stokta Var (Hızlı Gönderim)" : "Tükendi",
     },
-    { label: "Teslimat", value: "1-4 İş Günü · Ücretsiz Kargo" },
+    {
+      label: "Teslimat",
+      value: "Türkiye İçi Ücretsiz (1-4 İş Günü) · İngiltere & Avrupa DDP Gönderim",
+    },
   ];
 
   // Include any additional simple string attributes from features

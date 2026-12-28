@@ -18,6 +18,7 @@ import {
   SHIPPING_COUNTRIES,
   getCountryByCode,
   calculateCustomsVat,
+  formatLocalCurrencyEstimate,
 } from "@/lib/data/countries";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { trackGAEvent, trackPurchaseConversion } from "@/lib/google-analytics";
@@ -34,6 +35,10 @@ interface CheckoutShippingQuote {
   totalUsd: number;
   totalTry: number;
   totalEur: number;
+  totalGbp?: number;
+  localAmount?: number;
+  localCurrency?: string;
+  localSymbol?: string;
   estimatedDays: string;
 }
 
@@ -72,7 +77,8 @@ export default function CheckoutPage() {
   const [selectedCarrier, setSelectedCarrier] = useState<string>("");
   const [ratesLoading, setRatesLoading] = useState<boolean>(false);
   const [ratesError, setRatesError] = useState<string | null>(null);
-  const [eurToTry, setEurToTry] = useState<number>(0);
+  const [currencyRates, setCurrencyRates] = useState<Record<string, number>>({});
+  const [distinctHsCount, setDistinctHsCount] = useState<number>(1);
   const [estimatedKgDesi, setEstimatedKgDesi] = useState<number | null>(null);
 
   // Invoice Type (Bireysel / Kurumsal)
@@ -233,6 +239,7 @@ export default function CheckoutPage() {
       setRatesError(null);
       setRatesLoading(false);
       setEstimatedKgDesi(null);
+      setDistinctHsCount(1);
       return;
     }
 
@@ -264,7 +271,11 @@ export default function CheckoutPage() {
         } else {
           const quotes: CheckoutShippingQuote[] = data.quotes || [];
           setInternationalQuotes(quotes);
-          setEurToTry(Number(data.eurToTry || 0));
+          setCurrencyRates(
+            data.currencyRates ||
+              (data.eurToTry ? { EUR: Number(data.eurToTry), USD: Number(data.usdToTry || 0), GBP: Number(data.gbpToTry || 0), CHF: Number(data.chfToTry || 0) } : {})
+          );
+          setDistinctHsCount(Number(data.distinctHsCount || 1));
           setEstimatedKgDesi(data.packageEstimate?.kgDesi ?? null);
           setSelectedCarrier((prev) =>
             quotes.some((q) => q.carrier === prev)
@@ -303,12 +314,18 @@ export default function CheckoutPage() {
     ? internationalQuotes.find((q) => q.carrier === selectedCarrier) || null
     : null;
   const activeShippingCost = selectedQuote ? selectedQuote.totalTry : 0;
-  const { vatRate: customsVatRate, customsTax } = calculateCustomsVat({
+  const customsCalc = calculateCustomsVat({
     countryCode: shippingCountry,
     itemsNetTotal: cart.getFinalTotal(),
     shippingCost: activeShippingCost,
+    currencyRates,
+    distinctHsCount,
   });
+  const customsTax = customsCalc.customsTax;
   const grandTotal = cart.getFinalTotal() + activeShippingCost + customsTax;
+  const localGrandTotalText = isInternational
+    ? formatLocalCurrencyEstimate(grandTotal, shippingCountry, currencyRates)
+    : null;
 
   const formatAddressString = (addrObj: any) => {
     if (!addrObj) return "";
@@ -1006,7 +1023,7 @@ export default function CheckoutPage() {
                     {customsTax > 0 && (
                       <div className="flex items-center justify-between gap-3 text-xs">
                         <span className="text-muted-foreground font-medium">
-                          Gümrük &amp; İthalat KDV (%{customsVatRate} · DDP)
+                          {customsCalc.summaryLabel}
                         </span>
                         <span className="font-bold text-primary shrink-0">
                           +₺{customsTax.toLocaleString("tr-TR")}
@@ -1096,7 +1113,7 @@ export default function CheckoutPage() {
                   </h2>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
                     <Globe className="w-3.5 h-3.5" />
-                    Türkiye &amp; Avrupa Teslimat
+                    Türkiye, İngiltere &amp; Avrupa Teslimat
                   </span>
                 </div>
 
@@ -1182,7 +1199,7 @@ export default function CheckoutPage() {
                       className="w-full rounded-xl border-dashed h-12"
                       onClick={() => setIsAddingNewAddress(true)}
                     >
-                      <Plus className="w-4 h-4 mr-2" /> Yeni Adres Ekle (Türkiye veya Avrupa)
+                      <Plus className="w-4 h-4 mr-2" /> Yeni Adres Ekle (Türkiye, İngiltere veya Avrupa)
                     </Button>
                   </div>
                 ) : (
@@ -1290,7 +1307,9 @@ export default function CheckoutPage() {
                                   ₺{quote.totalTry.toLocaleString("tr-TR")}
                                 </p>
                                 <p className="text-[11px] text-muted-foreground font-medium">
-                                  ≈ €{quote.totalEur.toFixed(2)}
+                                  {quote.localAmount !== undefined && quote.localSymbol
+                                    ? `≈ ${quote.localSymbol}${quote.localAmount.toFixed(2)}`
+                                    : `≈ €${quote.totalEur.toFixed(2)}`}
                                 </p>
                               </div>
                             </button>
@@ -1301,7 +1320,7 @@ export default function CheckoutPage() {
 
                     <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
                       <ShieldCheck className="w-4 h-4 inline mr-1.5 -mt-0.5 text-emerald-600 dark:text-emerald-400" />
-                      <strong>Gümrük &amp; İthalat KDV&apos;si (%{customsVatRate} · DDP)</strong> toplam tutara dahildir — kargonuz <strong>ShipEntegra</strong> ile gönderilir ve teslimatta <strong>kapıda ekstra vergi ödemezsiniz</strong>.
+                      {customsCalc.legalNote}
                     </div>
                   </div>
                 )}
@@ -1605,7 +1624,7 @@ export default function CheckoutPage() {
                   <Truck className="w-4 h-4 text-primary shrink-0" />
                   <span>
                     {isInternational
-                      ? "Avrupa'ya ShipEntegra Takipli Kargo"
+                      ? "İngiltere & Avrupa'ya ShipEntegra Takipli Kargo"
                       : "Tüm Türkiye'ye Ücretsiz Kargo"}
                   </span>
                 </div>
@@ -1759,13 +1778,26 @@ export default function CheckoutPage() {
                 </div>
 
                 {isInternational && customsTax > 0 && (
-                  <div className="flex justify-between items-center text-muted-foreground">
-                    <span className="font-medium text-sm">
-                      Gümrük &amp; KDV (%{customsVatRate} · DDP)
-                    </span>
-                    <span className="font-bold text-foreground text-sm">
-                      ₺{customsTax.toLocaleString("tr-TR")}
-                    </span>
+                  <div className="space-y-1">
+                    <div className="flex justify-between items-center text-muted-foreground gap-2">
+                      <span className="font-medium text-sm">
+                        {customsCalc.summaryLabel}
+                      </span>
+                      <span className="font-bold text-foreground text-sm shrink-0">
+                        ₺{customsTax.toLocaleString("tr-TR")}
+                      </span>
+                    </div>
+                    {(customsCalc.customsDuty > 0 || customsCalc.handlingFee > 0) && customsCalc.importVat > 0 && (
+                      <p className="text-[11px] text-muted-foreground">
+                        İthalat KDV: ₺{customsCalc.importVat.toLocaleString("tr-TR")}
+                        {customsCalc.customsDuty > 0
+                          ? ` · Gümrük Vergisi: ₺${customsCalc.customsDuty.toLocaleString("tr-TR")}`
+                          : ""}
+                        {customsCalc.handlingFee > 0
+                          ? ` · AB İşlem Harcı: ₺${customsCalc.handlingFee.toLocaleString("tr-TR")}`
+                          : ""}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -1786,9 +1818,9 @@ export default function CheckoutPage() {
                     <span className="text-3xl font-black text-foreground block leading-none">
                       ₺{grandTotal.toLocaleString("tr-TR")}
                     </span>
-                    {isInternational && eurToTry > 0 && (
+                    {isInternational && localGrandTotalText && (
                       <span className="text-xs font-semibold text-muted-foreground mt-1 block">
-                        ≈ €{(grandTotal / eurToTry).toFixed(2)} (Güncel Kur)
+                        {localGrandTotalText} (Güncel Kur)
                       </span>
                     )}
                   </div>

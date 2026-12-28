@@ -19,7 +19,8 @@ export async function addAddress(formData: FormData) {
   const zipCode = (formData.get("zipCode") as string | null)?.trim() || "";
   const phone = formData.get("phone") as string;
   const rawCountry = (formData.get("country") as string | null)?.trim().toUpperCase() || "TR";
-  const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : "TR";
+  const normalizedCountry = rawCountry === "UK" ? "GB" : rawCountry;
+  const country = /^[A-Z]{2}$/.test(normalizedCountry) ? normalizedCountry : "TR";
 
   if (!title || !fullName || !addressLine || !city || !phone) {
     return { error: "Lütfen tüm zorunlu alanları doldurun." };

@@ -8,7 +8,7 @@ import {
   adminFetchShipEntegraTracking,
   adminMarkShipEntegraEtgb,
 } from "@/app/actions/shipentegra";
-import { SHIPPING_COUNTRIES } from "@/lib/data/countries";
+import { SHIPPING_COUNTRIES, getCountryByCode } from "@/lib/data/countries";
 import type {
   ShipEntegraRateQuote,
   ShipEntegraTrackingResult,
@@ -73,12 +73,13 @@ export function ShipEntegraOrderPanel({
   const savedPkg = order.shipping_metadata?.packageEstimate || {};
 
   // Recipient state
-  const [country, setCountry] = useState<string>(
+  const initialCountry =
     savedRecipient.country ||
-      (order.shipping_country && order.shipping_country !== "TR"
-        ? order.shipping_country
-        : "DE")
-  );
+    (order.shipping_country && order.shipping_country !== "TR"
+      ? order.shipping_country
+      : "DE");
+  const initialCountryInfo = getCountryByCode(initialCountry);
+  const [country, setCountry] = useState<string>(initialCountry);
   const [name, setName] = useState<string>(
     savedRecipient.name || order.customer_name || ""
   );
@@ -117,7 +118,7 @@ export function ShipEntegraOrderPanel({
     order.shipping_metadata?.hsCode || defaultPackage.hsCode || "940511"
   );
   const [currency, setCurrency] = useState<"EUR" | "USD" | "GBP" | "TRY">(
-    order.shipping_metadata?.currency || "EUR"
+    order.shipping_metadata?.currency || initialCountryInfo.defaultInvoiceCurrency
   );
   const [shippingType, setShippingType] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(
     order.shipping_metadata?.shippingType || 1
@@ -534,7 +535,12 @@ export function ShipEntegraOrderPanel({
                 <Label className="text-xs">Hedef Ülke</Label>
                 <select
                   value={country}
-                  onChange={(e) => setCountry(e.target.value)}
+                  onChange={(e) => {
+                    const nextCountry = e.target.value;
+                    setCountry(nextCountry);
+                    const info = getCountryByCode(nextCountry);
+                    setCurrency(info.defaultInvoiceCurrency);
+                  }}
                   className="h-9 w-full rounded-md border border-input bg-background px-2 text-xs font-medium"
                 >
                   {exportCountries.map((c) => (

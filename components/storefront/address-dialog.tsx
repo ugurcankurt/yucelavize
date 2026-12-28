@@ -56,7 +56,7 @@ export function AddressDialog() {
         <div className="px-6 py-4 border-b border-border bg-muted">
           <DialogTitle className="text-xl font-bold">Yeni Adres Ekle</DialogTitle>
           <DialogDescription className="text-muted-foreground mt-1">
-            Türkiye veya Avrupa/Yurt dışı teslimat adresinizi kaydedin.
+            Türkiye, İngiltere veya Avrupa/Yurt dışı teslimat adresinizi kaydedin.
           </DialogDescription>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
@@ -139,7 +139,7 @@ export function AddressDialog() {
                 name="city"
                 required
                 minLength={2}
-                placeholder={isInternational ? "Berlin, Amsterdam..." : "İstanbul / Kadıköy"}
+                placeholder={isInternational ? "Londra, Berlin, Amsterdam..." : "İstanbul / Kadıköy"}
                 className="bg-muted"
               />
             </div>

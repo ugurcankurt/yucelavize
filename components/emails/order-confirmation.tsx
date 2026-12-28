@@ -20,6 +20,7 @@ interface OrderConfirmationEmailProps {
   shippingCost?: number | null;
   customsTax?: number | null;
   customsVatRate?: number | null;
+  customsSummaryLabel?: string | null;
   shippingCountry?: string | null;
   couponCode?: string | null;
   discountTotal?: number | null;
@@ -35,6 +36,7 @@ export const OrderConfirmationEmail = ({
   shippingCost = 0,
   customsTax = 0,
   customsVatRate = 0,
+  customsSummaryLabel,
   shippingCountry = "TR",
   couponCode,
   discountTotal,
@@ -133,7 +135,9 @@ export const OrderConfirmationEmail = ({
             {safeCustomsTax > 0 && (
               <Text style={sharedStyles.textRow}>
                 <span style={sharedStyles.label}>
-                  Gümrük &amp; KDV ({customsVatRate ? `%${customsVatRate} · ` : ""}DDP):
+                  {customsSummaryLabel ||
+                    `Gümrük & KDV (${customsVatRate ? `%${customsVatRate} · ` : ""}DDP)`}
+                  :
                 </span>
                 <span style={sharedStyles.value}>₺{safeCustomsTax.toLocaleString("tr-TR")}</span>
               </Text>

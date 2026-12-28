@@ -51,7 +51,7 @@ export default async function StorefrontLayout({
         <div className="container mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 mx-auto sm:mx-0">
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <Truck className="w-3.5 h-3.5" /> Tüm Türkiye&apos;ye Ücretsiz Kargo · Avrupa&apos;ya Gönderim
+              <Truck className="w-3.5 h-3.5" /> Tüm Türkiye&apos;ye Ücretsiz Kargo · İngiltere &amp; Avrupa&apos;ya Gönderim
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-4 font-semibold">

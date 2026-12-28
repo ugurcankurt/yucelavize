@@ -10,7 +10,7 @@ import {
   calculateShipEntegraRates,
   estimateOrderPackage,
 } from "@/lib/shipentegra";
-import { calculateCustomsVat } from "@/lib/data/countries";
+import { calculateCustomsVat, getCountryByCode } from "@/lib/data/countries";
 import * as React from "react";
 
 export interface CreateOrderItemInput {
@@ -270,10 +270,13 @@ export async function createOrder(input: CreateOrderInput) {
   }
 
   // 3.5 Calculate authoritative international shipping cost via ShipEntegra when country !== TR
-  const shippingCountry = (input.shippingCountry || "TR").trim().toUpperCase();
+  const rawCountry = (input.shippingCountry || "TR").trim().toUpperCase();
+  const shippingCountry = rawCountry === "UK" ? "GB" : rawCountry;
+  const countryInfo = getCountryByCode(shippingCountry);
   let shippingCost = 0;
   let customsTax = 0;
   let customsVatRate = 0;
+  let customsSummaryLabel: string | null = null;
   let shippingService: string | null = null;
   let shippingMetadata: Record<string, any> | null = null;
 
@@ -282,18 +285,25 @@ export async function createOrder(input: CreateOrderInput) {
       return { error: "Geçersiz teslimat ülkesi seçimi." };
     }
 
+    const distinctHsCodes = new Set<string>();
     const packageEstimate = estimateOrderPackage(
-      input.items.map((item) => ({
-        quantity: item.quantity,
-        features: productMap.get(item.productId)?.features || null,
-      }))
+      input.items.map((item) => {
+        const features = productMap.get(item.productId)?.features || null;
+        const hs =
+          String(features?.shipping?.hsCode || "940511")
+            .replace(/[^0-9]/g, "")
+            .slice(0, 6) || "940511";
+        distinctHsCodes.add(hs);
+        return {
+          quantity: item.quantity,
+          features,
+        };
+      })
     );
 
     try {
-      const { quotes, usdToTry, eurToTry } = await calculateShipEntegraRates(
-        shippingCountry,
-        packageEstimate.kgDesi
-      );
+      const { quotes, usdToTry, eurToTry, gbpToTry, chfToTry, currencyRates } =
+        await calculateShipEntegraRates(shippingCountry, packageEstimate.kgDesi);
 
       if (quotes.length === 0) {
         return {
@@ -319,21 +329,34 @@ export async function createOrder(input: CreateOrderInput) {
         countryCode: shippingCountry,
         itemsNetTotal: Math.max(0, subtotal - discountTotal),
         shippingCost,
+        currencyRates,
+        distinctHsCount: Math.max(1, distinctHsCodes.size),
       });
       customsTax = vatCalc.customsTax;
       customsVatRate = vatCalc.vatRate;
+      customsSummaryLabel = vatCalc.summaryLabel;
 
       shippingMetadata = {
         carrierTitle: selectedQuote.title,
         serviceType: selectedQuote.serviceType,
         shippingUsd: selectedQuote.totalUsd,
         shippingEur: selectedQuote.totalEur,
+        shippingGbp: selectedQuote.totalGbp,
         usdToTry,
         eurToTry,
+        gbpToTry,
+        chfToTry,
+        currency: countryInfo.defaultInvoiceCurrency,
         packageEstimate,
-        shippingType: 1, // ShipEntegra DDP (destination VAT collected upfront)
-        vatRate: customsVatRate,
+        shippingType: vatCalc.recommendedShippingType,
+        vatRate: vatCalc.vatRate,
+        dutyRate: vatCalc.dutyRate,
+        importVat: vatCalc.importVat,
+        customsDuty: vatCalc.customsDuty,
+        handlingFee: vatCalc.handlingFee,
         customsTax,
+        customsRegime: vatCalc.regime,
+        customsSummaryLabel: vatCalc.summaryLabel,
         ...(input.shippingRecipient ? { recipient: input.shippingRecipient } : {}),
       };
     } catch (shipErr: any) {
@@ -459,6 +482,7 @@ export async function createOrder(input: CreateOrderInput) {
           shippingCost,
           customsTax,
           customsVatRate,
+          customsSummaryLabel,
           shippingCountry,
           couponCode: appliedCouponCode,
           discountTotal,
@@ -482,6 +506,7 @@ export async function createOrder(input: CreateOrderInput) {
           shippingCost,
           customsTax,
           customsVatRate,
+          customsSummaryLabel,
           shippingCountry,
           shippingCarrierTitle: shippingMetadata?.carrierTitle || null,
           couponCode: appliedCouponCode,

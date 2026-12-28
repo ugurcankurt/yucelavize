@@ -30,6 +30,8 @@ export interface ShipEntegraCarrier {
   };
 }
 
+import { FALLBACK_TRY_RATES, getCountryByCode } from "@/lib/data/countries";
+
 export interface ShipEntegraRateQuote {
   carrier: string;
   title: string;
@@ -41,6 +43,10 @@ export interface ShipEntegraRateQuote {
   totalUsd: number;
   totalTry: number;
   totalEur: number;
+  totalGbp: number;
+  localAmount: number;
+  localCurrency: string;
+  localSymbol: string;
   estimatedDays: string;
   labelUrl?: string;
   specialService?: string | number;
@@ -392,6 +398,9 @@ function isCarrierRelevantForCountry(carrierValue: string, country: string): boo
   if (v.includes("avustralya")) {
     return c === "AU";
   }
+  if (v.includes("karayolu")) {
+    return !["US", "CA", "AU"].includes(c);
+  }
   return true;
 }
 
@@ -406,6 +415,9 @@ function classifyServiceMeta(carrierValue: string): {
   if (v.includes("ups") || v.includes("dhl") || v.includes("fedex") || v.includes("express") || v.includes("ekspress") || v.includes("expedited") || v.includes("premium")) {
     return { serviceType: "EXPRESS", estimatedDays: "2-4 İş Günü" };
   }
+  if (v.includes("ingiltere-eko-plus")) {
+    return { serviceType: "ECO", estimatedDays: "4-7 İş Günü" };
+  }
   if (v.includes("widect")) {
     return { serviceType: "ECO", estimatedDays: "4-7 İş Günü" };
   }
@@ -416,6 +428,9 @@ function classifyServiceMeta(carrierValue: string): {
  * Estimates total package weight and volumetric weight (desi) for a cart or
  * order of lighting products using product shipping metadata (if set) or
  * sensible chandelier box defaults derived from product dimensions.
+ *
+ * Computes per-box billable weight `max(unitWeight, unitVolumetric)` per unit
+ * because lighting fixtures ship in individual protective boxes.
  */
 export function estimateOrderPackage(
   items: Array<{
@@ -425,6 +440,8 @@ export function estimateOrderPackage(
 ): ShipEntegraPackageEstimate {
   let totalWeight = 0;
   let totalVolumetric = 0;
+  let totalBillable = 0;
+  let totalPackages = 0;
   let maxW = 30;
   let maxL = 30;
   let stackedH = 0;
@@ -442,9 +459,12 @@ export function estimateOrderPackage(
     const unitWeight = Number(shipping.weightKg) || 3.5;
 
     const unitVol = (rawW * rawL * rawH) / 5000;
+    const unitBillable = Math.max(unitWeight, unitVol);
 
     totalWeight += unitWeight * qty;
     totalVolumetric += unitVol * qty;
+    totalBillable += unitBillable * qty;
+    totalPackages += qty;
     maxW = Math.max(maxW, Math.min(300, Math.round(rawW)));
     maxL = Math.max(maxL, Math.min(300, Math.round(rawL)));
     stackedH += rawH * qty;
@@ -455,7 +475,8 @@ export function estimateOrderPackage(
   const finalHeight = Math.min(300, Math.max(10, Math.round(stackedH || 20)));
   const roundedWeight = Math.max(0.5, Math.round(totalWeight * 100) / 100);
   const roundedVolumetric = Math.max(0.5, Math.round(totalVolumetric * 100) / 100);
-  const kgDesi = Math.max(roundedWeight, roundedVolumetric);
+  const roundedBillable = Math.max(0.5, Math.round(totalBillable * 100) / 100);
+  const kgDesi = Math.max(roundedWeight, roundedVolumetric, roundedBillable);
 
   return {
     width: finalWidth,
@@ -464,14 +485,14 @@ export function estimateOrderPackage(
     weight: roundedWeight,
     volumetricWeight: roundedVolumetric,
     kgDesi: Math.round(kgDesi * 100) / 100,
-    packageQuantity: 1,
+    packageQuantity: Math.max(1, totalPackages),
   };
 }
 
 /**
  * Calculates live shipping quotes for all allowed carriers serving the target
- * country via `POST /tools/calculate` in parallel, converted to TRY & EUR using
- * ShipEntegra's live exchange rates.
+ * country via `POST /tools/calculate` in parallel, converted to TRY, EUR, GBP,
+ * and destination local currency using ShipEntegra's live exchange rates.
  */
 export async function calculateShipEntegraRates(
   country: string,
@@ -480,8 +501,13 @@ export async function calculateShipEntegraRates(
   quotes: ShipEntegraRateQuote[];
   usdToTry: number;
   eurToTry: number;
+  gbpToTry: number;
+  chfToTry: number;
+  currencyRates: Record<string, number>;
 }> {
-  const destCountry = country.trim().toUpperCase();
+  const rawCountry = country.trim().toUpperCase();
+  const destCountry = rawCountry === "UK" ? "GB" : rawCountry;
+  const countryInfo = getCountryByCode(destCountry);
   const billableWeight = Math.max(0.1, Math.round(kgDesi * 100) / 100);
 
   const [carriers, rates] = await Promise.all([
@@ -489,8 +515,14 @@ export async function calculateShipEntegraRates(
     getShipEntegraExchangeRates(),
   ]);
 
-  const usdToTry = rates.USD || 36;
-  const eurToTry = rates.EUR || 39;
+  const mergedRates: Record<string, number> = {
+    ...FALLBACK_TRY_RATES,
+    ...rates,
+  };
+  const usdToTry = mergedRates.USD;
+  const eurToTry = mergedRates.EUR;
+  const gbpToTry = mergedRates.GBP;
+  const chfToTry = mergedRates.CHF;
 
   const eligibleCarriers = carriers.filter((c) =>
     isCarrierRelevantForCountry(c.value, destCountry)
@@ -535,6 +567,22 @@ export async function calculateShipEntegraRates(
 
       const totalTry = Math.round(totalUsd * usdToTry);
       const totalEur = Math.round(((totalUsd * usdToTry) / eurToTry) * 100) / 100;
+      const totalGbp = Math.round(((totalUsd * usdToTry) / gbpToTry) * 100) / 100;
+      const localRate =
+        mergedRates[countryInfo.currency] ||
+        mergedRates[countryInfo.defaultInvoiceCurrency] ||
+        eurToTry;
+      const localCurrency = mergedRates[countryInfo.currency]
+        ? countryInfo.currency
+        : countryInfo.defaultInvoiceCurrency;
+      const localSymbol = mergedRates[countryInfo.currency]
+        ? countryInfo.currencySymbol
+        : countryInfo.defaultInvoiceCurrency === "GBP"
+          ? "£"
+          : countryInfo.defaultInvoiceCurrency === "USD"
+            ? "$"
+            : "€";
+      const localAmount = Math.round(((totalUsd * usdToTry) / localRate) * 100) / 100;
       const meta = classifyServiceMeta(carrier.value);
 
       return {
@@ -549,6 +597,10 @@ export async function calculateShipEntegraRates(
         totalUsd: Math.round(totalUsd * 100) / 100,
         totalTry,
         totalEur,
+        totalGbp,
+        localAmount,
+        localCurrency,
+        localSymbol,
         estimatedDays: meta.estimatedDays,
         labelUrl: carrier.info?.url,
         specialService: carrier.info?.specialService,
@@ -565,7 +617,14 @@ export async function calculateShipEntegraRates(
     .filter((q): q is ShipEntegraRateQuote => q !== null)
     .sort((a, b) => a.totalUsd - b.totalUsd);
 
-  return { quotes, usdToTry, eurToTry };
+  return {
+    quotes,
+    usdToTry,
+    eurToTry,
+    gbpToTry,
+    chfToTry,
+    currencyRates: mergedRates,
+  };
 }
 
 /**

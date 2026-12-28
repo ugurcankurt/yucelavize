@@ -31,6 +31,11 @@ const faqs = [
       "Türkiye'nin her yerine kargomuz ücretsizdir. Ödemeniz onaylandıktan sonra siparişiniz özenle paketlenir ve genellikle 1-4 iş günü içerisinde kargoya teslim edilir.",
   },
   {
+    question: "İngiltere ve Avrupa'ya gönderim yapıyor musunuz? Kapıda gümrük vergisi çıkar mı?",
+    answer:
+      "Evet, İngiltere (Birleşik Krallık), Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre ve diğer Avrupa ülkelerinin yanı sıra ABD, Kanada ve Avustralya'ya ShipEntegra güvencesiyle takipli gönderim yapıyoruz. Ödeme ekranında ülkenizi seçtiğinizde canlı kargo ücretleri ve güncel 2026 gümrük/ithalat KDV tutarları DDP (Delivered Duty Paid) olarak otomatik hesaplanır; böylece teslimat sırasında kapıda sürpriz vergi ödemezsiniz.",
+  },
+  {
     question: "Ürünlere ampul dahil mi?",
     answer:
       "Dahili LED aydınlatmalı modellerimizde ışık kaynağı ürüne entegredir. E27 veya E14 duylu modellerimizde ampul dahil değildir; dilediğiniz renk sıcaklığında (gün ışığı, beyaz veya sarı) LED ampul kullanabilirsiniz.",
