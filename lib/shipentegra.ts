@@ -320,6 +320,11 @@ async function shipEntegraRequest<T = any>(
     return shipEntegraRequest<T>(pathOrFullUrl, init, false);
   }
 
+  if (res.status === 429 && retryOnAuthFail) {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return shipEntegraRequest<T>(pathOrFullUrl, init, false);
+  }
+
   const json = await res.json().catch(() => null);
   if (!res.ok || !json || json.status !== "success") {
     throw new Error(
@@ -628,20 +633,75 @@ export async function calculateShipEntegraRates(
 }
 
 /**
- * Fast, cached cheapest-quote helper tailored for XML feed generation
- * (deduplicates across products sharing the same country & integer kgDesi).
+ * Fast, rate-limit-safe feed quote helper tailored for Google Merchant XML
+ * generation. Queries only the optimal cheapest carrier(s) for the target
+ * country (1 API call in the common case instead of 8-11) and caches results
+ * for 6 hours.
  */
 const feedQuoteCache = new Map<
   string,
   { quote: ShipEntegraRateQuote | null; expiresAt: number }
 >();
 
+const WIDECT_PREFERRED_COUNTRIES = new Set([
+  "DE",
+  "NL",
+  "FR",
+  "BE",
+  "DK",
+  "SE",
+  "ES",
+  "LU",
+  "PT",
+  "CA",
+  "AU",
+]);
+
+function getFeedCarrierPriority(country: string): Array<{ value: string; title: string }> {
+  const c = country.toUpperCase();
+  if (c === "GB") {
+    return [
+      { value: "shipentegra-karayolu", title: "ShipEntegra Karayolu" },
+      { value: "shipentegra-ingiltere-eko-plus", title: "ShipEntegra İngiltere Eko Plus" },
+      { value: "shipentegra-eco", title: "ShipEntegra Eko" },
+    ];
+  }
+  if (c === "US") {
+    return [
+      { value: "shipentegra-amerika-eko-plus", title: "ShipEntegra Amerika Eko Plus" },
+      { value: "shipentegra-widect", title: "ShipEntegra Widect" },
+      { value: "shipentegra-eco", title: "ShipEntegra Eko" },
+    ];
+  }
+  if (c === "CA" || c === "AU") {
+    return [
+      { value: "shipentegra-widect", title: "ShipEntegra Widect" },
+      { value: "shipentegra-eco", title: "ShipEntegra Eko" },
+      { value: "shipentegra-express", title: "ShipEntegra Express" },
+    ];
+  }
+  if (WIDECT_PREFERRED_COUNTRIES.has(c)) {
+    return [
+      { value: "shipentegra-widect", title: "ShipEntegra Widect" },
+      { value: "shipentegra-karayolu", title: "ShipEntegra Karayolu" },
+      { value: "shipentegra-eco", title: "ShipEntegra Eko" },
+    ];
+  }
+  return [
+    { value: "shipentegra-karayolu", title: "ShipEntegra Karayolu" },
+    { value: "shipentegra-eco", title: "ShipEntegra Eko" },
+    { value: "shipentegra-express", title: "ShipEntegra Express" },
+  ];
+}
+
 export async function getCheapestShipEntegraQuote(
   country: string,
-  kgDesi: number
+  kgDesi: number,
+  preloadedRates?: Record<string, number>
 ): Promise<ShipEntegraRateQuote | null> {
-  const dest = country.trim().toUpperCase();
-  const bucketKg = Math.max(1, Math.ceil(kgDesi * 2) / 2); // 0.5 kg/desi buckets
+  const raw = country.trim().toUpperCase();
+  const dest = raw === "UK" ? "GB" : raw;
+  const bucketKg = Math.max(1, Math.ceil(kgDesi));
   const cacheKey = `${dest}:${bucketKg}`;
 
   const cached = feedQuoteCache.get(cacheKey);
@@ -649,18 +709,102 @@ export async function getCheapestShipEntegraQuote(
     return cached.quote;
   }
 
-  try {
-    const { quotes } = await calculateShipEntegraRates(dest, bucketKg);
-    const best = quotes[0] || null;
-    feedQuoteCache.set(cacheKey, {
-      quote: best,
-      expiresAt: Date.now() + 6 * 60 * 60 * 1000,
-    });
-    return best;
-  } catch (err) {
-    console.error(`Feed ShipEntegra quote failed for ${cacheKey}:`, err);
-    return null;
+  const rates = preloadedRates || {
+    ...FALLBACK_TRY_RATES,
+    ...(await getShipEntegraExchangeRates().catch(() => ({}))),
+  };
+  const usdToTry = rates.USD || FALLBACK_TRY_RATES.USD;
+  const eurToTry = rates.EUR || FALLBACK_TRY_RATES.EUR;
+  const gbpToTry = rates.GBP || FALLBACK_TRY_RATES.GBP;
+  const countryInfo = getCountryByCode(dest);
+
+  const candidates = getFeedCarrierPriority(dest);
+
+  for (const candidate of candidates) {
+    try {
+      const json = await shipEntegraRequest<{
+        status: string;
+        data?: {
+          success?: boolean;
+          price?: number;
+          fuel?: number;
+          totalPrice?: number;
+          additionalFee?: number;
+          additonalFee?: number;
+          additionalFeeDescription?: string;
+          additonalFeeDescription?: string;
+        };
+      }>("/tools/calculate", {
+        method: "POST",
+        body: JSON.stringify({
+          country: dest,
+          kgDesi: bucketKg,
+          seCarrier: candidate.value,
+          isAmazonShipment: 0,
+        }),
+      });
+
+      const d = json.data;
+      if (!d || !d.success) continue;
+
+      const priceUsd = Number(d.price || 0);
+      const fuelUsd = Number(d.fuel || 0);
+      const additionalFeeUsd = Number(d.additionalFee ?? d.additonalFee ?? 0);
+      const totalUsd = Number(
+        d.totalPrice ?? priceUsd + fuelUsd + additionalFeeUsd
+      );
+      if (!Number.isFinite(totalUsd) || totalUsd <= 0) continue;
+
+      const totalTry = Math.round(totalUsd * usdToTry);
+      const totalEur = Math.round(((totalUsd * usdToTry) / eurToTry) * 100) / 100;
+      const totalGbp = Math.round(((totalUsd * usdToTry) / gbpToTry) * 100) / 100;
+      const localRate =
+        rates[countryInfo.currency] ||
+        rates[countryInfo.defaultInvoiceCurrency] ||
+        eurToTry;
+      const localCurrency = rates[countryInfo.currency]
+        ? countryInfo.currency
+        : countryInfo.defaultInvoiceCurrency;
+      const localSymbol = rates[countryInfo.currency]
+        ? countryInfo.currencySymbol
+        : countryInfo.defaultInvoiceCurrency === "GBP"
+          ? "£"
+          : countryInfo.defaultInvoiceCurrency === "USD"
+            ? "$"
+            : "€";
+      const localAmount = Math.round(((totalUsd * usdToTry) / localRate) * 100) / 100;
+      const meta = classifyServiceMeta(candidate.value);
+
+      const quote: ShipEntegraRateQuote = {
+        carrier: candidate.value,
+        title: candidate.title,
+        serviceType: meta.serviceType,
+        priceUsd: Math.round(priceUsd * 100) / 100,
+        fuelUsd: Math.round(fuelUsd * 100) / 100,
+        additionalFeeUsd: Math.round(additionalFeeUsd * 100) / 100,
+        additionalFeeDescription:
+          d.additionalFeeDescription || d.additonalFeeDescription || undefined,
+        totalUsd: Math.round(totalUsd * 100) / 100,
+        totalTry,
+        totalEur,
+        totalGbp,
+        localAmount,
+        localCurrency,
+        localSymbol,
+        estimatedDays: meta.estimatedDays,
+      };
+
+      feedQuoteCache.set(cacheKey, {
+        quote,
+        expiresAt: Date.now() + 6 * 60 * 60 * 1000,
+      });
+      return quote;
+    } catch {
+      // Try next fallback carrier
+    }
   }
+
+  return null;
 }
 
 /**
