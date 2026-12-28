@@ -7,6 +7,7 @@ interface OrderItem {
   id?: string;
   quantity: number;
   unit_price: number;
+  reviewUrl?: string | null;
   product?: {
     name: string;
     images?: string[];
@@ -184,13 +185,64 @@ export const OrderStatusUpdateEmail = ({
         <Section style={sharedStyles.sectionAdmin}>
           <Text style={sharedStyles.strongAdmin}>Ürünlerinizi Değerlendirin</Text>
           <Text style={sharedStyles.text}>
-            Siparişiniz başarıyla teslim edildi. Satın aldığınız ürünleri web sitemiz üzerinden bularak sayfasında değerlendirebilir ve diğer müşterilerimize yardımcı olabilirsiniz!
+            Siparişiniz başarıyla teslim edildi! Deneyiminizi paylaşmanız hem bizi geliştiriyor hem de diğer müşterilerimize yol gösteriyor. Aşağıdaki bağlantılardan{" "}
+            <strong>üye girişi yapmadan da 30 saniyede</strong> yorum bırakabilirsiniz:
           </Text>
-          <Section style={{ textAlign: 'center', marginTop: '16px' }}>
-            <Link href="https://www.yucelavize.com/account" style={sharedStyles.buttonOutline}>
-              Siparişlerime Git
-            </Link>
-          </Section>
+          {(() => {
+            const seenUrls = new Set<string>();
+            const reviewableItems = (items || []).filter((item) => {
+              if (!item.reviewUrl || seenUrls.has(item.reviewUrl)) return false;
+              seenUrls.add(item.reviewUrl);
+              return true;
+            });
+
+            if (reviewableItems.length === 0) {
+              return (
+                <Section style={{ textAlign: "center", marginTop: "16px" }}>
+                  <Link href="https://www.yucelavize.com/account" style={sharedStyles.button}>
+                    Siparişlerime Git ve Değerlendir
+                  </Link>
+                </Section>
+              );
+            }
+
+            return (
+              <div style={{ marginTop: "16px" }}>
+                {reviewableItems.map((item, idx) => (
+                  <Section
+                    key={idx}
+                    style={{
+                      textAlign: "center",
+                      marginBottom: idx === reviewableItems.length - 1 ? "12px" : "16px",
+                      padding: "12px",
+                      backgroundColor: "#ffffff",
+                      borderRadius: "10px",
+                      border: "1px solid #e4e4e7",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        margin: "0 0 10px",
+                        fontSize: "14px",
+                        fontWeight: "bold",
+                        color: "#18181b",
+                      }}
+                    >
+                      {item.product?.name || "Satın Aldığınız Ürün"}
+                    </Text>
+                    <Link href={item.reviewUrl!} style={sharedStyles.button}>
+                      ★ Ürünü Değerlendir
+                    </Link>
+                  </Section>
+                ))}
+                <Section style={{ textAlign: "center", marginTop: "12px" }}>
+                  <Link href="https://www.yucelavize.com/account" style={sharedStyles.buttonOutline}>
+                    Siparişlerime Git
+                  </Link>
+                </Section>
+              </div>
+            );
+          })()}
         </Section>
       )}
 

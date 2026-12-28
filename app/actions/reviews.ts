@@ -2,6 +2,14 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { verifyReviewToken } from "@/lib/review-token";
+
+function revalidateReviewSurfaces() {
+  revalidatePath("/products");
+  revalidatePath("/kategori", "layout");
+  revalidatePath("/api/feed/google-reviews.xml");
+  revalidatePath("/admin/reviews");
+}
 
 export async function addReview(productId: string, rating: number, comment: string, images: string[] = []) {
   const supabase = await createClient();
@@ -59,8 +67,92 @@ export async function addReview(productId: string, rating: number, comment: stri
     return { error: "Yorum eklenirken bir hata oluştu." };
   }
 
-  revalidatePath(`/products`);
+  revalidateReviewSurfaces();
   
+  return { success: true };
+}
+
+export interface ReviewTokenVerificationResult {
+  eligible: boolean;
+  alreadyReviewed: boolean;
+  shortOrderId?: string;
+  customerName?: string;
+  isAuthenticated?: boolean;
+}
+
+export async function verifyReviewTokenAction(
+  token: string,
+  productId: string
+): Promise<ReviewTokenVerificationResult> {
+  const payload = verifyReviewToken(token);
+  if (!payload || payload.productId !== productId) {
+    return { eligible: false, alreadyReviewed: false };
+  }
+
+  const supabase = await createClient();
+  const [{ data, error }, { data: authData }] = await Promise.all([
+    supabase.rpc("verify_order_review_eligibility", {
+      p_order_id: payload.orderId,
+      p_email: payload.email,
+      p_product_id: productId,
+    }),
+    supabase.auth.getUser(),
+  ]);
+
+  if (error || !data) {
+    console.error("Review token eligibility RPC error:", error);
+    return { eligible: false, alreadyReviewed: false };
+  }
+
+  const parsed = data as {
+    eligible?: boolean;
+    alreadyReviewed?: boolean;
+    shortOrderId?: string;
+    customerName?: string;
+  };
+
+  return {
+    eligible: Boolean(parsed.eligible),
+    alreadyReviewed: Boolean(parsed.alreadyReviewed),
+    shortOrderId: parsed.shortOrderId,
+    customerName: parsed.customerName,
+    isAuthenticated: Boolean(authData?.user),
+  };
+}
+
+export async function addReviewByToken(
+  token: string,
+  productId: string,
+  rating: number,
+  comment: string,
+  images: string[] = []
+) {
+  const payload = verifyReviewToken(token);
+  if (!payload || payload.productId !== productId) {
+    return { error: "Değerlendirme bağlantısı geçersiz veya süresi dolmuş." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("submit_verified_order_review", {
+    p_order_id: payload.orderId,
+    p_email: payload.email,
+    p_product_id: productId,
+    p_rating: rating,
+    p_comment: comment,
+    p_images: images || [],
+  });
+
+  if (error) {
+    console.error("submit_verified_order_review RPC error:", error);
+    return { error: "Yorum eklenirken bir hata oluştu." };
+  }
+
+  const result = data as { success?: boolean; error?: string } | null;
+  if (!result || result.error) {
+    return { error: result?.error || "Yorum eklenirken bir hata oluştu." };
+  }
+
+  revalidateReviewSurfaces();
   return { success: true };
 }
 

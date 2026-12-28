@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Star, MessageSquare, ImagePlus, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Star, MessageSquare, ImagePlus, X, ChevronLeft, ChevronRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -14,10 +15,15 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { useReviewForm } from "@/hooks/use-review-form";
+import {
+  checkReviewEligibility,
+  verifyReviewTokenAction,
+  type ReviewTokenVerificationResult,
+} from "@/app/actions/reviews";
 
 interface Review {
   id: string;
-  user_id: string;
+  user_id: string | null;
   user_name: string;
   rating: number;
   comment: string;
@@ -25,8 +31,6 @@ interface Review {
   images?: string[];
   user_avatar?: string | null;
 }
-
-import { checkReviewEligibility } from "@/app/actions/reviews";
 
 interface ProductReviewsProps {
   productId: string;
@@ -42,7 +46,14 @@ export function ProductReviews({ productId, reviews }: ProductReviewsProps) {
     return `${firstName} ${lastName.charAt(0)}***`;
   };
 
+  const searchParams = useSearchParams();
+  const reviewToken = searchParams.get("reviewToken");
+
   const [showForm, setShowForm] = useState(false);
+  const [tokenVerification, setTokenVerification] =
+    useState<ReviewTokenVerificationResult | null>(null);
+  const [isEligible, setIsEligible] = useState(false);
+
   const {
     rating,
     setRating,
@@ -55,13 +66,47 @@ export function ProductReviews({ productId, reviews }: ProductReviewsProps) {
     removeImage,
     submitReview,
   } = useReviewForm({
-    onSuccess: () => setShowForm(false)
+    onSuccess: () => {
+      setShowForm(false);
+      setIsEligible(false);
+      if (reviewToken) {
+        setTokenVerification((prev) =>
+          prev ? { ...prev, eligible: false, alreadyReviewed: true } : prev
+        );
+      }
+    },
   });
 
-  const [isEligible, setIsEligible] = useState(false);
   useEffect(() => {
-    checkReviewEligibility(productId).then(setIsEligible);
-  }, [productId]);
+    let active = true;
+
+    async function checkEligibility() {
+      if (reviewToken) {
+        const res = await verifyReviewTokenAction(reviewToken, productId);
+        if (!active) return;
+        setTokenVerification(res);
+        if (res.eligible) {
+          setIsEligible(true);
+          setShowForm(true);
+          return;
+        }
+      }
+
+      const eligibleBySession = await checkReviewEligibility(productId);
+      if (!active) return;
+      setIsEligible(eligibleBySession);
+    }
+
+    checkEligibility();
+    return () => {
+      active = false;
+    };
+  }, [productId, reviewToken]);
+
+  const canUploadImages =
+    !reviewToken ||
+    !tokenVerification?.eligible ||
+    Boolean(tokenVerification?.isAuthenticated);
 
   // Lightbox State
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -70,7 +115,10 @@ export function ProductReviews({ productId, reviews }: ProductReviewsProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await submitReview(productId);
+    await submitReview(productId, {
+      reviewToken: tokenVerification?.eligible ? reviewToken : null,
+      canUploadImages,
+    });
   };
 
   const openLightbox = (imgs: string[], index: number) => {
@@ -126,9 +174,28 @@ export function ProductReviews({ productId, reviews }: ProductReviewsProps) {
         )}
       </div>
 
+      {tokenVerification?.alreadyReviewed && (
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
+          <span>
+            {tokenVerification.shortOrderId
+              ? `#${tokenVerification.shortOrderId} numaralı siparişinizdeki bu ürün için değerlendirmeniz alınmıştır. Teşekkür ederiz!`
+              : "Bu ürün için değerlendirmeniz alınmıştır. Teşekkür ederiz!"}
+          </span>
+        </div>
+      )}
+
       {showForm && (
         <form onSubmit={handleSubmit} className="bg-muted/30 border border-border p-6 rounded-2xl mb-8 animate-in fade-in duration-300">
-          <h3 className="font-bold text-lg mb-4">Ürünü Değerlendir</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 className="font-bold text-lg">Ürünü Değerlendir</h3>
+            {tokenVerification?.eligible && tokenVerification.shortOrderId && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Doğrulanmış Sipariş #{tokenVerification.shortOrderId}
+              </span>
+            )}
+          </div>
 
           <div className="mb-6">
             <label className="block text-sm font-semibold mb-2">Puanınız</label>
@@ -162,45 +229,51 @@ export function ProductReviews({ productId, reviews }: ProductReviewsProps) {
             />
           </div>
 
-          <div className="mb-6">
-            <label className="block text-sm font-semibold mb-2">Görsel Ekle (En fazla 5 adet)</label>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              ref={fileInputRef}
-              onChange={handleImageChange}
-            />
-            {images.length < 5 && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                className="rounded-xl mb-4 border-dashed border-2 hover:bg-muted"
-                disabled={loading}
-              >
-                <ImagePlus className="w-4 h-4 mr-2" /> Fotoğraf Seç
-              </Button>
-            )}
+          {canUploadImages ? (
+            <div className="mb-6">
+              <label className="block text-sm font-semibold mb-2">Görsel Ekle (En fazla 5 adet)</label>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                ref={fileInputRef}
+                onChange={handleImageChange}
+              />
+              {images.length < 5 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="rounded-xl mb-4 border-dashed border-2 hover:bg-muted"
+                  disabled={loading}
+                >
+                  <ImagePlus className="w-4 h-4 mr-2" /> Fotoğraf Seç
+                </Button>
+              )}
 
-            {images.length > 0 && (
-              <div className="flex flex-wrap gap-4 mt-2">
-                {images.map((img, idx) => (
-                  <div key={idx} className="relative w-24 h-24 rounded-lg overflow-hidden border border-border shadow-sm group">
-                    <Image src={img.preview} alt="Preview" fill sizes="96px" className="object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(idx)}
-                      className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+              {images.length > 0 && (
+                <div className="flex flex-wrap gap-4 mt-2">
+                  {images.map((img, idx) => (
+                    <div key={idx} className="relative w-24 h-24 rounded-lg overflow-hidden border border-border shadow-sm group">
+                      <Image src={img.preview} alt="Preview" fill sizes="96px" className="object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(idx)}
+                        className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="mb-6 text-xs text-muted-foreground">
+              Puan ve yorumunuzu üye girişi yapmadan hemen gönderebilirsiniz. Fotoğraf eklemek isterseniz hesabınızla giriş yapabilirsiniz.
+            </p>
+          )}
 
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="rounded-xl">
@@ -228,19 +301,33 @@ export function ProductReviews({ productId, reviews }: ProductReviewsProps) {
               <CardHeader className="pb-2 relative z-10">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-4">
-                    <Link href={`/user/${review.user_id}`} className="relative shrink-0 group/user block">
-                      <div className="absolute inset-0 bg-gradient-to-tr from-primary to-primary/40 rounded-full blur-md opacity-40 group-hover/user:opacity-80 transition-opacity"></div>
-                      <Avatar className="h-14 w-14 border-2 border-background shadow-sm relative z-10 transition-transform group-hover/user:scale-105">
-                        {review.user_avatar && <AvatarImage src={review.user_avatar} alt={review.user_name} className="object-cover" />}
-                        <AvatarFallback className="bg-gradient-to-br from-primary/10 to-primary/5 text-primary font-bold text-xl">
-                          {review.user_name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    </Link>
-                    <div className="flex flex-col">
-                      <Link href={`/user/${review.user_id}`} className="group/user block w-fit">
-                        <h4 className="font-bold text-foreground text-lg leading-none mb-1.5 group-hover/user:text-primary transition-colors group-hover/user:underline underline-offset-4">{getMaskedName(review.user_name)}</h4>
+                    {review.user_id ? (
+                      <Link href={`/user/${review.user_id}`} className="relative shrink-0 group/user block">
+                        <div className="absolute inset-0 bg-gradient-to-tr from-primary to-primary/40 rounded-full blur-md opacity-40 group-hover/user:opacity-80 transition-opacity"></div>
+                        <Avatar className="h-14 w-14 border-2 border-background shadow-sm relative z-10 transition-transform group-hover/user:scale-105">
+                          {review.user_avatar && <AvatarImage src={review.user_avatar} alt={review.user_name} className="object-cover" />}
+                          <AvatarFallback className="bg-gradient-to-br from-primary/10 to-primary/5 text-primary font-bold text-xl">
+                            {review.user_name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
                       </Link>
+                    ) : (
+                      <div className="relative shrink-0">
+                        <Avatar className="h-14 w-14 border-2 border-background shadow-sm relative z-10">
+                          <AvatarFallback className="bg-gradient-to-br from-primary/10 to-primary/5 text-primary font-bold text-xl">
+                            {review.user_name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
+                    )}
+                    <div className="flex flex-col">
+                      {review.user_id ? (
+                        <Link href={`/user/${review.user_id}`} className="group/user block w-fit">
+                          <h4 className="font-bold text-foreground text-lg leading-none mb-1.5 group-hover/user:text-primary transition-colors group-hover/user:underline underline-offset-4">{getMaskedName(review.user_name)}</h4>
+                        </Link>
+                      ) : (
+                        <h4 className="font-bold text-foreground text-lg leading-none mb-1.5">{getMaskedName(review.user_name)}</h4>
+                      )}
                       <div className="flex items-center gap-2">
                         <div className="flex gap-0.5">
                           {[1, 2, 3, 4, 5].map((star) => (

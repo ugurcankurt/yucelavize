@@ -515,10 +515,16 @@ export default async function ProductDetailPage({
 
         {/* Müşteri Yorumları */}
         <div id="reviews" className="container mx-auto px-4 mt-8 scroll-mt-24">
-          <ProductReviews 
-            productId={product.id} 
-            reviews={enrichedReviews} 
-          />
+          <Suspense
+            fallback={
+              <div className="h-48 w-full bg-muted/40 animate-pulse rounded-3xl mt-12 mb-12" />
+            }
+          >
+            <ProductReviews
+              productId={product.id}
+              reviews={enrichedReviews}
+            />
+          </Suspense>
         </div>
 
         {/* Aynı Koleksiyondaki Diğer Ürünler */}

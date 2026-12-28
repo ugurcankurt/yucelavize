@@ -1,11 +1,13 @@
 import { useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/client";
-import { addReview } from "@/app/actions/reviews";
+import { addReview, addReviewByToken } from "@/app/actions/reviews";
 
 import { convertToWebP } from "@/lib/utils/image";
 
 export function useReviewForm({ onSuccess }: { onSuccess?: () => void } = {}) {
+  const router = useRouter();
   const [rating, setRating] = useState<number>(5);
   const [comment, setComment] = useState("");
   const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
@@ -48,7 +50,10 @@ export function useReviewForm({ onSuccess }: { onSuccess?: () => void } = {}) {
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const submitReview = async (productId: string) => {
+  const submitReview = async (
+    productId: string,
+    options?: { reviewToken?: string | null; canUploadImages?: boolean }
+  ) => {
     if (rating < 1 || rating > 5) return;
     if (!comment.trim()) {
       toast.add({ title: "Uyarı", description: "Lütfen bir yorum yazın.", type: "error" } as any);
@@ -58,7 +63,8 @@ export function useReviewForm({ onSuccess }: { onSuccess?: () => void } = {}) {
     setLoading(true);
     
     const uploadedUrls: string[] = [];
-    if (images.length > 0) {
+    const allowUpload = options?.canUploadImages !== false;
+    if (allowUpload && images.length > 0) {
       for (const img of images) {
         const fileName = `${productId}-${Date.now()}-${Math.random().toString(36).substring(7)}.webp`;
         const { data, error } = await supabase.storage
@@ -76,13 +82,16 @@ export function useReviewForm({ onSuccess }: { onSuccess?: () => void } = {}) {
       }
     }
 
-    const result = await addReview(productId, rating, comment, uploadedUrls);
+    const result = options?.reviewToken
+      ? await addReviewByToken(options.reviewToken, productId, rating, comment, uploadedUrls)
+      : await addReview(productId, rating, comment, uploadedUrls);
     
     if (result.error) {
       toast.add({ title: "Hata", description: result.error, type: "error" } as any);
     } else {
       toast.add({ title: "Başarılı", description: "Yorumunuz başarıyla eklendi.", type: "success" } as any);
       resetForm();
+      router.refresh();
       if (onSuccess) onSuccess();
     }
     setLoading(false);

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { resend } from "@/lib/resend";
 import OrderStatusUpdateEmail from "@/components/emails/order-status-update";
+import { buildProductReviewUrl } from "@/lib/review-token";
 import * as React from "react";
 
 async function requireAdmin() {
@@ -50,11 +51,17 @@ export async function updateOrderStatus(orderId: string, status: string) {
       *,
       order_items (
         id,
+        product_id,
         quantity,
         unit_price,
         product:products (
+          id,
           name,
-          images
+          slug,
+          images,
+          category:categories (
+            slug
+          )
         )
       )
     `)
@@ -121,10 +128,38 @@ export async function updateOrderStatus(orderId: string, status: string) {
   // Send Email
   if (order.customer_email) {
     try {
+      const emailItems = (order.order_items || []).map((item: any) => {
+        const product = Array.isArray(item.product) ? item.product[0] : item.product;
+        const category = product?.category
+          ? Array.isArray(product.category)
+            ? product.category[0]
+            : product.category
+          : null;
+        const reviewUrl =
+          order.status === "delivered"
+            ? buildProductReviewUrl({
+                categorySlug: category?.slug,
+                productSlug: product?.slug,
+                orderId: order.id,
+                productId: item.product_id || product?.id,
+                email: order.customer_email,
+              })
+            : null;
+
+        return {
+          ...item,
+          product,
+          reviewUrl,
+        };
+      });
+
       await resend.emails.send({
         from: "Yücel Avize <siparis@yucelavize.com>",
         to: order.customer_email,
-        subject: `Sipariş Durumu Güncellendi (#${order.id.split("-")[0].toUpperCase()})`,
+        subject:
+          order.status === "delivered"
+            ? `Siparişiniz Teslim Edildi — Ürününüzü Değerlendirin (#${order.id.split("-")[0].toUpperCase()})`
+            : `Sipariş Durumu Güncellendi (#${order.id.split("-")[0].toUpperCase()})`,
         react: React.createElement(OrderStatusUpdateEmail, {
           orderId: order.id,
           customerName: order.customer_name,
@@ -135,7 +170,7 @@ export async function updateOrderStatus(orderId: string, status: string) {
           totalAmount: order.total_amount,
           couponCode: order.coupon_code,
           discountTotal: order.discount_total,
-          items: order.order_items,
+          items: emailItems,
         }),
       });
     } catch (err) {
@@ -168,11 +203,17 @@ export async function updateOrderCargo(
       *,
       order_items (
         id,
+        product_id,
         quantity,
         unit_price,
         product:products (
+          id,
           name,
-          images
+          slug,
+          images,
+          category:categories (
+            slug
+          )
         )
       )
     `)

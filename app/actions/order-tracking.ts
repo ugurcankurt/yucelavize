@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { buildProductReviewUrl } from "@/lib/review-token";
 
 export interface TrackedOrderResult {
   error?: string;
@@ -20,6 +21,7 @@ export interface TrackedOrderResult {
       variation?: string | null;
       name: string;
       image: string | null;
+      reviewUrl?: string | null;
     }[];
   };
 }
@@ -61,7 +63,57 @@ export async function trackOrder(
     };
   }
 
+  const rawOrder = data as {
+    orderId?: string;
+    shortId: string;
+    status: string;
+    createdAt: string;
+    totalAmount: number;
+    discountTotal: number;
+    couponCode: string | null;
+    shippingCompany: string | null;
+    trackingNumber: string | null;
+    trackingUrl: string | null;
+    items: {
+      productId?: string | null;
+      productSlug?: string | null;
+      categorySlug?: string | null;
+      quantity: number;
+      unitPrice: number;
+      variation?: string | null;
+      name: string;
+      image: string | null;
+    }[];
+  };
+
   return {
-    order: data as TrackedOrderResult["order"],
+    order: {
+      shortId: rawOrder.shortId,
+      status: rawOrder.status,
+      createdAt: rawOrder.createdAt,
+      totalAmount: rawOrder.totalAmount,
+      discountTotal: rawOrder.discountTotal,
+      couponCode: rawOrder.couponCode,
+      shippingCompany: rawOrder.shippingCompany,
+      trackingNumber: rawOrder.trackingNumber,
+      trackingUrl: rawOrder.trackingUrl,
+      items: (rawOrder.items || []).map((item) => ({
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        variation: item.variation,
+        name: item.name,
+        image: item.image,
+        reviewUrl:
+          rawOrder.status === "delivered" && rawOrder.orderId
+            ? buildProductReviewUrl({
+                categorySlug: item.categorySlug,
+                productSlug: item.productSlug,
+                orderId: rawOrder.orderId,
+                productId: item.productId,
+                email,
+              })
+            : null,
+      })),
+    },
   };
 }

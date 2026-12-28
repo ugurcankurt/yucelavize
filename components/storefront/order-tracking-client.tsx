@@ -15,8 +15,10 @@ import {
   XCircle,
   ExternalLink,
   AlertCircle,
+  Star,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 const initialState: TrackedOrderResult = {};
 
@@ -229,9 +231,22 @@ export function OrderTrackingClient() {
                         {item.unitPrice.toLocaleString("tr-TR")}
                       </p>
                     </div>
-                    <Badge variant="secondary" className="font-bold shrink-0">
-                      ₺{(item.quantity * item.unitPrice).toLocaleString("tr-TR")}
-                    </Badge>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <Badge variant="secondary" className="font-bold">
+                        ₺{(item.quantity * item.unitPrice).toLocaleString("tr-TR")}
+                      </Badge>
+                      {item.reviewUrl && (
+                        <Button
+                          nativeButton={false}
+                          size="sm"
+                          className="h-8 rounded-full text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white"
+                          render={<Link href={item.reviewUrl} />}
+                        >
+                          <Star className="w-3 h-3 mr-1 fill-white" />
+                          Değerlendir
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
