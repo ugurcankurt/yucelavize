@@ -55,6 +55,9 @@ export default async function StorefrontLayout({
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-4 font-semibold">
+            <Link href="/ozel-tasarim-avize" className="hover:underline underline-offset-4">
+              Özel Tasarım &amp; Proje
+            </Link>
             <Link href="/blog" className="hover:underline underline-offset-4">
               Blog
             </Link>

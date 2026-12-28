@@ -249,7 +249,14 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
               </p>
               {slug === "proje-aydinlatma-urunleri" ? (
                 <p className="text-sm text-muted-foreground">
-                  Ticari mekanlara özel teknik ölçü ve seçim detayları için{" "}
+                  Ölçüye özel üretim ve mimari danışmanlık için{" "}
+                  <Link
+                    href="/ozel-tasarim-avize"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    özel tasarım avize ve mimari aydınlatma proje sayfamızı
+                  </Link>{" "}
+                  inceleyebilir; sektörel teknik detaylar için{" "}
                   <Link
                     href="/blog/otel-avizesi-ve-otel-lobisi-avize-modelleri"
                     className="text-primary font-semibold hover:underline"

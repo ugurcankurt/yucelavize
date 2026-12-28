@@ -483,6 +483,12 @@ export default async function Home() {
                   >
                     Avize Seçim Rehberi
                   </Link>
+                  <Link
+                    href="/ozel-tasarim-avize"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2 rounded-full border border-primary/30 bg-primary/5 hover:bg-primary hover:text-primary-foreground text-primary transition-colors"
+                  >
+                    Özel Tasarım &amp; Mimari Proje <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </div>
 

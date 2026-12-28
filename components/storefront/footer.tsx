@@ -89,6 +89,7 @@ export function Footer() {
               Kurumsal
             </p>
             <ul className="flex flex-col gap-4 text-[13px] text-muted-foreground">
+              <li><Link href="/ozel-tasarim-avize" className="hover:text-foreground transition">Özel Tasarım &amp; Mimari Proje</Link></li>
               <li><Link href="/about" className="hover:text-foreground transition">Hakkımızda</Link></li>
               <li><Link href="/blog" className="hover:text-foreground transition">Blog &amp; Rehber</Link></li>
               <li><Link href="/contact" className="hover:text-foreground transition">İletişim</Link></li>

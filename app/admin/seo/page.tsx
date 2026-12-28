@@ -25,6 +25,17 @@ const STATIC_SITE_PAGES = [
       "<h1>2027 Avize Modelleri ve Modern Aydınlatma Koleksiyonu</h1><p>Yücel Avize olarak 2027 avize modelleri, salon avizeleri, yemek masası avizeleri, yatak odası avizeleri, sarkıt, aplik ve plafonyer çeşitlerini Türkiye'nin her yerine ücretsiz kargo ile sunuyoruz.</p>",
   },
   {
+    id: "custom-architectural-lighting",
+    name: "Özel Tasarım & Mimari Avize",
+    publicHref: "/ozel-tasarim-avize",
+    title: "Özel Tasarım Avize, Mimari İmalat & Proje | Yücel Avize",
+    description:
+      "Otel, villa, galeri boşluğu, restoran ve düğün salonları için özel tasarım avize, mimari avize ve özel imalat aydınlatma proje çözümleri. İstanbul & global.",
+    focusKeyphrase: "özel tasarım avize",
+    content:
+      "<h1>Özel Tasarım Avize, Mimari Avize ve Aydınlatma Proje İmalatı</h1><p>Yücel Avize olarak yüksek tavanlı villalar, otel lobileri, restoranlar, düğün salonları ve iç mimarlık projeleri için ölçüye özel tasarım avize, mimari avize ve özel imalat aydınlatma proje çözümleri üretiyoruz.</p><h2>Mekan Türüne Göre Özel Tasarım Avize ve Aydınlatma Proje Çözümlerimiz</h2><p>Villa galeri boşluğu, otel lobisi, restoran, düğün salonu ve ofis projeleri için <a href=\"/kategori/proje-aydinlatma-urunleri\">proje aydınlatma ürünleri</a> ve <a href=\"/collections/merdiven-galeri-avizeleri\">merdiven galeri avizeleri</a> sunuyoruz.</p>",
+  },
+  {
     id: "products-index",
     name: "Tüm Ürünler",
     publicHref: "/products",

@@ -100,6 +100,14 @@ export default async function sitemap(props: {
         priority: 1.0,
       },
       {
+        url: `${BASE_URL}/ozel-tasarim-avize`,
+        changeFrequency: "weekly" as const,
+        priority: 0.95,
+        images: [
+          "https://jzqhcopfzejewhqjaisp.supabase.co/storage/v1/object/public/product-images/-zel-tasar-m-elale-model-ye-il-galeri-bo-lu-u-avize-1334-1786969961334-8yl3x8.webp",
+        ],
+      },
+      {
         url: `${BASE_URL}/products`,
         changeFrequency: "daily" as const,
         priority: 0.9,
