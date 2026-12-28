@@ -569,6 +569,42 @@ export async function calculateShipEntegraRates(
 }
 
 /**
+ * Fast, cached cheapest-quote helper tailored for XML feed generation
+ * (deduplicates across products sharing the same country & integer kgDesi).
+ */
+const feedQuoteCache = new Map<
+  string,
+  { quote: ShipEntegraRateQuote | null; expiresAt: number }
+>();
+
+export async function getCheapestShipEntegraQuote(
+  country: string,
+  kgDesi: number
+): Promise<ShipEntegraRateQuote | null> {
+  const dest = country.trim().toUpperCase();
+  const bucketKg = Math.max(1, Math.ceil(kgDesi * 2) / 2); // 0.5 kg/desi buckets
+  const cacheKey = `${dest}:${bucketKg}`;
+
+  const cached = feedQuoteCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.quote;
+  }
+
+  try {
+    const { quotes } = await calculateShipEntegraRates(dest, bucketKg);
+    const best = quotes[0] || null;
+    feedQuoteCache.set(cacheKey, {
+      quote: best,
+      expiresAt: Date.now() + 6 * 60 * 60 * 1000,
+    });
+    return best;
+  } catch (err) {
+    console.error(`Feed ShipEntegra quote failed for ${cacheKey}:`, err);
+    return null;
+  }
+}
+
+/**
  * Creates a shipment order on ShipEntegra via modern `POST /orders`.
  */
 export async function createShipEntegraOrder(input: {
