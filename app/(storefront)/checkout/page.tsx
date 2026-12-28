@@ -17,6 +17,10 @@ import { getCities, getDistricts } from "@/lib/data/turkey";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { trackGAEvent, trackPurchaseConversion } from "@/lib/google-analytics";
 import { getStoredAdAttribution } from "@/lib/ad-attribution";
+import {
+  GoogleCustomerReviewsOptIn,
+  getEstimatedDeliveryDate,
+} from "@/components/storefront/google-customer-reviews-optin";
 
 export default function CheckoutPage() {
   const cart = useCart();
@@ -38,8 +42,11 @@ export default function CheckoutPage() {
 
   const [accountCreated, setAccountCreated] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<{
+    orderId: string;
     shortOrderId: string;
     totalAmount: number;
+    customerEmail: string;
+    estimatedDeliveryDate: string;
   } | null>(null);
   const [copiedIban, setCopiedIban] = useState<string | null>(null);
 
@@ -442,8 +449,11 @@ export default function CheckoutPage() {
     });
 
     setCompletedOrder({
+      orderId: result.orderId!,
       shortOrderId: result.shortOrderId!,
       totalAmount: result.totalAmount!,
+      customerEmail: finalCustomerEmail,
+      estimatedDeliveryDate: getEstimatedDeliveryDate(4),
     });
     setIsSubmitting(false);
     setIsSuccess(true);
@@ -453,6 +463,14 @@ export default function CheckoutPage() {
   if (isSuccess) {
     return (
       <div className="w-full bg-background font-sans min-h-screen flex items-center justify-center p-4 py-12">
+        {completedOrder && (
+          <GoogleCustomerReviewsOptIn
+            orderId={completedOrder.orderId}
+            email={completedOrder.customerEmail}
+            estimatedDeliveryDate={completedOrder.estimatedDeliveryDate}
+            deliveryCountry="TR"
+          />
+        )}
         <div className="max-w-xl w-full bg-background border border-border rounded-[32px] p-8 sm:p-10 text-center shadow-xl shadow-gray-100 dark:shadow-none">
           <div className="w-20 h-20 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle2 className="w-10 h-10 text-success" />

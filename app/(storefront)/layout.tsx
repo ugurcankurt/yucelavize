@@ -10,6 +10,7 @@ import Script from "next/script";
 import { Truck } from "lucide-react";
 import { TrackingProvider } from "@/components/storefront/tracking-provider";
 import { CookieConsent } from "@/components/storefront/cookie-consent";
+import { GoogleCustomerReviewsBadge } from "@/components/storefront/google-customer-reviews-badge";
 
 export default async function StorefrontLayout({
   children,
@@ -41,6 +42,7 @@ export default async function StorefrontLayout({
       </Script>
       <TrackingProvider />
       <CookieConsent />
+      <GoogleCustomerReviewsBadge />
       <ScrollToTop />
       <FavoritesInitializer />
 

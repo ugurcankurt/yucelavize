@@ -5,7 +5,8 @@ export const GOOGLE_ADS_ID =
 export const GOOGLE_ADS_PURCHASE_SEND_TO =
   process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO ||
   "AW-18395561367/xZnQCLiWrNUdEJf718NE";
-export const GOOGLE_MERCHANT_ID = process.env.NEXT_PUBLIC_GOOGLE_MERCHANT_ID;
+export const GOOGLE_MERCHANT_ID =
+  process.env.NEXT_PUBLIC_GOOGLE_MERCHANT_ID || "5412367457";
 
 declare global {
   interface Window {
