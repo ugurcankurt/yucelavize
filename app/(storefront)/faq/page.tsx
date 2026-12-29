@@ -9,6 +9,9 @@ import {
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { MessageCircle } from "lucide-react";
+import { STATIC_PAGE_IMAGES, getPageSeoImageUrl } from "@/lib/seo-images";
+
+const FAQ_OG_IMAGE = getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp");
 
 export const metadata: Metadata = {
   title: "Sıkça Sorulan Sorular (SSS) | Yücel Avize",
@@ -16,6 +19,28 @@ export const metadata: Metadata = {
     "Yücel Avize sipariş, Havale/EFT ödeme, kargo, montaj ve iade süreçleri hakkında sıkça sorulan sorular.",
   alternates: {
     canonical: "https://www.yucelavize.com/faq",
+  },
+  openGraph: {
+    title: "Sıkça Sorulan Sorular (SSS) | Yücel Avize",
+    description:
+      "Yücel Avize sipariş, kargo, uluslararası DDP teslimat, montaj ve iade süreçleri hakkında sıkça sorulan sorular.",
+    url: "https://www.yucelavize.com/faq",
+    type: "website",
+    images: [
+      {
+        url: FAQ_OG_IMAGE,
+        width: 1200,
+        height: 800,
+        alt: STATIC_PAGE_IMAGES["yucel-avize-istanbul-sefakoy-showroom.webp"].alt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sıkça Sorulan Sorular (SSS) | Yücel Avize",
+    description:
+      "Yücel Avize sipariş, kargo, montaj ve iade süreçleri hakkında sıkça sorulan sorular.",
+    images: [FAQ_OG_IMAGE],
   },
 };
 

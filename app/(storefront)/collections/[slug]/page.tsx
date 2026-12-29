@@ -6,6 +6,11 @@ import { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 import { CollectionJsonLd } from "@/components/seo/collection-jsonld";
 import { publicSupabase, getCachedActiveCampaign } from "@/lib/services/public-data";
+import {
+  getCollectionSeoImage,
+  getPageSeoImageUrl,
+  getProductSeoImage,
+} from "@/lib/seo-images";
 
 export const revalidate = 3600;
 
@@ -86,7 +91,10 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
       ? collection.description
       : `${collection.name} koleksiyonundaki modern ve lüks avize modellerini ücretsiz kargo avantajıyla Yücel Avize'de keşfedin.`);
   const canonicalUrl = `https://www.yucelavize.com/collections/${slug}`;
-  const ogImg = collection.image_url || "https://www.yucelavize.com/yucel_avize_sefakoy.webp";
+  const colSeo = getCollectionSeoImage(slug, collection.name, collection.description);
+  const ogImg = collection.image_url
+    ? colSeo.url
+    : getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp");
 
   return {
     title,
@@ -98,7 +106,14 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
       title,
       description: desc,
       url: canonicalUrl,
-      images: [{ url: ogImg }],
+      images: [
+        {
+          url: ogImg,
+          width: 1200,
+          height: 800,
+          alt: colSeo.alt,
+        },
+      ],
       type: "website",
     },
     twitter: {
@@ -151,6 +166,12 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     ? collectionProducts.map((cp) => cp.product).filter(Boolean) 
     : [];
 
+  const collectionSeoImage = getCollectionSeoImage(
+    slug,
+    collection.name,
+    collection.description
+  );
+
   return (
     <div className="w-full">
       <BreadcrumbJsonLd 
@@ -164,16 +185,26 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         name={collection.name}
         description={COLLECTION_META[slug]?.description || collection.description || `${collection.name} koleksiyonumuza ait ürünler`}
         url={`https://www.yucelavize.com/collections/${slug}`}
-        imageUrl={collection.image_url}
+        imageUrl={collection.image_url ? collectionSeoImage.url : undefined}
+        imageAlt={collectionSeoImage.alt}
         products={products.map((p: any) => {
           const catSlug = p.category
             ? Array.isArray(p.category)
               ? p.category[0]?.slug
               : p.category.slug
             : "kategorisiz";
+          const catName = p.category
+            ? Array.isArray(p.category)
+              ? p.category[0]?.name
+              : p.category.name
+            : undefined;
           return {
             name: p.name,
-            url: `https://www.yucelavize.com/kategori/${catSlug}/${p.slug}`
+            url: `https://www.yucelavize.com/kategori/${catSlug}/${p.slug}`,
+            imageUrl:
+              Array.isArray(p.images) && p.images[0]
+                ? getProductSeoImage(p, 0, { categoryName: catName }).url
+                : undefined,
           };
         })}
       />
@@ -181,6 +212,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         title={collection.name}
         description={collection.description || `${collection.name} koleksiyonumuza ait ürünler`}
         imageUrl={collection.image_url}
+        imageOverrideSrc={collection.image_url ? collectionSeoImage.path : undefined}
+        imageAlt={collectionSeoImage.alt}
         breadcrumbs={[
           { label: "Koleksiyonlar", href: "/collections" },
           { label: collection.name }

@@ -6,6 +6,10 @@ import { Toaster } from "@/components/ui/toast";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
+import { STATIC_PAGE_IMAGES, buildImageObject, getPageSeoImageUrl } from "@/lib/seo-images";
+
+const SHOWROOM_SEO_IMAGE = getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp");
+const SHOWROOM_META = STATIC_PAGE_IMAGES["yucel-avize-istanbul-sefakoy-showroom.webp"];
 const ralewayHeading = Raleway({ subsets: ['latin'], variable: '--font-heading' });
 
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-sans' });
@@ -33,10 +37,10 @@ export const metadata: Metadata = {
     siteName: "Yücel Avize",
     images: [
       {
-        url: "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
+        url: SHOWROOM_SEO_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Yücel Avize 2027 Avize Modelleri",
+        alt: SHOWROOM_META.alt,
       }
     ],
     locale: "tr_TR",
@@ -46,7 +50,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "2027 Avize Modelleri & Modern Aydınlatma | Yücel Avize",
     description: "2027 avize modelleri, salon avizeleri, yemek masası sarkıtları ve modern LED aydınlatma tasarımları Yücel Avize'de.",
-    images: ["https://www.yucelavize.com/yucel_avize_sefakoy.webp"],
+    images: [SHOWROOM_SEO_IMAGE],
   },
 };
 
@@ -94,7 +98,11 @@ export default function RootLayout({
                   "name": "Yücel Avize",
                   "url": "https://www.yucelavize.com",
                   "logo": "https://www.yucelavize.com/yucel_avize_logo.webp",
-                  "image": "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
+                  "image": buildImageObject({
+                    url: SHOWROOM_SEO_IMAGE,
+                    name: SHOWROOM_META.name,
+                    caption: SHOWROOM_META.caption,
+                  }),
                   "email": "info@yucelavize.com",
                   "telephone": "+90-543-154-3457",
                   "contactPoint": {
@@ -114,7 +122,7 @@ export default function RootLayout({
                   "@id": "https://www.yucelavize.com/#sefakoy-showroom",
                   "name": "Yücel Avize — Sefaköy Showroom",
                   "url": "https://www.yucelavize.com/contact",
-                  "image": "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
+                  "image": SHOWROOM_SEO_IMAGE,
                   "description": "İstanbul Küçükçekmece Sefaköy avize ve modern aydınlatma showroomu.",
                   "priceRange": "$$",
                   "telephone": "+90-543-154-3457",
@@ -134,7 +142,7 @@ export default function RootLayout({
                   "@id": "https://www.yucelavize.com/#istoc-showroom",
                   "name": "Yücel Avize — İstoç Showroom",
                   "url": "https://www.yucelavize.com/contact",
-                  "image": "https://www.yucelavize.com/yucel_avize_sefakoy.webp",
+                  "image": SHOWROOM_SEO_IMAGE,
                   "description": "İstanbul Bağcılar İstoç Toptancılar Çarşısı toptan ve perakende avize ve aydınlatma mağazası.",
                   "priceRange": "$$",
                   "telephone": "+90-543-154-3457",

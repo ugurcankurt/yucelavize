@@ -7,6 +7,9 @@ import { PageHero } from "@/components/storefront/page-hero";
 import { StorefrontPagination } from "@/components/storefront/storefront-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Search, ArrowRight, FileText } from "lucide-react";
+import { getBlogCoverSeoImage, getPageSeoImageUrl } from "@/lib/seo-images";
+
+const BLOG_INDEX_OG_IMAGE = getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp");
 
 export const metadata: Metadata = {
   title: "Blog & Aydınlatma Rehberi | Yücel Avize",
@@ -14,6 +17,28 @@ export const metadata: Metadata = {
     "Avize modelleri, aydınlatma trendleri, dekorasyon fikirleri ve evinizi güzelleştirecek ipuçları Yücel Avize blogunda.",
   alternates: {
     canonical: "https://www.yucelavize.com/blog",
+  },
+  openGraph: {
+    title: "Blog & Aydınlatma Rehberi | Yücel Avize",
+    description:
+      "2027 avize modelleri, aydınlatma trendleri, ölçü rehberleri ve dekorasyon ilhamları Yücel Avize blogunda.",
+    url: "https://www.yucelavize.com/blog",
+    type: "website",
+    images: [
+      {
+        url: BLOG_INDEX_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "Yücel Avize Blog & Aydınlatma Rehberi — 2027 Avize Modelleri",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blog & Aydınlatma Rehberi | Yücel Avize",
+    description:
+      "2027 avize modelleri, aydınlatma trendleri, ölçü rehberleri ve dekorasyon ilhamları Yücel Avize blogunda.",
+    images: [BLOG_INDEX_OG_IMAGE],
   },
 };
 
@@ -180,6 +205,7 @@ export default async function BlogIndexPage({
                   ? post.category[0]
                   : post.category;
                 const readMinutes = estimateReadingMinutes(post.content);
+                const coverSeo = getBlogCoverSeoImage(post.slug, post.title);
 
                 return (
                   <Link
@@ -191,7 +217,8 @@ export default async function BlogIndexPage({
                       {post.cover_image_url ? (
                         <Image
                           src={post.cover_image_url}
-                          alt={post.title}
+                          overrideSrc={coverSeo.path}
+                          alt={coverSeo.alt}
                           fill
                           priority={index < 3}
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

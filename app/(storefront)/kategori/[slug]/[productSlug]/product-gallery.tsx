@@ -21,9 +21,12 @@ import {
 } from "@/components/ui/carousel";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
 import { useProductStore } from "@/hooks/use-product-store";
+import { getProductSeoImage } from "@/lib/seo-images";
 interface ProductGalleryProps {
   images: string[];
   productName: string;
+  productSlug: string;
+  categoryName?: string;
   productId: string;
   initialIsFavorite?: boolean;
   colorMapping?: Record<string, string>;
@@ -31,6 +34,8 @@ interface ProductGalleryProps {
 export function ProductGallery({
   images,
   productName,
+  productSlug,
+  categoryName,
   productId,
   initialIsFavorite = false,
   colorMapping,
@@ -77,6 +82,23 @@ export function ProductGallery({
     mainApi.scrollTo(index);
   };
 
+  const imageUrlToVariation = new Map<string, string>();
+  if (colorMapping) {
+    for (const [variation, mappedUrl] of Object.entries(colorMapping)) {
+      if (mappedUrl) imageUrlToVariation.set(mappedUrl, variation);
+    }
+  }
+
+  const getImageMeta = (img: string, idx: number) =>
+    getProductSeoImage(
+      { name: productName, slug: productSlug },
+      idx,
+      {
+        categoryName,
+        variationName: imageUrlToVariation.get(img),
+      }
+    );
+
   return (
     <div className="w-full flex flex-col lg:flex-row gap-0 lg:gap-6 animate-in fade-in duration-700">
       {/* Desktop/Tablet Thumbnails (Vertical) */}
@@ -90,29 +112,34 @@ export function ProductGallery({
           >
             {/* Limit height so vertical carousel is scrollable if many images */}
             <CarouselContent className="h-[400px] lg:h-[500px] -mt-3">
-              {images.map((img, idx) => (
-                <CarouselItem key={idx} className="pt-3 basis-1/4 lg:basis-1/5">
-                  <button
-                    onMouseEnter={() => onThumbHover(idx)}
-                    onClick={() => onThumbHover(idx)}
-                    className={cn(
-                      "relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-muted transition-all duration-300 border-2",
-                      activeIndex === idx
-                        ? "border-border shadow-sm"
-                        : "border-transparent opacity-50 hover:opacity-100",
-                    )}
-                  >
-                    <Image
-                      src={img}
-                      alt={`${productName} thumbnail ${idx + 1}`}
-                      fill
-                      priority={idx === 0}
-                      sizes="96px"
-                      className="object-cover"
-                    />
-                  </button>
-                </CarouselItem>
-              ))}
+              {images.map((img, idx) => {
+                const meta = getImageMeta(img, idx);
+                return (
+                  <CarouselItem key={idx} className="pt-3 basis-1/4 lg:basis-1/5">
+                    <button
+                      onMouseEnter={() => onThumbHover(idx)}
+                      onClick={() => onThumbHover(idx)}
+                      aria-label={`${productName} görsel ${idx + 1}`}
+                      className={cn(
+                        "relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-muted transition-all duration-300 border-2",
+                        activeIndex === idx
+                          ? "border-border shadow-sm"
+                          : "border-transparent opacity-50 hover:opacity-100",
+                      )}
+                    >
+                      <Image
+                        src={img}
+                        overrideSrc={meta.path}
+                        alt={meta.alt}
+                        fill
+                        priority={idx === 0}
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    </button>
+                  </CarouselItem>
+                );
+              })}
             </CarouselContent>
           </Carousel>
         </div>
@@ -128,25 +155,29 @@ export function ProductGallery({
               opts={{ loop: true }}
             >
               <CarouselContent>
-                {images.map((img, idx) => (
-                  <CarouselItem key={idx} className="relative">
-                    <DialogTrigger
-                      nativeButton={false}
-                      render={
-                        <div className="relative w-full aspect-[4/5] cursor-zoom-in">
-                          <Image
-                            src={img}
-                            alt={`${productName} Görseli ${idx + 1}`}
-                            fill
-                            priority={idx === 0}
-                            sizes="(max-width: 768px) 100vw, 50vw"
-                            className="object-cover"
-                          />
-                        </div>
-                      }
-                    />
-                  </CarouselItem>
-                ))}
+                {images.map((img, idx) => {
+                  const meta = getImageMeta(img, idx);
+                  return (
+                    <CarouselItem key={idx} className="relative">
+                      <DialogTrigger
+                        nativeButton={false}
+                        render={
+                          <div className="relative w-full aspect-[4/5] cursor-zoom-in">
+                            <Image
+                              src={img}
+                              overrideSrc={meta.path}
+                              alt={meta.alt}
+                              fill
+                              priority={idx === 0}
+                              sizes="(max-width: 768px) 100vw, 50vw"
+                              className="object-cover"
+                            />
+                          </div>
+                        }
+                      />
+                    </CarouselItem>
+                  );
+                })}
               </CarouselContent>
               {/* Desktop Hover Arrows */}
               {images.length > 1 && (
@@ -217,22 +248,26 @@ export function ProductGallery({
                 opts={{ startIndex: activeIndex, loop: true }}
               >
                 <CarouselContent>
-                  {images.map((img, idx) => (
-                    <CarouselItem
-                      key={idx}
-                      className="flex items-center justify-center"
-                    >
-                      <div className="relative w-full h-[80vh] flex items-center justify-center">
-                        <Image
-                          src={img}
-                          alt={`${productName} Büyük Görsel ${idx + 1}`}
-                          fill
-                          className="object-contain"
-                          sizes="100vw"
-                        />
-                      </div>
-                    </CarouselItem>
-                  ))}
+                  {images.map((img, idx) => {
+                    const meta = getImageMeta(img, idx);
+                    return (
+                      <CarouselItem
+                        key={idx}
+                        className="flex items-center justify-center"
+                      >
+                        <div className="relative w-full h-[80vh] flex items-center justify-center">
+                          <Image
+                            src={img}
+                            overrideSrc={meta.path}
+                            alt={meta.alt}
+                            fill
+                            className="object-contain"
+                            sizes="100vw"
+                          />
+                        </div>
+                      </CarouselItem>
+                    );
+                  })}
                 </CarouselContent>
                 {images.length > 1 && (
                   <>

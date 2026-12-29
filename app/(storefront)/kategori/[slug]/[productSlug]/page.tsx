@@ -17,6 +17,11 @@ import { ProductShareButton } from "@/components/storefront/product-share-button
 import { RecentlyViewedSection } from "@/components/storefront/recently-viewed-section";
 import { PixelViewContent } from "@/components/storefront/pixel-view-content";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
+import {
+  buildImageObject,
+  getPageSeoImageUrl,
+  getProductSeoImage,
+} from "@/lib/seo-images";
 
 export const revalidate = 3600; // ISR cache for 1 hour
 
@@ -56,15 +61,24 @@ export async function generateMetadata({
   const supabase = publicSupabase;
   const { data: product } = await supabase
     .from("products")
-    .select("name, description, images, price")
+    .select("name, slug, description, images, price, category:categories(name)")
     .eq("slug", resolvedParams.productSlug)
     .single();
   if (!product) {
     return { title: "Ürün Bulunamadı" };
   }
   const canonicalUrl = `https://www.yucelavize.com/kategori/${resolvedParams.slug}/${resolvedParams.productSlug}`;
+  const catName = product.category
+    ? Array.isArray(product.category)
+      ? (product.category as any)[0]?.name
+      : (product.category as any).name
+    : undefined;
+  const primaryImageSeo = product.images?.[0]
+    ? getProductSeoImage(product, 0, { categoryName: catName })
+    : null;
   const primaryImage =
-    product.images?.[0] || "https://www.yucelavize.com/yucel_avize_sefakoy.webp";
+    primaryImageSeo?.url ||
+    getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp");
   const cleanDescription = (product.description || "")
     .replace(/<[^>]*>?/gm, " ")
     .replace(/\s+/g, " ")
@@ -82,7 +96,14 @@ export async function generateMetadata({
       title: seoTitle,
       description: metaDescription,
       url: canonicalUrl,
-      images: [{ url: primaryImage }],
+      images: [
+        {
+          url: primaryImage,
+          width: 1200,
+          height: 1200,
+          alt: primaryImageSeo?.alt || `${product.name} — Yücel Avize`,
+        },
+      ],
       type: "website",
     },
     twitter: {
@@ -260,11 +281,38 @@ export default async function ProductDetailPage({
     .replace(/\s+/g, " ")
     .trim();
 
+  const categoryName = product.category
+    ? Array.isArray(product.category)
+      ? product.category[0]?.name
+      : product.category.name
+    : "Aydınlatma";
+  const categorySlug = Array.isArray(product.category) ? product.category[0]?.slug : product.category?.slug;
+  const variationMap =
+    (product.features?.variationMapping || product.features?.colorMapping || {}) as Record<string, string>;
+  const imageUrlToVariation = new Map<string, string>();
+  for (const [variation, mappedUrl] of Object.entries(variationMap)) {
+    if (mappedUrl) imageUrlToVariation.set(mappedUrl, variation);
+  }
+  const schemaImages = Array.isArray(product.images) && product.images.length > 0
+    ? product.images.map((imgUrl: string, idx: number) => {
+        const seoImg = getProductSeoImage(product, idx, {
+          categoryName,
+          variationName: imageUrlToVariation.get(imgUrl),
+        });
+        return buildImageObject({
+          url: seoImg.url,
+          name: seoImg.alt,
+          caption: seoImg.alt,
+          representativeOfPage: idx === 0,
+        });
+      })
+    : [getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp")];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    image: product.images,
+    image: schemaImages,
     description: plainProductDescription || `${product.name} - Yücel Avize`,
     sku: product.sku,
     brand: { "@type": "Brand", name: "Yücel Avize" },
@@ -337,13 +385,6 @@ export default async function ProductDetailPage({
     ...(jsonLdReviews ? { review: jsonLdReviews } : {})
   };
   const images: string[] = product.images && product.images.length > 0 ? product.images : ["https://images.unsplash.com/photo-1543198126-a8ad8e47fb22?q=80&w=2000&auto=format&fit=crop"];
-  // Fallback
-  const categoryName = product.category
-    ? Array.isArray(product.category)
-      ? product.category[0]?.name
-      : product.category.name
-    : "Aydınlatma";
-  const categorySlug = Array.isArray(product.category) ? product.category[0]?.slug : product.category?.slug;
   return (
     <>
       <PixelViewContent
@@ -419,6 +460,8 @@ export default async function ProductDetailPage({
                 <ProductGallery
                   images={images}
                   productName={product.name}
+                  productSlug={product.slug}
+                  categoryName={categoryName}
                   productId={product.id}
                   colorMapping={product.features?.variationMapping || product.features?.colorMapping}
                 />

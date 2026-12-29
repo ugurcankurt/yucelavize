@@ -5,6 +5,58 @@ export interface WebPOptions {
 }
 
 /**
+ * Converts Turkish text into a clean ASCII, Google-Images-friendly SEO filename slug.
+ * Example: "Özel Tasarım Şelale Model Yeşil Avize" -> "ozel-tasarim-selale-model-yesil-avize"
+ */
+export function slugifySeoFilename(
+  text: string,
+  fallback = "yucel-avize-gorsel",
+  maxLength = 80
+): string {
+  const cleaned = (text || "")
+    .replace(/<[^>]*>?/gm, " ")
+    .replace(/İ/g, "i")
+    .replace(/I/g, "i")
+    .replace(/Ğ/g, "g")
+    .replace(/Ü/g, "u")
+    .replace(/Ş/g, "s")
+    .replace(/Ö/g, "o")
+    .replace(/Ç/g, "c")
+    .toLowerCase()
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ş/g, "s")
+    .replace(/ı/g, "i")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/(^-|-$)+/g, "");
+
+  if (!cleaned) return fallback;
+  if (cleaned.length <= maxLength) return cleaned;
+
+  const trimmed = cleaned.slice(0, maxLength);
+  const lastDash = trimmed.lastIndexOf("-");
+  return (lastDash > maxLength * 0.6 ? trimmed.slice(0, lastDash) : trimmed).replace(
+    /-+$/,
+    ""
+  );
+}
+
+/**
+ * Builds a unique, SEO-friendly WebP storage filename from a descriptive title/slug.
+ */
+export function buildSeoStorageFilename(
+  titleOrSlug: string,
+  fallback = "yucel-avize"
+): string {
+  const base = slugifySeoFilename(titleOrSlug, fallback, 72);
+  const shortStamp = Date.now().toString().slice(-6);
+  return `${base}-${shortStamp}.webp`;
+}
+
+/**
  * Converts an image File to WebP format, resizes it if it exceeds max dimensions,
  * and handles HEIC format conversion if necessary.
  */

@@ -3,12 +3,42 @@ import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck, Truck, Gem, MapPin, MessageCircle, ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  STATIC_PAGE_IMAGES,
+  getPageSeoImagePath,
+  getPageSeoImageUrl,
+} from "@/lib/seo-images";
+
+const SHOWROOM_KEY = "yucel-avize-istanbul-sefakoy-showroom.webp" as const;
+const SHOWROOM_SEO_URL = getPageSeoImageUrl(SHOWROOM_KEY);
 
 export const metadata = {
   title: "Hakkımızda — İstanbul Sefaköy & İstoç Showroom | Yücel Avize",
   description: "Yücel Avize'nin kuruluş hikayesi, vizyonu ve İstanbul Sefaköy & İstoç showroom lokasyonları hakkında bilgi alın.",
   alternates: {
     canonical: "https://www.yucelavize.com/about",
+  },
+  openGraph: {
+    title: "Hakkımızda — İstanbul Sefaköy & İstoç Showroom | Yücel Avize",
+    description:
+      "Yücel Avize'nin kuruluş hikayesi, modern aydınlatma koleksiyonları ve İstanbul Sefaköy & İstoç showroom mağazaları.",
+    url: "https://www.yucelavize.com/about",
+    type: "website",
+    images: [
+      {
+        url: SHOWROOM_SEO_URL,
+        width: 1200,
+        height: 800,
+        alt: STATIC_PAGE_IMAGES[SHOWROOM_KEY].alt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hakkımızda — İstanbul Sefaköy & İstoç Showroom | Yücel Avize",
+    description:
+      "Yücel Avize'nin kuruluş hikayesi, modern aydınlatma koleksiyonları ve İstanbul Sefaköy & İstoç showroom mağazaları.",
+    images: [SHOWROOM_SEO_URL],
   },
 };
 
@@ -27,15 +57,19 @@ export default function AboutPage() {
 
         {/* Story Section */}
         <section className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-center mb-20 md:mb-32">
-          <div className="w-full lg:w-1/2 relative aspect-[4/5] md:aspect-[3/2] lg:aspect-[4/5] rounded-2xl overflow-hidden">
+          <figure className="w-full lg:w-1/2 relative aspect-[4/5] md:aspect-[3/2] lg:aspect-[4/5] rounded-2xl overflow-hidden">
             <Image
               src="/yucel_avize_sefakoy.webp"
-              alt="Yücel Avize Hikayemiz"
+              overrideSrc={getPageSeoImagePath(SHOWROOM_KEY)}
+              alt={STATIC_PAGE_IMAGES[SHOWROOM_KEY].alt}
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
-          </div>
+            <figcaption className="sr-only">
+              {STATIC_PAGE_IMAGES[SHOWROOM_KEY].caption}
+            </figcaption>
+          </figure>
           <div className="w-full lg:w-1/2 flex flex-col justify-center">
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6 leading-tight">
               İstanbul&apos;daki İki Showroom&apos;umuzdan Tüm Türkiye&apos;ye Modern Aydınlatma

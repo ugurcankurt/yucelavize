@@ -2,12 +2,37 @@ import { MapPin, Phone, Mail } from "lucide-react";
 import { PageHero } from "@/components/storefront/page-hero";
 import { ContactForm } from "@/components/storefront/contact-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { STATIC_PAGE_IMAGES, getPageSeoImageUrl } from "@/lib/seo-images";
+
+const CONTACT_OG_IMAGE = getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp");
 
 export const metadata = {
   title: "İletişim — Mağazalarımız & WhatsApp Destek | Yücel Avize",
   description: "Yücel Avize ile iletişime geçin. Sefaköy ve İstoç mağaza adresleri, telefon, WhatsApp hattı ve iletişim formu.",
   alternates: {
     canonical: "https://www.yucelavize.com/contact",
+  },
+  openGraph: {
+    title: "İletişim — Mağazalarımız & WhatsApp Destek | Yücel Avize",
+    description:
+      "Yücel Avize Sefaköy ve İstoç İstanbul showroom adresleri, telefon ve WhatsApp proje destek hattı.",
+    url: "https://www.yucelavize.com/contact",
+    type: "website",
+    images: [
+      {
+        url: CONTACT_OG_IMAGE,
+        width: 1200,
+        height: 800,
+        alt: STATIC_PAGE_IMAGES["yucel-avize-istanbul-sefakoy-showroom.webp"].alt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "İletişim — Mağazalarımız & WhatsApp Destek | Yücel Avize",
+    description:
+      "Yücel Avize Sefaköy ve İstoç İstanbul showroom adresleri, telefon ve WhatsApp destek hattı.",
+    images: [CONTACT_OG_IMAGE],
   },
 };
 

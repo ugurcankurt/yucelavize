@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getVitrinSeoImage } from "@/lib/seo-images";
 
 export interface HeroSlide {
   id: string;
@@ -80,6 +81,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         >
           {slides.map((slide, index) => {
             const isActive = index === currentIndex;
+            const slideSeo = getVitrinSeoImage(slide.title, slide.subtitle);
             return (
               <div
                 key={slide.id}
@@ -90,7 +92,8 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                 <div className={`absolute inset-0 transition-transform duration-[10000ms] ease-linear ${isActive ? "scale-105" : "scale-100"}`}>
                   <Image
                     src={slide.image_url}
-                    alt={slide.title}
+                    overrideSrc={slideSeo.path}
+                    alt={slideSeo.alt}
                     fill
                     priority={index === 0}
                     sizes="100vw"

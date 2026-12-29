@@ -7,6 +7,11 @@ import { PageHero } from "@/components/storefront/page-hero";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 
 import { Metadata, ResolvingMetadata } from "next";
+import {
+  getCategorySeoImage,
+  getPageSeoImageUrl,
+  getProductSeoImage,
+} from "@/lib/seo-images";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -38,6 +43,7 @@ export async function generateMetadata(
   const canonicalUrl = categorySlug
     ? `https://www.yucelavize.com/kategori/${categorySlug}`
     : `https://www.yucelavize.com/products`;
+  const ogImg = getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp");
 
   return {
     title,
@@ -46,14 +52,21 @@ export async function generateMetadata(
       title,
       description,
       url: canonicalUrl,
-      images: [{ url: "https://www.yucelavize.com/yucel_avize_sefakoy.webp" }],
+      images: [
+        {
+          url: ogImg,
+          width: 1200,
+          height: 630,
+          alt: `${title} — Modern Salon, Yemek Masası ve LED Avize Modelleri`,
+        },
+      ],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["https://www.yucelavize.com/yucel_avize_sefakoy.webp"],
+      images: [ogImg],
     },
     alternates: {
       canonical: canonicalUrl,
@@ -171,13 +184,25 @@ export default async function ProductsPage({
           ? (product.category as any)[0]?.slug
           : (product.category as any).slug
         : "kategorisiz";
+      const catName = product.category
+        ? Array.isArray(product.category)
+          ? (product.category as any)[0]?.name
+          : (product.category as any).name
+        : undefined;
       return {
         "@type": "ListItem",
         "position": from + index + 1,
-        "url": `https://www.yucelavize.com/kategori/${catSlug}/${product.slug}`
+        "name": product.name,
+        "url": `https://www.yucelavize.com/kategori/${catSlug}/${product.slug}`,
+        ...(Array.isArray(product.images) && product.images[0]
+          ? { "image": getProductSeoImage(product, 0, { categoryName: catName }).url }
+          : {})
       };
     })
   };
+  const catSeo = categoryData
+    ? getCategorySeoImage(categoryData.slug, categoryData.name)
+    : null;
 
   return (
     <div className="w-full bg-background font-sans min-h-screen">
@@ -196,6 +221,8 @@ export default async function ProductsPage({
         title={pageTitle}
         description={pageDescription}
         imageUrl={categoryData?.image_url}
+        imageOverrideSrc={categoryData?.image_url && catSeo ? catSeo.path : undefined}
+        imageAlt={catSeo?.alt}
         breadcrumbs={breadcrumbs}
       />
       <div className="container mx-auto px-4 py-12">

@@ -19,11 +19,21 @@ interface PageHeroProps {
   title: string;
   description?: string;
   imageUrl?: string | null;
+  imageAlt?: string;
+  imageOverrideSrc?: string;
   breadcrumbs?: BreadcrumbType[];
   children?: ReactNode;
 }
 
-export function PageHero({ title, description, imageUrl, breadcrumbs, children }: PageHeroProps) {
+export function PageHero({
+  title,
+  description,
+  imageUrl,
+  imageAlt,
+  imageOverrideSrc,
+  breadcrumbs,
+  children,
+}: PageHeroProps) {
   return (
     <div
       className={`relative z-0 w-full -mt-[56px] pt-[76px] pb-6 md:-mt-[80px] md:pt-[100px] md:pb-8 flex flex-col items-center justify-center overflow-hidden ${imageUrl ? "" : "bg-gradient-to-br from-muted via-muted/50 to-background"
@@ -33,7 +43,8 @@ export function PageHero({ title, description, imageUrl, breadcrumbs, children }
         <>
           <Image
             src={imageUrl}
-            alt={title}
+            overrideSrc={imageOverrideSrc}
+            alt={imageAlt || `${title} — Yücel Avize`}
             fill
             priority
             sizes="100vw"

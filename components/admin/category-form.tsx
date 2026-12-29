@@ -12,7 +12,7 @@ import { toast } from "@/components/ui/toast";
 interface CategoryFormProps {
   initialData?: { id: string; name: string; slug: string; image_url?: string };
 }
-import { convertToWebP } from "@/lib/utils/image";
+import { buildSeoStorageFilename, convertToWebP } from "@/lib/utils/image";
 export function CategoryForm({ initialData }: CategoryFormProps) {
   const router = useRouter();
   const supabase = createClient();
@@ -55,7 +55,7 @@ export function CategoryForm({ initialData }: CategoryFormProps) {
     let finalImageUrl = initialData?.image_url || null;
     // 1. Upload new image if selected
     if (image?.file) {
-      const fileName = `${slug}-${Date.now()}-${Math.random().toString(36).substring(7)}.webp`;
+      const fileName = buildSeoStorageFilename(slug || name, "avize-kategori");
       const { data, error: uploadError } = await supabase.storage
         .from("category-images")
         .upload(fileName, image.file, { cacheControl: "3600", upsert: false });

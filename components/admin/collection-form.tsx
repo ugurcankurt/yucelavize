@@ -10,7 +10,7 @@ import { UploadCloud, X, Search, Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "@/components/ui/toast";
-import { convertToWebP } from "@/lib/utils/image";
+import { buildSeoStorageFilename, convertToWebP } from "@/lib/utils/image";
 import { Switch } from "@/components/ui/switch";
 
 interface CollectionFormProps {
@@ -119,7 +119,7 @@ export function CollectionForm({ initialData }: CollectionFormProps) {
 
     // 1. Upload new image if selected
     if (image?.file) {
-      const fileName = `${slug}-${Date.now()}-${Math.random().toString(36).substring(7)}.webp`;
+      const fileName = buildSeoStorageFilename(slug || name, "avize-koleksiyon");
       const { data, error: uploadError } = await supabase.storage
         .from("collections")
         .upload(fileName, image.file, { cacheControl: "3600", upsert: false });

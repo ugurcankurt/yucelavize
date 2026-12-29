@@ -14,6 +14,11 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { ProductShareButton } from "@/components/storefront/product-share-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  buildImageObject,
+  extractInlineImagesFromHtml,
+  getBlogCoverSeoImage,
+} from "@/lib/seo-images";
 
 export const revalidate = 3600;
 
@@ -129,6 +134,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = post.seo_title || `${post.title} | Yücel Avize Blog`;
   const description = post.seo_description || post.excerpt || "";
   const canonicalUrl = `https://www.yucelavize.com/blog/${slug}`;
+  const coverSeo = post.cover_image_url
+    ? getBlogCoverSeoImage(slug, post.title, post.seo_title)
+    : null;
 
   return {
     title,
@@ -140,7 +148,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: canonicalUrl,
-      images: post.cover_image_url ? [post.cover_image_url] : [],
+      images: coverSeo
+        ? [
+            {
+              url: coverSeo.url,
+              width: 1200,
+              height: 630,
+              alt: coverSeo.alt,
+            },
+          ]
+        : [],
       type: "article",
       publishedTime: post.published_at || undefined,
       modifiedTime: post.updated_at || undefined,
@@ -149,7 +166,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: post.cover_image_url ? [post.cover_image_url] : [],
+      images: coverSeo ? [coverSeo.url] : [],
     },
   };
 }
@@ -190,6 +207,30 @@ export default async function BlogPostPage({ params }: Props) {
   const category = Array.isArray(post.category)
     ? post.category[0]
     : post.category;
+  const coverSeo = post.cover_image_url
+    ? getBlogCoverSeoImage(post.slug, post.title, post.seo_title)
+    : null;
+  const inlineImages = extractInlineImagesFromHtml(post.content);
+
+  const schemaImages = [
+    ...(coverSeo
+      ? [
+          buildImageObject({
+            url: coverSeo.url,
+            name: coverSeo.alt,
+            caption: post.excerpt || post.title,
+            representativeOfPage: true,
+          }),
+        ]
+      : []),
+    ...inlineImages.map((img, idx) =>
+      buildImageObject({
+        url: img.src,
+        name: img.alt || `${post.title} — Görsel ${idx + 1}`,
+        caption: img.alt || post.title,
+      })
+    ),
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -199,7 +240,7 @@ export default async function BlogPostPage({ params }: Props) {
     inLanguage: "tr-TR",
     wordCount,
     ...(category?.name ? { articleSection: category.name } : {}),
-    image: post.cover_image_url ? [post.cover_image_url] : [],
+    image: schemaImages,
     datePublished: post.published_at,
     dateModified: post.updated_at || post.published_at,
     mainEntityOfPage: {
@@ -274,6 +315,8 @@ export default async function BlogPostPage({ params }: Props) {
         title={post.title}
         description={post.excerpt || undefined}
         imageUrl={post.cover_image_url}
+        imageOverrideSrc={coverSeo?.path}
+        imageAlt={coverSeo?.alt}
         breadcrumbs={[
           { label: "Blog", href: "/blog" },
           ...(category?.name
@@ -320,7 +363,7 @@ export default async function BlogPostPage({ params }: Props) {
           {/* Article Body */}
           <article className="lg:col-span-8 bg-card border border-border rounded-3xl p-6 sm:p-10 shadow-sm">
             <div
-              className="prose prose-base sm:prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:font-semibold prose-a:no-underline hover:prose-a:underline prose-img:rounded-2xl prose-img:shadow-sm prose-blockquote:border-primary prose-blockquote:bg-muted/40 prose-blockquote:py-1 prose-blockquote:px-5 prose-blockquote:rounded-r-2xl prose-table:text-sm prose-th:bg-muted/60 prose-th:px-3 prose-th:py-2.5 prose-th:text-left prose-td:px-3 prose-td:py-2.5 prose-tr:border-border"
+              className="prose prose-base sm:prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:font-semibold prose-a:no-underline hover:prose-a:underline prose-img:rounded-2xl prose-img:shadow-sm prose-img:mx-auto prose-figcaption:text-center prose-figcaption:text-xs sm:prose-figcaption:text-sm prose-figcaption:text-muted-foreground prose-figcaption:mt-2.5 prose-blockquote:border-primary prose-blockquote:bg-muted/40 prose-blockquote:py-1 prose-blockquote:px-5 prose-blockquote:rounded-r-2xl prose-table:text-sm prose-th:bg-muted/60 prose-th:px-3 prose-th:py-2.5 prose-th:text-left prose-td:px-3 prose-td:py-2.5 prose-tr:border-border"
               dangerouslySetInnerHTML={{ __html: processedHtml }}
             />
           </article>
@@ -460,44 +503,48 @@ export default async function BlogPostPage({ params }: Props) {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedPosts.map((rel) => (
-                <Link
-                  key={rel.id}
-                  href={`/blog/${rel.slug}`}
-                  className="group flex flex-col bg-card rounded-[20px] overflow-hidden border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300"
-                >
-                  <div className="relative aspect-[16/10] bg-muted overflow-hidden">
-                    {rel.cover_image_url ? (
-                      <Image
-                        src={rel.cover_image_url}
-                        alt={rel.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
-                        Görsel Yok
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-5 sm:p-6 flex flex-col flex-1">
-                    <time className="text-xs text-muted-foreground mb-2 font-medium">
-                      {new Date(rel.published_at).toLocaleDateString("tr-TR", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </time>
-                    <h3 className="font-bold text-lg line-clamp-2 group-hover:text-primary transition-colors mb-2 leading-snug">
-                      {rel.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2 mt-auto">
-                      {rel.excerpt}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+              {relatedPosts.map((rel) => {
+                const relCoverSeo = getBlogCoverSeoImage(rel.slug, rel.title);
+                return (
+                  <Link
+                    key={rel.id}
+                    href={`/blog/${rel.slug}`}
+                    className="group flex flex-col bg-card rounded-[20px] overflow-hidden border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300"
+                  >
+                    <div className="relative aspect-[16/10] bg-muted overflow-hidden">
+                      {rel.cover_image_url ? (
+                        <Image
+                          src={rel.cover_image_url}
+                          overrideSrc={relCoverSeo.path}
+                          alt={relCoverSeo.alt}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
+                          Görsel Yok
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-5 sm:p-6 flex flex-col flex-1">
+                      <time className="text-xs text-muted-foreground mb-2 font-medium">
+                        {new Date(rel.published_at).toLocaleDateString("tr-TR", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </time>
+                      <h3 className="font-bold text-lg line-clamp-2 group-hover:text-primary transition-colors mb-2 leading-snug">
+                        {rel.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground line-clamp-2 mt-auto">
+                        {rel.excerpt}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>

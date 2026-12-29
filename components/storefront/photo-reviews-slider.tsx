@@ -17,13 +17,17 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 export function PhotoReviewsSlider({ reviews }: { reviews: any[] }) {
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [lightboxImage, setLightboxImage] = React.useState("");
+  const [lightboxAlt, setLightboxAlt] = React.useState(
+    "Yücel Avize müşteri ev kurulumu fotoğrafı"
+  );
 
   if (!reviews || reviews.length === 0) {
     return null;
   }
 
-  const openLightbox = (url: string) => {
+  const openLightbox = (url: string, alt: string) => {
     setLightboxImage(url);
+    setLightboxAlt(alt);
     setLightboxOpen(true);
   };
   const maskName = (name: string) => {
@@ -66,20 +70,24 @@ export function PhotoReviewsSlider({ reviews }: { reviews: any[] }) {
                       <div className="absolute inset-0 w-full h-full z-0" onPointerDownCapture={(e) => e.stopPropagation()}>
                         <Carousel className="w-full h-full" opts={{ watchDrag: review.images.length > 1 }}>
                           <CarouselContent className="h-full ml-0">
-                            {review.images.map((img: string, idx: number) => (
-                              <CarouselItem key={idx} className="relative w-full h-[400px] md:h-[480px] pl-0 basis-full">
-                                <div className="relative w-full h-[400px] md:h-[480px] cursor-pointer overflow-hidden" onClick={() => openLightbox(img)}>
-                                  <Image
-                                    src={img}
-                                    alt={`${maskName(review.user_name)} görseli ${idx + 1}`}
-                                    fill
-                                    priority={idx === 0}
-                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                                  />
-                                </div>
-                              </CarouselItem>
-                            ))}
+                            {review.images.map((img: string, idx: number) => {
+                              const productName = review.products?.name || "Yücel Avize Modeli";
+                              const reviewAlt = `${productName} müşteri montaj ve kullanım fotoğrafı ${idx + 1} — Yücel Avize`;
+                              return (
+                                <CarouselItem key={idx} className="relative w-full h-[400px] md:h-[480px] pl-0 basis-full">
+                                  <div className="relative w-full h-[400px] md:h-[480px] cursor-pointer overflow-hidden" onClick={() => openLightbox(img, reviewAlt)}>
+                                    <Image
+                                      src={img}
+                                      alt={reviewAlt}
+                                      fill
+                                      priority={idx === 0}
+                                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                    />
+                                  </div>
+                                </CarouselItem>
+                              );
+                            })}
                           </CarouselContent>
 
                           {/* Photos Count Badge */}
@@ -168,7 +176,7 @@ export function PhotoReviewsSlider({ reviews }: { reviews: any[] }) {
           <div className="relative w-full h-[70vh] sm:h-[85vh] flex items-center justify-center">
             <Image
               src={lightboxImage}
-              alt="Büyütülmüş Görsel"
+              alt={lightboxAlt}
               fill
               sizes="100vw"
               className="object-contain"

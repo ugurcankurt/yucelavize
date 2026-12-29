@@ -34,6 +34,7 @@ import {
 import { SearchBar } from "./search-bar";
 
 import { createClient } from "@/lib/supabase/client";
+import { getCategorySeoImage, getCollectionSeoImage } from "@/lib/seo-images";
 
 interface NavbarProps {
   categories?: any[];
@@ -192,35 +193,39 @@ export function Navbar({ categories = [], collections = [] }: NavbarProps) {
                   <NavigationMenuContent>
                     <div className="w-[600px] p-6">
                       <div className="grid grid-cols-3 gap-4">
-                        {categories.slice(0, 6).map((category) => (
-                          <Link
-                            key={category.id}
-                            href={`/kategori/${category.slug}`}
-                            className="group block"
-                          >
-                            <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-muted transition-colors">
-                              <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-muted flex-shrink-0">
-                                {category.image_url ? (
-                                  <Image
-                                    src={category.image_url}
-                                    alt={category.name}
-                                    fill
-                                    priority
-                                    className="object-cover group-hover:scale-110 transition-transform duration-500"
-                                    sizes="48px"
-                                  />
-                                ) : (
-                                  <Package className="w-5 h-5 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-muted-foreground" />
-                                )}
+                        {categories.slice(0, 6).map((category) => {
+                          const catSeo = getCategorySeoImage(category.slug, category.name);
+                          return (
+                            <Link
+                              key={category.id}
+                              href={`/kategori/${category.slug}`}
+                              className="group block"
+                            >
+                              <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-muted transition-colors">
+                                <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+                                  {category.image_url ? (
+                                    <Image
+                                      src={category.image_url}
+                                      overrideSrc={catSeo.path}
+                                      alt={catSeo.alt}
+                                      fill
+                                      priority
+                                      className="object-cover group-hover:scale-110 transition-transform duration-500"
+                                      sizes="48px"
+                                    />
+                                  ) : (
+                                    <Package className="w-5 h-5 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-muted-foreground" />
+                                  )}
+                                </div>
+                                <div>
+                                  <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                                    {category.name}
+                                  </h4>
+                                </div>
                               </div>
-                              <div>
-                                <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                                  {category.name}
-                                </h4>
-                              </div>
-                            </div>
-                          </Link>
-                        ))}
+                            </Link>
+                          );
+                        })}
                       </div>
                       <div className="mt-6 pt-4 border-t border-border flex justify-center">
                         <Link
@@ -242,36 +247,44 @@ export function Navbar({ categories = [], collections = [] }: NavbarProps) {
                   <NavigationMenuContent>
                     <div className="w-[700px] p-6">
                       <div className="grid grid-cols-2 gap-6">
-                        {collections.slice(0, 4).map((collection) => (
-                          <Link
-                            key={collection.id}
-                            href={`/collections/${collection.slug}`}
-                            className="group relative block rounded-2xl overflow-hidden aspect-[16/9]"
-                          >
-                            <div className="absolute inset-0 bg-muted">
-                              {collection.image_url && (
-                                <Image
-                                  src={collection.image_url}
-                                  alt={collection.name}
-                                  fill
-                                  priority
-                                  className="object-cover group-hover:scale-105 transition-transform duration-700"
-                                  sizes="300px"
-                                />
-                              )}
-                            </div>
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-4">
-                              <h4 className="text-white font-bold text-lg leading-tight mb-1">
-                                {collection.name}
-                              </h4>
-                              {collection.description && (
-                                <p className="text-white/80 text-xs line-clamp-2">
-                                  {collection.description}
-                                </p>
-                              )}
-                            </div>
-                          </Link>
-                        ))}
+                        {collections.slice(0, 4).map((collection) => {
+                          const colSeo = getCollectionSeoImage(
+                            collection.slug,
+                            collection.name,
+                            collection.description
+                          );
+                          return (
+                            <Link
+                              key={collection.id}
+                              href={`/collections/${collection.slug}`}
+                              className="group relative block rounded-2xl overflow-hidden aspect-[16/9]"
+                            >
+                              <div className="absolute inset-0 bg-muted">
+                                {collection.image_url && (
+                                  <Image
+                                    src={collection.image_url}
+                                    overrideSrc={colSeo.path}
+                                    alt={colSeo.alt}
+                                    fill
+                                    priority
+                                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                                    sizes="300px"
+                                  />
+                                )}
+                              </div>
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-4">
+                                <h4 className="text-white font-bold text-lg leading-tight mb-1">
+                                  {collection.name}
+                                </h4>
+                                {collection.description && (
+                                  <p className="text-white/80 text-xs line-clamp-2">
+                                    {collection.description}
+                                  </p>
+                                )}
+                              </div>
+                            </Link>
+                          );
+                        })}
                       </div>
                       <div className="mt-6 pt-4 border-t border-border flex justify-center">
                         <Link

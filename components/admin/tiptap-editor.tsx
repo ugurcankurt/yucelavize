@@ -21,7 +21,7 @@ import {
 import { Toggle } from "@/components/ui/toggle";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { convertToWebP } from "@/lib/utils/image";
+import { buildSeoStorageFilename, convertToWebP } from "@/lib/utils/image";
 
 interface TiptapEditorProps {
   content: string;
@@ -59,6 +59,10 @@ const MenuBar = ({ editor }: { editor: any }) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const altText =
+      window.prompt("Görsel açıklaması (SEO Alt Metni ve Dosya Adı):", "") ||
+      "Yücel Avize Modern Aydınlatma Görseli";
+
     setUploadingImage(true);
     try {
       const supabase = createClient();
@@ -67,7 +71,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         maxHeight: 1200,
         quality: 0.82,
       });
-      const fileName = `inline_${Math.random().toString(36).substring(2, 12)}_${Date.now()}.webp`;
+      const fileName = buildSeoStorageFilename(altText, "yucel-avize-blog");
 
       const { error: uploadError } = await supabase.storage
         .from("blog-images")
@@ -78,10 +82,6 @@ const MenuBar = ({ editor }: { editor: any }) => {
       const { data: publicUrlData } = supabase.storage
         .from("blog-images")
         .getPublicUrl(fileName);
-
-      const altText =
-        window.prompt("Görsel açıklaması (SEO Alt Metni):", "") ||
-        "Yücel Avize Blog Görseli";
 
       editor
         .chain()

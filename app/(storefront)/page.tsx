@@ -31,6 +31,12 @@ import {
 } from "@/lib/services/public-data";
 import { buttonVariants } from "@/components/ui/button";
 import { Package } from "lucide-react";
+import {
+  getBlogCoverSeoImage,
+  getCategorySeoImage,
+  getCollectionSeoImage,
+  getVitrinSeoImage,
+} from "@/lib/seo-images";
 
 export default async function Home() {
   const photoReviews = await getCachedPhotoReviews();
@@ -98,37 +104,41 @@ export default async function Home() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 pb-6 md:pb-0 md:flex-1">
-            {categories?.map((cat, index) => (
-              <Link
-                href={`/kategori/${cat.slug}`}
-                key={cat.id}
-                className="relative aspect-[4/3] rounded-2xl overflow-hidden group shadow-sm border border-border/50"
-              >
-                {cat.image_url ? (
-                  <Image
-                    src={cat.image_url}
-                    alt={cat.name}
-                    fill
-                    priority={index < 4}
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-muted flex items-center justify-center">
-                    <Hexagon className="w-10 h-10 text-muted-foreground/50" />
+            {categories?.map((cat, index) => {
+              const catSeo = getCategorySeoImage(cat.slug, cat.name);
+              return (
+                <Link
+                  href={`/kategori/${cat.slug}`}
+                  key={cat.id}
+                  className="relative aspect-[4/3] rounded-2xl overflow-hidden group shadow-sm border border-border/50"
+                >
+                  {cat.image_url ? (
+                    <Image
+                      src={cat.image_url}
+                      overrideSrc={catSeo.path}
+                      alt={catSeo.alt}
+                      fill
+                      priority={index < 4}
+                      sizes="(max-width: 768px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-muted flex items-center justify-center">
+                      <Hexagon className="w-10 h-10 text-muted-foreground/50" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+                  <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4 flex items-center justify-between">
+                    <span className="text-sm md:text-sm font-bold text-white block truncate">
+                      {cat.name}
+                    </span>
+                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
+                      <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
+                    </div>
                   </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
-                <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4 flex items-center justify-between">
-                  <span className="text-sm md:text-sm font-bold text-white block truncate">
-                    {cat.name}
-                  </span>
-                  <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
-                    <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
-                  </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
             <Link
               href="/products"
               className="relative aspect-[4/3] rounded-2xl overflow-hidden group bg-primary flex items-center justify-center shadow-sm"
@@ -195,17 +205,21 @@ export default async function Home() {
                   {largeBanner.subtitle}
                 </Link>
               </div>
-              {largeBanner.image_url && (
-                <div className="absolute right-0 bottom-0 w-3/4 h-3/4">
-                  <Image
-                    src={largeBanner.image_url}
-                    alt={largeBanner.title?.replace(/<[^>]*>?/gm, '') || "Banner"}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover rounded-tl-full opacity-90 mix-blend-luminosity"
-                  />
-                </div>
-              )}
+              {largeBanner.image_url && (() => {
+                const bannerSeo = getVitrinSeoImage(largeBanner.title, largeBanner.pre_title || largeBanner.subtitle);
+                return (
+                  <div className="absolute right-0 bottom-0 w-3/4 h-3/4">
+                    <Image
+                      src={largeBanner.image_url}
+                      overrideSrc={bannerSeo.path}
+                      alt={bannerSeo.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover rounded-tl-full opacity-90 mix-blend-luminosity"
+                    />
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -233,17 +247,21 @@ export default async function Home() {
                     </Link>
                   )}
                 </div>
-                {smallBanners[0].image_url && (
-                  <div className="absolute right-8 top-1/2 -translate-y-1/2 w-40 h-40">
-                    <Image
-                      src={smallBanners[0].image_url}
-                      alt={smallBanners[0].title?.replace(/<[^>]*>?/gm, '') || "Banner"}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover rounded-full"
-                    />
-                  </div>
-                )}
+                {smallBanners[0].image_url && (() => {
+                  const bannerSeo = getVitrinSeoImage(smallBanners[0].title, smallBanners[0].pre_title || smallBanners[0].subtitle);
+                  return (
+                    <div className="absolute right-8 top-1/2 -translate-y-1/2 w-40 h-40">
+                      <Image
+                        src={smallBanners[0].image_url}
+                        overrideSrc={bannerSeo.path}
+                        alt={bannerSeo.alt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover rounded-full"
+                      />
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
@@ -270,17 +288,21 @@ export default async function Home() {
                     </Link>
                   )}
                 </div>
-                {smallBanners[1].image_url && (
-                  <div className="absolute right-8 top-1/2 -translate-y-1/2 w-48 h-40">
-                    <Image
-                      src={smallBanners[1].image_url}
-                      alt={smallBanners[1].title?.replace(/<[^>]*>?/gm, '') || "Banner"}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover rounded-2xl"
-                    />
-                  </div>
-                )}
+                {smallBanners[1].image_url && (() => {
+                  const bannerSeo = getVitrinSeoImage(smallBanners[1].title, smallBanners[1].pre_title || smallBanners[1].subtitle);
+                  return (
+                    <div className="absolute right-8 top-1/2 -translate-y-1/2 w-48 h-40">
+                      <Image
+                        src={smallBanners[1].image_url}
+                        overrideSrc={bannerSeo.path}
+                        alt={bannerSeo.alt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover rounded-2xl"
+                      />
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </div>
@@ -308,44 +330,48 @@ export default async function Home() {
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {collections.map((collection, index) => (
-                <Link
-                  key={collection.id}
-                  href={`/collections/${collection.slug}`}
-                  className="group relative flex flex-col bg-card border border-border/50 rounded-2xl overflow-hidden hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
-                >
-                  {/* Image Section */}
-                  <div className="relative aspect-[4/3] w-full bg-muted overflow-hidden">
-                    {collection.image_url ? (
-                      <Image
-                        src={collection.image_url}
-                        alt={collection.name}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-muted/50">
-                        <Package className="w-12 h-12 text-muted-foreground/30" />
-                      </div>
-                    )}
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
-                  </div>
+              {collections.map((collection) => {
+                const colSeo = getCollectionSeoImage(collection.slug, collection.name, collection.description);
+                return (
+                  <Link
+                    key={collection.id}
+                    href={`/collections/${collection.slug}`}
+                    className="group relative flex flex-col bg-card border border-border/50 rounded-2xl overflow-hidden hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
+                  >
+                    {/* Image Section */}
+                    <div className="relative aspect-[4/3] w-full bg-muted overflow-hidden">
+                      {collection.image_url ? (
+                        <Image
+                          src={collection.image_url}
+                          overrideSrc={colSeo.path}
+                          alt={colSeo.alt}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-muted/50">
+                          <Package className="w-12 h-12 text-muted-foreground/30" />
+                        </div>
+                      )}
+                      {/* Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
+                    </div>
 
-                  {/* Content Section */}
-                  <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col justify-end">
-                    <h3 className="text-xl font-bold text-white mb-1 group-hover:-translate-y-1 transition-transform duration-300">
-                      {collection.name}
-                    </h3>
-                    {collection.description && (
-                      <p className="text-white/80 text-sm line-clamp-2 mt-1">
-                        {collection.description}
-                      </p>
-                    )}
-                  </div>
-                </Link>
-              ))}
+                    {/* Content Section */}
+                    <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col justify-end">
+                      <h3 className="text-xl font-bold text-white mb-1 group-hover:-translate-y-1 transition-transform duration-300">
+                        {collection.name}
+                      </h3>
+                      {collection.description && (
+                        <p className="text-white/80 text-sm line-clamp-2 mt-1">
+                          {collection.description}
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -367,24 +393,25 @@ export default async function Home() {
               </Link>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-0 border border-border rounded-2xl overflow-hidden bg-background">
-              {brands.map((brand) =>
-                brand.url ? (
+              {brands.map((brand) => {
+                const brandSeo = getVitrinSeoImage(brand.name, "iş ortağı markası");
+                return brand.url ? (
                   <Link
                     key={brand.id}
                     href={brand.url}
                     className="aspect-[2/1] border-[0.5px] border-border flex items-center justify-center p-6 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer relative"
                   >
-                    <Image src={brand.image_url} alt={brand.name} fill className="object-contain p-4" sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw" />
+                    <Image src={brand.image_url} overrideSrc={brandSeo.path} alt={brandSeo.alt} fill className="object-contain p-4" sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw" />
                   </Link>
                 ) : (
                   <div
                     key={brand.id}
                     className="aspect-[2/1] border-[0.5px] border-border flex items-center justify-center p-6 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all relative"
                   >
-                    <Image src={brand.image_url} alt={brand.name} fill className="object-contain p-4" sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw" />
+                    <Image src={brand.image_url} overrideSrc={brandSeo.path} alt={brandSeo.alt} fill className="object-contain p-4" sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw" />
                   </div>
-                )
-              )}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -404,55 +431,63 @@ export default async function Home() {
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {latestBlogs[0] && (
-                <Link
-                  href={`/blog/${latestBlogs[0].slug}`}
-                  className="md:col-span-2 relative h-[400px] rounded-3xl overflow-hidden group"
-                >
-                  <Image
-                    src={latestBlogs[0].cover_image_url}
-                    alt={latestBlogs[0].title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 66vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent"></div>
-                  <div className="absolute bottom-0 left-0 p-10 max-w-lg">
-                    {(latestBlogs[0].category as any)?.name && (
-                      <span className="text-[10px] font-bold text-white/80 uppercase tracking-widest border border-white/30 px-3 py-1 rounded-full mb-4 inline-block backdrop-blur-md">
-                        {(latestBlogs[0].category as any).name}
-                      </span>
-                    )}
-                    <h3 className="text-3xl sm:text-4xl font-black text-white leading-tight mt-4">
-                      {latestBlogs[0].title}
-                    </h3>
-                  </div>
-                </Link>
-              )}
-              {latestBlogs[1] && (
-                <Link
-                  href={`/blog/${latestBlogs[1].slug}`}
-                  className="relative h-[400px] rounded-3xl overflow-hidden group bg-primary"
-                >
-                  <Image
-                    src={latestBlogs[1].cover_image_url}
-                    alt={latestBlogs[1].title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover opacity-40 mix-blend-overlay transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute bottom-0 left-0 p-10">
-                    {(latestBlogs[1].category as any)?.name && (
-                      <span className="text-[10px] font-bold text-white/80 uppercase tracking-widest border border-white/30 px-3 py-1 rounded-full mb-4 inline-block backdrop-blur-md">
-                        {(latestBlogs[1].category as any).name}
-                      </span>
-                    )}
-                    <h3 className="text-2xl sm:text-3xl font-black text-white leading-tight mt-4">
-                      {latestBlogs[1].title}
-                    </h3>
-                  </div>
-                </Link>
-              )}
+              {latestBlogs[0] && (() => {
+                const blogSeo = getBlogCoverSeoImage(latestBlogs[0].slug, latestBlogs[0].title);
+                return (
+                  <Link
+                    href={`/blog/${latestBlogs[0].slug}`}
+                    className="md:col-span-2 relative h-[400px] rounded-3xl overflow-hidden group"
+                  >
+                    <Image
+                      src={latestBlogs[0].cover_image_url}
+                      overrideSrc={blogSeo.path}
+                      alt={blogSeo.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 66vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent"></div>
+                    <div className="absolute bottom-0 left-0 p-10 max-w-lg">
+                      {(latestBlogs[0].category as any)?.name && (
+                        <span className="text-[10px] font-bold text-white/80 uppercase tracking-widest border border-white/30 px-3 py-1 rounded-full mb-4 inline-block backdrop-blur-md">
+                          {(latestBlogs[0].category as any).name}
+                        </span>
+                      )}
+                      <h3 className="text-3xl sm:text-4xl font-black text-white leading-tight mt-4">
+                        {latestBlogs[0].title}
+                      </h3>
+                    </div>
+                  </Link>
+                );
+              })()}
+              {latestBlogs[1] && (() => {
+                const blogSeo = getBlogCoverSeoImage(latestBlogs[1].slug, latestBlogs[1].title);
+                return (
+                  <Link
+                    href={`/blog/${latestBlogs[1].slug}`}
+                    className="relative h-[400px] rounded-3xl overflow-hidden group bg-primary"
+                  >
+                    <Image
+                      src={latestBlogs[1].cover_image_url}
+                      overrideSrc={blogSeo.path}
+                      alt={blogSeo.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover opacity-40 mix-blend-overlay transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute bottom-0 left-0 p-10">
+                      {(latestBlogs[1].category as any)?.name && (
+                        <span className="text-[10px] font-bold text-white/80 uppercase tracking-widest border border-white/30 px-3 py-1 rounded-full mb-4 inline-block backdrop-blur-md">
+                          {(latestBlogs[1].category as any).name}
+                        </span>
+                      )}
+                      <h3 className="text-2xl sm:text-3xl font-black text-white leading-tight mt-4">
+                        {latestBlogs[1].title}
+                      </h3>
+                    </div>
+                  </Link>
+                );
+              })()}
             </div>
           </div>
         </section>

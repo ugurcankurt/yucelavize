@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, ImagePlus, Plus } from "lucide-react";
 import Image from "next/image";
 import { createBlogPost, updateBlogPost, createBlogCategory } from "@/app/actions/blog";
-import { convertToWebP } from "@/lib/utils/image";
+import { buildSeoStorageFilename, convertToWebP } from "@/lib/utils/image";
 import { Switch } from "@/components/ui/switch";
 import { TiptapEditor } from "@/components/admin/tiptap-editor";
 import { SeoAnalyzerPanel } from "@/components/admin/seo-analyzer-panel";
@@ -119,8 +119,7 @@ export function BlogForm({ initialData }: BlogFormProps) {
       let finalImageUrl = initialData?.cover_image_url;
 
       if (imageFile) {
-        const fileExt = imageFile.name.split('.').pop();
-        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
+        const fileName = buildSeoStorageFilename(currentSlug || title, "yucel-avize-blog");
         
         const { error: uploadError } = await supabase.storage
           .from('blog-images') 

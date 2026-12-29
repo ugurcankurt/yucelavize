@@ -35,12 +35,23 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  STATIC_PAGE_IMAGES,
+  buildImageObject,
+  getPageSeoImagePath,
+  getPageSeoImageUrl,
+} from "@/lib/seo-images";
 
 export const revalidate = 3600;
 
 const CANONICAL_URL = "https://www.yucelavize.com/ozel-tasarim-avize";
-const HERO_IMAGE =
-  "https://jzqhcopfzejewhqjaisp.supabase.co/storage/v1/object/public/product-images/-zel-tasar-m-elale-model-ye-il-galeri-bo-lu-u-avize-1334-1786969961334-8yl3x8.webp";
+const HERO_IMAGE_KEY = "ozel-tasarim-mimari-galeri-boslugu-avizesi.webp" as const;
+const SHOWCASE_IMG_1_KEY = "yuksek-tavan-bakir-bronz-yaprakli-mimari-avize.webp" as const;
+const SHOWCASE_IMG_2_KEY = "otel-balo-salonu-dokulu-cam-diskli-5-katli-mimari-avize.webp" as const;
+
+const HERO_IMAGE_SOURCE = STATIC_PAGE_IMAGES[HERO_IMAGE_KEY].source;
+const HERO_IMAGE_SEO_URL = getPageSeoImageUrl(HERO_IMAGE_KEY);
+const HERO_IMAGE_SEO_PATH = getPageSeoImagePath(HERO_IMAGE_KEY);
 
 export const metadata: Metadata = {
   title: "Özel Tasarım Avize, Mimari İmalat & Proje | Yücel Avize",
@@ -61,10 +72,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: HERO_IMAGE,
+        url: HERO_IMAGE_SEO_URL,
         width: 1200,
         height: 800,
-        alt: "Yücel Avize Özel Tasarım ve Mimari Galeri Boşluğu Avizesi",
+        alt: STATIC_PAGE_IMAGES[HERO_IMAGE_KEY].alt,
       },
     ],
   },
@@ -73,7 +84,7 @@ export const metadata: Metadata = {
     title: "Özel Tasarım Avize, Mimari İmalat & Proje | Yücel Avize",
     description:
       "Otel, villa, galeri boşluğu ve restoranlar için özel tasarım avize, mimari avize ve özel imalat aydınlatma proje çözümleri.",
-    images: [HERO_IMAGE],
+    images: [HERO_IMAGE_SEO_URL],
   },
 };
 
@@ -374,7 +385,24 @@ export default async function CustomArchitecturalLightingPage() {
         name: "Özel Tasarım Avize, Mimari Avize ve Özel İmalat Aydınlatma Proje Hizmeti",
         serviceType: "Özel Tasarım Avize ve Mimari Aydınlatma İmalatı",
         url: CANONICAL_URL,
-        image: HERO_IMAGE,
+        image: [
+          buildImageObject({
+            url: HERO_IMAGE_SEO_URL,
+            name: STATIC_PAGE_IMAGES[HERO_IMAGE_KEY].name,
+            caption: STATIC_PAGE_IMAGES[HERO_IMAGE_KEY].caption,
+            representativeOfPage: true,
+          }),
+          buildImageObject({
+            url: getPageSeoImageUrl(SHOWCASE_IMG_1_KEY),
+            name: STATIC_PAGE_IMAGES[SHOWCASE_IMG_1_KEY].name,
+            caption: STATIC_PAGE_IMAGES[SHOWCASE_IMG_1_KEY].caption,
+          }),
+          buildImageObject({
+            url: getPageSeoImageUrl(SHOWCASE_IMG_2_KEY),
+            name: STATIC_PAGE_IMAGES[SHOWCASE_IMG_2_KEY].name,
+            caption: STATIC_PAGE_IMAGES[SHOWCASE_IMG_2_KEY].caption,
+          }),
+        ],
         description:
           "Yüksek tavanlı villa, dubleks galeri boşluğu, otel lobisi, restoran, düğün salonu ve iç mimarlık projeleri için ölçüye özel tasarım avize, mimari avize imalatı ve proje aydınlatma danışmanlığı.",
         provider: { "@id": "https://www.yucelavize.com/#organization" },
@@ -460,7 +488,9 @@ export default async function CustomArchitecturalLightingPage() {
       <PageHero
         title="Özel Tasarım Avize, Mimari Avize ve Aydınlatma Proje İmalatı"
         description="Yüksek tavanlı villalar, otel lobileri, restoranlar, düğün salonları ve iç mimarlık projeleri için ölçüye özel imalat avize ve mimari aydınlatma çözümleri üretiyoruz."
-        imageUrl={HERO_IMAGE}
+        imageUrl={HERO_IMAGE_SOURCE}
+        imageOverrideSrc={HERO_IMAGE_SEO_PATH}
+        imageAlt={STATIC_PAGE_IMAGES[HERO_IMAGE_KEY].alt}
         breadcrumbs={[{ label: "Özel Tasarım & Mimari Avize" }]}
       >
         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mt-2 pb-4">
@@ -582,24 +612,32 @@ export default async function CustomArchitecturalLightingPage() {
               </p>
             </div>
             <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-border/60 bg-muted">
+              <figure className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-border/60 bg-muted">
                 <Image
-                  src="https://jzqhcopfzejewhqjaisp.supabase.co/storage/v1/object/public/product-images/bakir-bronz-yaprakli-yuksek-tavan-sarkit-avize-7439-1798283607439-ki84o5.webp"
-                  alt="Yüksek tavanlı villa ve galeri boşlukları için Bakır-Bronz Yapraklı Özel Tasarım Mimari Avize"
+                  src={STATIC_PAGE_IMAGES[SHOWCASE_IMG_1_KEY].source}
+                  overrideSrc={getPageSeoImagePath(SHOWCASE_IMG_1_KEY)}
+                  alt={STATIC_PAGE_IMAGES[SHOWCASE_IMG_1_KEY].alt}
                   fill
                   sizes="(max-width: 1024px) 50vw, 22vw"
                   className="object-cover"
                 />
-              </div>
-              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-border/60 bg-muted mt-6">
+                <figcaption className="sr-only">
+                  {STATIC_PAGE_IMAGES[SHOWCASE_IMG_1_KEY].caption}
+                </figcaption>
+              </figure>
+              <figure className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-border/60 bg-muted mt-6">
                 <Image
-                  src="https://jzqhcopfzejewhqjaisp.supabase.co/storage/v1/object/public/product-images/modern-l-ks-dokulu-cam-diskli-5-katl-sark-t-avize-1995-1786972843682-9ljvq.webp"
-                  alt="Otel ve balo salonları için Modern Lüks Dokulu Cam Diskli 5 Katlı Mimari Avize"
+                  src={STATIC_PAGE_IMAGES[SHOWCASE_IMG_2_KEY].source}
+                  overrideSrc={getPageSeoImagePath(SHOWCASE_IMG_2_KEY)}
+                  alt={STATIC_PAGE_IMAGES[SHOWCASE_IMG_2_KEY].alt}
                   fill
                   sizes="(max-width: 1024px) 50vw, 22vw"
                   className="object-cover"
                 />
-              </div>
+                <figcaption className="sr-only">
+                  {STATIC_PAGE_IMAGES[SHOWCASE_IMG_2_KEY].caption}
+                </figcaption>
+              </figure>
             </div>
           </div>
         </div>

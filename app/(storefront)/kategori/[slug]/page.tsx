@@ -9,6 +9,11 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-jsonld";
 import { CollectionJsonLd } from "@/components/seo/collection-jsonld";
 import { getCachedActiveCampaign } from "@/lib/services/public-data";
 import Link from "next/link";
+import {
+  getCategorySeoImage,
+  getPageSeoImageUrl,
+  getProductSeoImage,
+} from "@/lib/seo-images";
 
 const CATEGORY_META: Record<string, { title: string; description: string }> = {
   sarkit: {
@@ -71,7 +76,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const supabase = await createClient();
   const { data: category } = await supabase
     .from("categories")
-    .select("name")
+    .select("name, image_url")
     .eq("slug", slug)
     .single();
 
@@ -85,6 +90,10 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     customMeta?.description ||
     `${category.name} kategorisindeki modern ve lüks avize modellerini ücretsiz kargo avantajıyla Yücel Avize'de inceleyin.`;
   const canonicalUrl = `https://www.yucelavize.com/kategori/${slug}`;
+  const catSeo = getCategorySeoImage(slug, category.name);
+  const ogImg = category.image_url
+    ? catSeo.url
+    : getPageSeoImageUrl("yucel-avize-istanbul-sefakoy-showroom.webp");
 
   return {
     title,
@@ -93,12 +102,21 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       title,
       description,
       url: canonicalUrl,
+      images: [
+        {
+          url: ogImg,
+          width: 1200,
+          height: 800,
+          alt: catSeo.alt,
+        },
+      ],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImg],
     },
     alternates: {
       canonical: canonicalUrl,
@@ -176,6 +194,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const safeProducts = products || [];
   const totalCount = count || safeProducts.length;
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+  const categorySeoImage = getCategorySeoImage(slug, category.name);
 
   return (
     <div className="w-full">
@@ -188,12 +207,17 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       />
       <CollectionJsonLd
         name={category.name}
-        description={`${category.name} kategorisindeki ürünler`}
+        description={CATEGORY_META[slug]?.description || `${category.name} kategorisindeki ürünler`}
         url={`https://www.yucelavize.com/kategori/${slug}`}
-        imageUrl={category.image_url}
-        products={safeProducts.map(p => ({
+        imageUrl={category.image_url ? categorySeoImage.url : undefined}
+        imageAlt={categorySeoImage.alt}
+        products={safeProducts.map((p: any) => ({
           name: p.name,
-          url: `https://www.yucelavize.com/kategori/${slug}/${p.slug}`
+          url: `https://www.yucelavize.com/kategori/${slug}/${p.slug}`,
+          imageUrl:
+            Array.isArray(p.images) && p.images[0]
+              ? getProductSeoImage(p, 0, { categoryName: category.name }).url
+              : undefined,
         }))}
       />
 
@@ -201,6 +225,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         title={category.name}
         description={`${category.name} kategorimize ait ürünler`}
         imageUrl={category.image_url}
+        imageOverrideSrc={category.image_url ? categorySeoImage.path : undefined}
+        imageAlt={categorySeoImage.alt}
         breadcrumbs={[
           { label: "Kategoriler", href: "/kategori" },
           { label: category.name }

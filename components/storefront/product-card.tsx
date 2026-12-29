@@ -4,6 +4,7 @@ import { FavoriteButton } from "@/components/storefront/favorite-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star } from "lucide-react";
+import { getProductSeoImage } from "@/lib/seo-images";
 import {
   Carousel,
   CarouselContent,
@@ -75,24 +76,31 @@ export function ProductCard({
       <div className="relative w-full aspect-square overflow-hidden bg-muted/20 flex items-center justify-center">
         <Carousel className="w-full h-full [&>div]:h-full" opts={{ loop: true }}>
           <CarouselContent className="h-full ml-0">
-            {images.map((img: string, index: number) => (
-              <CarouselItem key={index} className="pl-0 relative w-full h-full">
-                <Link
-                  href={productUrl}
-                  className="block w-full h-full relative cursor-pointer"
-                  tabIndex={-1}
-                >
-                  <Image
-                    src={img}
-                    alt={`${product.name} - Görsel ${index + 1}`}
-                    fill
-                    priority={priority && index === 0}
-                    sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-                    className="object-cover"
-                  />
-                </Link>
-              </CarouselItem>
-            ))}
+            {images.map((img: string, index: number) => {
+              const hasRealImages = Array.isArray(product.images) && product.images.length > 0;
+              const imgSeo = getProductSeoImage(product, index, {
+                categoryName: catName,
+              });
+              return (
+                <CarouselItem key={index} className="pl-0 relative w-full h-full">
+                  <Link
+                    href={productUrl}
+                    className="block w-full h-full relative cursor-pointer"
+                    tabIndex={-1}
+                  >
+                    <Image
+                      src={img}
+                      overrideSrc={hasRealImages ? imgSeo.path : undefined}
+                      alt={imgSeo.alt}
+                      fill
+                      priority={priority && index === 0}
+                      sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                      className="object-cover"
+                    />
+                  </Link>
+                </CarouselItem>
+              );
+            })}
           </CarouselContent>
           {images.length > 1 && (
             <>

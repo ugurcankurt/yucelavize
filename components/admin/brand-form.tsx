@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2, ImagePlus } from "lucide-react";
 import Image from "next/image";
 import { createBrand, updateBrand } from "@/app/actions/brands";
-import { convertToWebP } from "@/lib/utils/image";
+import { buildSeoStorageFilename, convertToWebP } from "@/lib/utils/image";
 import { Switch } from "@/components/ui/switch";
 
 interface BrandFormProps {
@@ -50,8 +50,7 @@ export function BrandForm({ initialData }: BrandFormProps) {
       let finalImageUrl = initialData?.image_url;
 
       if (imageFile) {
-        const fileExt = imageFile.name.split('.').pop();
-        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
+        const fileName = buildSeoStorageFilename(name, "yucel-avize-marka");
         
         const { error: uploadError } = await supabase.storage
           .from('brands') 
